@@ -114,7 +114,7 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
     }
 
     @Override
-    public Box getCollisionAgainstShape(Entity entity1)
+    public Box getCollisionAgainstShape(Entity entity1) /// W przypadku kolizji co mam zrobić z hitboxem przeciwnika, mogę go zmodyfikowac lub zignorować. Mogę osobiście dla mnie powiększyć kurczaka 10x naprzykład i będę i każdego chickena się obijał jakby był wielki
     {
         return entity1.boundingBox;
     }

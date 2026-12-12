@@ -1,7 +1,10 @@
 # SDK Vehicles Legacy Unofficial
 
 ## Credits
-Classic WW2 Content Pack - Flan
+Original mod created by jamioflan in 2010. Although he has since left the community, this project is an unofficial port made to honor his incredible work and preserve this legendary piece of Minecraft history for the modern Beta 1.7.3 Fabric ecosystem. All original concepts and designs belong to him.
+
+more detailed credits for assets used in this unofficial port:
+Classic WW2 Content Pack (for beta 1.7.3) - JamioFlan
 
 ## Setup
 

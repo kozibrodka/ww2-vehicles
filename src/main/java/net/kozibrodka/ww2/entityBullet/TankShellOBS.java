@@ -1,7 +1,6 @@
 package net.kozibrodka.ww2.entityBullet;
 
 import net.kozibrodka.ww2.entity.EntityTank;
-import net.kozibrodka.ww2.entity.SdkEntityTankShell;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.world.World;

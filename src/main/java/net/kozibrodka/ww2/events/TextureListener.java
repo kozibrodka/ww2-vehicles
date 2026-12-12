@@ -2,6 +2,8 @@ package net.kozibrodka.ww2.events;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.kozibrodka.ww2.entity.*;
+import net.kozibrodka.ww2.entityBullet.SdkEntityAAShell;
+import net.kozibrodka.ww2.entityBullet.SdkEntityTankShell;
 import net.kozibrodka.ww2.entityBullet.TankBulletMachineGun;
 import net.kozibrodka.ww2.render.*;
 import net.kozibrodka.ww2.test164.EntityVehicleTEST164;

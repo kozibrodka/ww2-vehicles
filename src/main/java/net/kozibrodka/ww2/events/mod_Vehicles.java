@@ -42,7 +42,7 @@ public class mod_Vehicles {
     @Entrypoint.Namespace
     public static  Namespace MOD_ID = Null.get();
 
-    public static TemplateBlock vehicleWorkbench;
+    public static Block vehicleWorkbench;
     public static Item vehicleFuel;
     public static Item tankShell;
     public static Item tankShellHE;
@@ -52,7 +52,7 @@ public class mod_Vehicles {
     public static Item itemGunMachineGun;
     public static Item aaShell;
 
-    public static Item vehicleClassic_Sherman; //todo rename all
+    public static Item vehicleClassic_Sherman; //todo rename all - jaki schemat? vehicle_name_starość
     public static Item vehicleClassic_Panzer;
     public static Item vehicleClassic_WillysJeep;
     public static Item vehicleClassic_Kubelwagen;
@@ -75,8 +75,10 @@ public class mod_Vehicles {
     public static Item vehicle_test164;
     public static Item wrenchGoldDebug;
 
+    //TODO move all items to ww2Parts Listener? - chyba tak - wszystko oprócz itemy Vehiclesowe.
+
     @EventListener
-    public void registerItems(ItemRegistryEvent event) { //TODO move all items to ww2Parts Listener? - chyba tak
+    public void registerItems(ItemRegistryEvent event) {
 
         vehicleFuel =  new TemplateItem(Identifier.of(MOD_ID, "vehicleFuel")).setTranslationKey(MOD_ID, "vehicleFuel");
         tankShell = new TemplateItem(Identifier.of(MOD_ID, "tankShell")).setTranslationKey(MOD_ID, "tankShell").setMaxCount(16);
@@ -109,6 +111,7 @@ public class mod_Vehicles {
         if(true) {
             new TankType(new Properties_Tiger1());
             new TankType(new Properties_Tiger2()); /// TIGER-2 PSUJE RECIPE - bo dodaje pustą
+
 //            new TruckType(new Properties_WillyJeep());
 //            new TruckType(new Properties_VWType82());
         }
@@ -133,7 +136,7 @@ public class mod_Vehicles {
 
         for (int i = 0; i < CannonType.types.size(); i++) {
             CannonType cannonType = (CannonType) CannonType.types.get(i);
-            System.out.println("mod_Planes added cannon: " + cannonType.name); //TODO!! name nie może zawierać CYFR... bo nei załaduje itema.
+            System.out.println("mod_Planes added cannon: " + cannonType.name); //TODO!! name nie może zawierać CYFR... bo nei załaduje itema. - wtf?
 
             cannonMapping.put(cannonType.name, cannonType);
             cannonType.przedmiot = new ItemCannon(Identifier.of(MOD_ID, cannonType.name), cannonType.name).setTranslationKey(MOD_ID, cannonType.name).setMaxCount(1);
@@ -142,14 +145,14 @@ public class mod_Vehicles {
 
         vehicle_test164 = new ItemVehicle164(Identifier.of(MOD_ID, "vehicle_test164")).setTranslationKey(MOD_ID, "vehicle_test164");
 //        if(vehiclesGlass.testMP) {
-            wrenchGoldDebug = new TemplateItem(Identifier.of(MOD_ID, "wrenchGoldDebug")).setTranslationKey(MOD_ID, "wrenchGoldDebug");
+//            wrenchGoldDebug = new TemplateItem(Identifier.of(MOD_ID, "wrenchGoldDebug")).setTranslationKey(MOD_ID, "wrenchGoldDebug");
 //        }
 
     }
 
     @EventListener
     public void registerBlocks(BlockRegistryEvent samolotAddEvent) {
-        vehicleWorkbench = (TemplateBlock) new BlockVehicleWorkbench(Identifier.of(MOD_ID, "vehicleWorkbench")).setTranslationKey(MOD_ID, "vehicleWorkbench").setHardness(5F).setResistance(10F).setSoundGroup(Block.METAL_SOUND_GROUP);
+        vehicleWorkbench = new BlockVehicleWorkbench(Identifier.of(MOD_ID, "vehicleWorkbench")).setTranslationKey(MOD_ID, "vehicleWorkbench").setHardness(5F).setResistance(10F).setSoundGroup(Block.METAL_SOUND_GROUP);
     }
 
 

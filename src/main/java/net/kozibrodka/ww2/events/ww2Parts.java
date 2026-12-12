@@ -19,6 +19,11 @@ public class ww2Parts {
 //    @EventListener(priority = ListenerPriority.HIGHEST)
     @EventListener
     public void registerItems(ItemRegistryEvent event) {
+
+        //todo podzielić to sensownie, bo logiki ładowania nie będzie - ukrywanie w AMI jedynie oraz recept. przeniose wszystkie itemy do ww2Parts oprócz pojazdów.
+
+
+
 //    public static void registerWW2Parts() {
         if(true || FabricLoader.getInstance().isModLoaded("planes")) {
             smallEngine =  new TemplateItem(Identifier.of(MOD_ID, "smallEngine")).setTranslationKey(MOD_ID, "smallEngine").setMaxCount(4);

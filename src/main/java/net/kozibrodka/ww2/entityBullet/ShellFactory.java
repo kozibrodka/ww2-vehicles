@@ -3,8 +3,6 @@ package net.kozibrodka.ww2.entityBullet;
 import net.kozibrodka.sdk_api.utils.SdkEntityBullet;
 import net.kozibrodka.ww2.entity.EntityCannon;
 import net.kozibrodka.ww2.entity.EntityTank;
-import net.kozibrodka.ww2.entity.SdkEntityAAShell;
-import net.kozibrodka.ww2.entity.SdkEntityTankShell;
 import net.kozibrodka.ww2.properties.CannonType;
 import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.world.World;

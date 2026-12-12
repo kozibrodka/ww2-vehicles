@@ -1,12 +1,9 @@
 package net.kozibrodka.ww2.render;
 
-import net.kozibrodka.ww2.entity.EntityAAShell;
-import net.kozibrodka.ww2.entity.SdkEntityAAShell;
-import net.kozibrodka.ww2.entity.SdkEntityTankShell;
+import net.kozibrodka.ww2.entityBullet.SdkEntityAAShell;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 

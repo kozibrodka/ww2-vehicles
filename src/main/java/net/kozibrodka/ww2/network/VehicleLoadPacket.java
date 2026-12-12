@@ -3,6 +3,7 @@ package net.kozibrodka.ww2.network;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.FabricLoader;
+import net.kozibrodka.ww2.entity.EntityCannon;
 import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.entity.EntityTruck;
 import net.kozibrodka.ww2.events.mod_Vehicles;
@@ -25,9 +26,9 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-public class TruckLoadPacket extends Packet implements ManagedPacket<TruckLoadPacket> {
+public class VehicleLoadPacket extends Packet implements ManagedPacket<VehicleLoadPacket> {
 
-    public static final PacketType<TruckLoadPacket> TYPE = PacketType.builder(true, true, TruckLoadPacket::new).build();
+    public static final PacketType<VehicleLoadPacket> TYPE = PacketType.builder(true, true, VehicleLoadPacket::new).build();
 
     private int entityId;
     private String entityPass = "";
@@ -44,14 +45,14 @@ public class TruckLoadPacket extends Packet implements ManagedPacket<TruckLoadPa
     private float passYaw;
     private float passPitch;
 
-    public TruckLoadPacket() {
+    public VehicleLoadPacket() {
     }
 
-    public TruckLoadPacket(int id) {
+    public VehicleLoadPacket(int id) {
         this.entityId = id;
     }
 
-    public TruckLoadPacket(int id, String name, float ya, float pi, boolean gr, int ht, String pass, int engine) {
+    public VehicleLoadPacket(int id, String name, float ya, float pi, boolean gr, int ht, String pass, int engine) {
         this.entityId = id;
         this.typeName = name;
         this.entityYaw = ya;
@@ -62,7 +63,7 @@ public class TruckLoadPacket extends Packet implements ManagedPacket<TruckLoadPa
         this.engineType = engine;
     }
 
-    public TruckLoadPacket(int id, String name, float ya, float pi, boolean gr, int ht, String pass, int engine, float cYaw, float cPith, float pYaw, float pPitc) {
+    public VehicleLoadPacket(int id, String name, float ya, float pi, boolean gr, int ht, String pass, int engine, float cYaw, float cPith, float pYaw, float pPitc) {
         this.entityId = id;
         this.typeName = name;
         this.entityYaw = ya;
@@ -131,6 +132,9 @@ public class TruckLoadPacket extends Packet implements ManagedPacket<TruckLoadPa
         if(player == null){
             return;
         }
+
+        //TODO syncTrackerOnSpawn -> wiele będzie można wyjebać stąd!!!
+
         Entity vehicleEntity = ((ClientWorld)player.world).getEntity(this.entityId);
         /// TRUCK
         if(vehicleEntity instanceof EntityTruck truck){
@@ -168,6 +172,24 @@ public class TruckLoadPacket extends Packet implements ManagedPacket<TruckLoadPa
                 jokey1.pitch = this.passPitch;
             }
         }
+        /// CANNON
+        if(vehicleEntity instanceof EntityCannon cannon){
+            cannon.cannonType = mod_Vehicles.getCannonType(this.typeName);
+            cannon.setDataFromCannon(cannon.cannonType);
+            cannon.setOnGround(this.entityGround);
+            cannon.getDataTracker().set(29, this.entityHealth);
+            cannon.setBoundingBoxSpacing(cannon.cannonType.artWidth, cannon.cannonType.artHeight);
+            cannon.setPosition(cannon.x, cannon.y, cannon.z);
+            cannon.gunYaw = this.cannonYaw;
+            cannon.gunPitch = this.cannonPitch;
+            cannon.cargoItems = new ItemStack[cannon.inventorySize];
+            PlayerEntity jokey1 = player.world.getPlayer(this.entityPass);
+            if(jokey1 != null){
+                jokey1.setVehicle(cannon);
+                jokey1.yaw = this.passYaw;
+                jokey1.pitch = this.passPitch;
+            }
+        }
     }
 
     @Environment(EnvType.SERVER)
@@ -185,7 +207,7 @@ public class TruckLoadPacket extends Packet implements ManagedPacket<TruckLoadPa
             if(vehicleEntity.passenger instanceof PlayerEntity plPass){
                 sPass = plPass.name;
             }
-            PacketHelper.sendTo(player, new TruckLoadPacket(truck.id, truck.automobile.name, truck.yaw, truck.pitch, truck.onGround, truck.health, sPass, truck.engineType));
+            PacketHelper.sendTo(player, new VehicleLoadPacket(truck.id, truck.automobile.name, truck.yaw, truck.pitch, truck.onGround, truck.health, sPass, truck.engineType));
         }
         /// TANK
         if(vehicleEntity instanceof EntityTank tank){
@@ -197,7 +219,18 @@ public class TruckLoadPacket extends Packet implements ManagedPacket<TruckLoadPa
                 yawPass = plPass.yaw;
                 pitchPass = plPass.pitch;
             }
-            PacketHelper.sendTo(player, new TruckLoadPacket(tank.id, tank.automobile.name, tank.yaw, tank.pitch, tank.onGround, tank.health, sPass, tank.engineType, tank.gunYaw, tank.gunPitch, yawPass, pitchPass));
+            PacketHelper.sendTo(player, new VehicleLoadPacket(tank.id, tank.automobile.name, tank.yaw, tank.pitch, tank.onGround, tank.health, sPass, tank.engineType, tank.gunYaw, tank.gunPitch, yawPass, pitchPass));
+        }
+        if(vehicleEntity instanceof EntityCannon cannon){
+            String sPass = "";
+            float yawPass = 0.0F;
+            float pitchPass = 0.0F;
+            if(vehicleEntity.passenger instanceof PlayerEntity plPass){
+                sPass = plPass.name;
+                yawPass = plPass.yaw;
+                pitchPass = plPass.pitch;
+            }
+            PacketHelper.sendTo(player, new VehicleLoadPacket(cannon.id, cannon.cannonType.name, cannon.yaw, cannon.pitch, cannon.onGround, cannon.health, sPass, 0, cannon.gunYaw, cannon.gunPitch, yawPass, pitchPass));
         }
     }
 
@@ -207,7 +240,7 @@ public class TruckLoadPacket extends Packet implements ManagedPacket<TruckLoadPa
     }
 
     @Override
-    public @NotNull PacketType<TruckLoadPacket> getType() {
+    public @NotNull PacketType<VehicleLoadPacket> getType() {
         return TYPE;
     }
 }

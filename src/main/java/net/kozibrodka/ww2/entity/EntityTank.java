@@ -2,34 +2,32 @@ package net.kozibrodka.ww2.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.kozibrodka.sdk_api.ingame.mod_SdkFlasher;
 import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
+import net.kozibrodka.ww2.entityBullet.SdkEntityTankShell;
 import net.kozibrodka.ww2.entityBullet.ShellFactory;
 import net.kozibrodka.ww2.events.mod_Vehicles;
-import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.network.CarCrashPacket;
 import net.kozibrodka.ww2.network.PassengerEnterPacket;
-import net.kozibrodka.ww2.network.TruckLoadPacket;
+import net.kozibrodka.ww2.network.VehicleLoadPacket;
 import net.kozibrodka.ww2.properties.TankType;
 import net.kozibrodka.ww2.utils.WW2Utils;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Monster;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.modificationstation.stationapi.api.network.packet.MessagePacket;
 import net.modificationstation.stationapi.api.network.packet.PacketHelper;
 import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
 import net.modificationstation.stationapi.api.server.entity.HasTrackingParameters;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.TriState;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -274,7 +272,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         if(world.isRemote){
             if(!receivedP){
                 receivedP = true;
-                PacketHelper.send(new TruckLoadPacket(this.id));
+                PacketHelper.send(new VehicleLoadPacket(this.id));
             }
             remoteTick();
             return;
@@ -1297,5 +1295,10 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     @Override
     public Identifier getHandlerIdentifier() {
         return Identifier.of(mod_Vehicles.MOD_ID, "Tank");
+    }
+
+    @Override
+    public void writeToMessage(MessagePacket message) {
+        message.write();
     }
 }

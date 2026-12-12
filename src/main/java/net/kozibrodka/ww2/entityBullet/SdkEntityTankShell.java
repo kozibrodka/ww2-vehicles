@@ -1,7 +1,9 @@
-package net.kozibrodka.ww2.entity;
+package net.kozibrodka.ww2.entityBullet;
 
 import net.kozibrodka.sdk_api.events.SdkGlass;
 import net.kozibrodka.sdk_api.utils.*;
+import net.kozibrodka.ww2.entity.EntityCannon;
+import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.properties.CannonType;
 import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.block.Block;
@@ -17,15 +19,15 @@ import net.minecraft.world.World;
 
 import java.util.List;
 
-public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
+public class SdkEntityTankShell extends SdkEntityBullet { //todo rename bez sdk
 
-    public SdkEntityAAShell(World world)
+    public SdkEntityTankShell(World world)
     {
         super(world);
         setBoundingBoxSpacing(0.25F, 0.25F);
     }
 
-    public SdkEntityAAShell(World world, double d, double d1, double d2)
+    public SdkEntityTankShell(World world, double d, double d1, double d2)
     {
         this(world);
         setBoundingBoxSpacing(0.25F, 0.25F);
@@ -34,9 +36,7 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
         this.serverSpawned = true;
         this.doFlash(false);
         this.bulletDrop = 0.005F;
-        this.penetration = 2.5F;
     }
-
 
     public float exploPower;
     public boolean exploDeBlocks;
@@ -44,7 +44,7 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
     public float spread;
     public float muzzleVelocity;
 
-    public SdkEntityAAShell(World world, EntityTank tankEntity, TankType tankType)
+    public SdkEntityTankShell(World world, EntityTank tankEntity, TankType tankType)
     {
         /// założenie Entity = Czołg, nie gracz
         this(world);
@@ -59,7 +59,6 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
         this.exploDeBlocks = true;
         this.exploFire = false;
         this.standingEyeHeight = 0.0F;
-
         /// optymalization - claudeAI
         double pivotX = tankEntity.automobile.barrelPivotXOffset / 16.0;
         double pivotY = tankEntity.automobile.barrelPivotYOffset / 16.0;
@@ -103,7 +102,6 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
                 bulletPitch
         );
         ///
-
         float f7 = this.spread;
         if (!tankEntity.onGround) {
             f7 *= 2.0F;
@@ -118,7 +116,7 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
         this.doFlash(true);
     }
 
-    public SdkEntityAAShell(World world, EntityCannon cannonEntity, CannonType cannonType)
+    public SdkEntityTankShell(World world, EntityCannon cannonEntity, CannonType cannonType)
     {
         this(world);
         this.owner = cannonEntity;
@@ -195,8 +193,7 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
         if (cannonEntity.passenger instanceof PlayerEntity) {
             this.owner = cannonEntity.passenger;
         }
-//        System.out.println("X: " + x +" Y: " + y + " Z: " + z);
-        velocityX = -MathHelper.sin((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F); //todo kod do optymalizacji?
+        velocityX = -MathHelper.sin((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
         velocityZ = MathHelper.cos((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
         velocityY = -MathHelper.sin((pitch / 180F) * 3.141593F);
         this.setBulletHeading(this.velocityX, this.velocityY, this.velocityZ, this.muzzleVelocity, f7 / 2.0F);
@@ -204,7 +201,7 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
     }
 
     protected static double[] rotateTank(double x, double y, double z,
-                                         double cosG, double sinG, double cosP, double sinP, double cosY, double sinY) {
+                                       double cosG, double sinG, double cosP, double sinP, double cosY, double sinY) {
         // Krok A: obrót wieży (gunYaw), oś Y
         double x1 = x * cosG - z * sinG;
         double z1 = x * sinG + z * cosG;
@@ -360,17 +357,6 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
             playImpactSound(world, Block.BLOCKS[inTile].material);
             explode();
         }
-        /// Anti-Aircraft Behaviour
-        List list1 = world.collectEntitiesByClass(WW2Plane.class, Box.createCached(x - 4D, y - 4D, z - 4D, x + 4D, y + 4D, z + 4D));
-        if(!list1.isEmpty()) //20
-        {
-            for (Object o : list1) {
-                Entity entityplane = (Entity) o; //TODO: czy to zadziała??
-                entityplane.damage(this, vehicleDamage);  //50
-            }
-            explode();
-        }
-        ///
         x += velocityX;
         y += velocityY;
         z += velocityZ;
@@ -409,22 +395,28 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
 
     @Override
     public void playServerSound(World world) {
-        world.playSound(this, "ww2:aafire", 4.0F, 1.0F / (random.nextFloat() * 0.1F + 0.95F));
+        world.playSound(this, "ww2:tankshell", 4.0F, 1.0F / (random.nextFloat() * 0.1F + 0.95F));
     }
 
     private void explode()
     {
-        for(int j = 0; j < 1000; j++)
-        {
-            WW2EntitySmokeFX entitysmokefx = new WW2EntitySmokeFX(world, x + random.nextGaussian(), y + random.nextGaussian(), z + random.nextGaussian(), 0.01D, 0.01D, 0.01D);
-            entitysmokefx.velocityX = random.nextGaussian() / 20D;
-            entitysmokefx.velocityY = random.nextGaussian() / 20D;
-            entitysmokefx.velocityZ = random.nextGaussian() / 20D;
-            entitysmokefx.renderDistanceMultiplier = 200D;
-            SdkToolsRender.minecraft.particleManager.addParticle(entitysmokefx);
+        boolean flagW = false;
+        if(checkWaterCollisions()){
+            flagW = true;
+            for (int i = 0; i < 32; i++) {
+                world.addParticle("splash", x + world.random.nextDouble() - 0.5D, y + (world.random.nextDouble()*3.0D), z + world.random.nextDouble() - 0.5D, 1, 1, 1);
+                world.addParticle("bubble", x, y, z, (world.random.nextDouble() - 0.5D) * 3.0D, (world.random.nextDouble() - 0.5D) * 10.0D, (world.random.nextDouble() - 0.5D) * 3.0D);
+            }
+        }else {
+            for (int i = 0; i < 32; i++) {
+                world.addParticle("explode", x, y, z, world.random.nextDouble() - 0.5D, world.random.nextDouble() - 0.5D, world.random.nextDouble() - 0.5D);
+                world.addParticle("smoke", x, y, z, world.random.nextDouble() - 0.5D, world.random.nextDouble() - 0.5D, world.random.nextDouble() - 0.5D);
+            }
         }
-        world.playSound(this, "ww2:flak", 4.0F, 1.2F / (random.nextFloat() * 0.2F + 0.9F));
-
+        SdkExplosion explosion = new SdkExplosion(world, null, x, y, z, exploPower, exploFire, exploDeBlocks, getServerExploSound(), flagW);
+        explosion.setVolume(4.0F);
+        explosion.explodeA();
+        explosion.explodeB(true);
         markDead();
     }
 

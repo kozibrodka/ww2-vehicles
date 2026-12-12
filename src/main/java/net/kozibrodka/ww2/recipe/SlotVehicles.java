@@ -18,4 +18,6 @@ public class SlotVehicles extends Slot
     }
 
     //todo, chyba dla achievementów ewentualnych? onTakeItem()
+
+    /// modyfikacja Container Class (inventory/screenHandler) aby nie wyjmować ze slota - ww2 boxes.
 }

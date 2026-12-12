@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.events.mod_Vehicles;
-import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.network.*;
 import net.kozibrodka.ww2.properties.PassengerSeatData;
 import net.kozibrodka.ww2.properties.TruckType;
@@ -15,19 +14,15 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Monster;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.modificationstation.stationapi.api.gui.screen.container.GuiHelper;
 import net.modificationstation.stationapi.api.network.packet.PacketHelper;
 import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
 import net.modificationstation.stationapi.api.server.entity.HasTrackingParameters;
 import net.modificationstation.stationapi.api.util.Identifier;
-import net.modificationstation.stationapi.api.util.Namespace;
 import net.modificationstation.stationapi.api.util.TriState;
 
 import java.util.Iterator;
@@ -323,7 +318,7 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         if(world.isRemote){
             if(!receivedP){
                 receivedP = true;
-                PacketHelper.send(new TruckLoadPacket(this.id));
+                PacketHelper.send(new VehicleLoadPacket(this.id));
             }
             remoteTick();
             return;
@@ -414,7 +409,7 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
                 multiplySpeed((automobile.MAX_SPEED + engineType*0.03D) / d3);
             }
         }
-        if(checkWaterCollisions()) //handle water mv
+        if(checkWaterCollisions()) //handle water mv //TODO to możę być podwójne działanie flowing Water jak w mod_seasons
         {
             multiplySpeed(automobile.SPEED_MULT_WATER);
         }

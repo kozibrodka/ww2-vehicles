@@ -1,0 +1,14 @@
+plik todo stworzony przed integracją PLANES. do wypełniania na bieżąco.
+
+plan: release jako merry Xmas - ile się uda tyle będzie.
+
+niby armaty nie są skończone, ale mam ochotę na planes bardziej.
+
+syncTrackerAtSpawn() - mega istotny aspekt brakujący ...
+
+StationSpawnDataProvider - zupełnie nowy system zamiast ASK PACKETÓW!!!!!
+
+    @Override
+    public void writeToMessage(MessagePacket message) {
+        message.write();
+    }

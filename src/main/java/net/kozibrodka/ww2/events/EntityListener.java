@@ -1,10 +1,7 @@
 package net.kozibrodka.ww2.events;
 
 import net.kozibrodka.ww2.entity.*;
-import net.kozibrodka.ww2.entityBullet.TankBulletMachineGun;
-import net.kozibrodka.ww2.entityBullet.TankShellAP;
-import net.kozibrodka.ww2.entityBullet.TankShellHE;
-import net.kozibrodka.ww2.entityBullet.TankShellOBS;
+import net.kozibrodka.ww2.entityBullet.*;
 import net.kozibrodka.ww2.test164.EntityVehicleTEST164;
 import net.mine_diver.unsafeevents.listener.EventListener;
 import net.modificationstation.stationapi.api.event.entity.EntityRegisterEvent;

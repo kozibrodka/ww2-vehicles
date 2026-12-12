@@ -2,14 +2,14 @@ package net.kozibrodka.ww2.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.kozibrodka.sdk_api.utils.SdkEntityBullet;
-import net.kozibrodka.sdk_api.utils.SdkEnvTool;
-import net.kozibrodka.sdk_api.utils.SdkItemCustomUseDelay;
+import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
+import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.entityBullet.ShellFactory;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.network.PassengerEnterPacket;
+import net.kozibrodka.ww2.network.VehicleLoadPacket;
 import net.kozibrodka.ww2.properties.CannonType;
-import net.kozibrodka.sdk_api.utils.WW2Cannon;
+import net.kozibrodka.ww2.utils.WW2Utils;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Monster;
@@ -26,18 +26,7 @@ import net.modificationstation.stationapi.api.util.TriState;
 
 @HasTrackingParameters(trackingDistance = 160, updatePeriod = 2, sendVelocity = TriState.TRUE)
 public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpawnDataProvider {
-    private int field_9394_d;
-    private double field_9393_e;
-    private double field_9392_f;
-    private double field_9391_g;
-    private double field_9390_h;
-    private double field_9389_i;
-    private double field_9388_j;
-    private double field_9387_k;
-    private double field_9386_l;
-
     public int health;
-    protected int shootDelay;
     public float gunYaw;
     public float gunPitch;
     public float[] barrelRecoil;
@@ -47,13 +36,13 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
 //    public Entity towedByEntity;
     public int shellDelay;
     public int currentBarrel;
+    public boolean receivedP = false;
 
     public EntityCannon(World world) {
         super(world);
         standingEyeHeight = 0.0F;
         gunYaw = 180.0F;
         gunPitch = 0.0F;
-        shootDelay = 0;
         currentBarrel = 0;
         currentShell = ArtShellType.NULL;
     }
@@ -111,42 +100,67 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
     }
 
     @Override
-    public boolean damage(Entity entity, int i) {
-
-        if(dead)
-        {
-            return true;
-        }
-        if(entity == passenger && (entity instanceof PlayerEntity)){
-            fireCannon();
-        } else {
-            if(entity instanceof LivingEntity){
-                if(entity instanceof Monster){
-                    scheduleVelocityUpdate(); //setBeenAttacked
-                    health -= (int)i/5;
-                    world.playSound(this, "planes:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-                    System.out.println("AA DAMAGED from: " + entity + " DMG: " + (int)i/5);
-                }
-                health -= i; ///addon
-            }else{
-                scheduleVelocityUpdate(); //setBeenAttacked
-                health -= i;
-                world.playSound(this, "planes:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-                System.out.println("AA DAMAGED from: " + entity + " DMG: " + i);
-            }
-
-            if(!world.isRemote && health <= 0) {
-                markDead();
-            }
-        }
-
-        return true;
-    }
-
-    @Override
     public void tick() {
         super.tick();
+        if(world.isRemote){
+            if(!receivedP){
+                receivedP = true;
+                PacketHelper.send(new VehicleLoadPacket(this.id));
+            }
+            remoteTick();
+            return;
+        }
         if(passenger != null) {
+            tickTurret();
+            /// Body Yaw
+            if(clientRIGHT){
+                this.yaw += cannonType.bodyTurnSpeed;
+            }
+            if(clientLEFT){
+                this.yaw -= cannonType.bodyTurnSpeed;
+            }
+            if(clientDOWN){
+                this.pitch = 45F;
+            }else if (clientUP){
+                this.pitch = -45F;
+            } else {
+                this.pitch = 0;
+            }
+            if(clientFIRE){
+                fireCannon();
+            }
+        }
+        int i;
+        for(i = 0; i < cannonType.numBarrels; ++i) {
+            barrelRecoil[i] *= 0.9F;
+        }
+        if(shellDelay > 0) {
+            --shellDelay;
+        }
+        if(barrelHeat > 0) {
+            --barrelHeat;
+        }
+        if(overHeat > 0){
+            --overHeat;
+        }
+        if(barrelHeat > 100){
+            broadcastEventOverHeat();
+            overHeat = 80;
+        }
+        if(!onGround) {
+            velocityY -= 0.0245D;
+        }
+        velocityX *= 0.5D;
+        velocityZ *= 0.5D;
+        setRotation(yaw, pitch);
+        move(velocityX, velocityY, velocityZ);
+        if(passenger != null && passenger.dead) {
+            passenger = null;
+        }
+    }
+
+    public void tickTurret(){
+        if(passenger!=null){
             float passYaw = ((passenger.yaw + 90F) - yaw) % 360.0F;
             while (gunYaw > 360) gunYaw -= 360F;
             while (gunYaw < 0) gunYaw += 360F;
@@ -170,7 +184,7 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
                     }
                 }
             }
-            /// +++
+            /// Max Deviation
             if(cannonType.maxCannonDeviation > 0) {
                 if (gunYaw > 180) {
                     if (gunYaw > (180 + cannonType.maxCannonDeviation)) {
@@ -198,90 +212,84 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
             }
             if(gunPitch > -cannonType.bottomViewLimit) {gunPitch = -cannonType.bottomViewLimit;}
             if(gunPitch < -cannonType.topViewLimit) {gunPitch = -cannonType.topViewLimit;}
-            /// Body Yaw
-            if(clientRIGHT){
-                this.yaw += cannonType.bodyTurnSpeed;
-            }
-            if(clientLEFT){
-                this.yaw -= cannonType.bodyTurnSpeed;
-            }
-            if(clientDOWN){
-                this.pitch = 45F;
-            }else if (clientUP){
-                this.pitch = -45F;
-            } else {
-                this.pitch = 0;
-            }
-            setRotation(yaw, pitch);
-            if(clientFIRE){
-                fireCannon();
-            }
         }
-
-
-
-        int i;
-        for(i = 0; i < cannonType.numBarrels; ++i) {
-            barrelRecoil[i] *= 0.9F;
-        }
-        if(shootDelay > 0) {
-            --shootDelay;
-        }
-        if(barrelHeat > 0) {
-            --barrelHeat;
-        }
-        if(overHeat > 0){
-            --overHeat;
-        }
-        if(barrelHeat > 100){
-            overHeat = 80;
-        }
-        if(!onGround) {
-            velocityY -= 0.0245D;
-        }
-        velocityX *= 0.5D;
-        velocityZ *= 0.5D;
-        move(velocityX, velocityY, velocityZ);
-
-
-
-            if(passenger != null && passenger.dead) {
-                passenger = null;
-            }
-            if(shellDelay > 0) {
-                --shellDelay;
-            }
-
-//        if(field_9394_d > 0) { //TODO interpelation stuff weird names...
-//            double var9 = x + (field_9393_e - x) / (double)field_9394_d;
-//            double d5 = y + (field_9392_f - y) / (double)field_9394_d;
-//            double d9 = z + (field_9391_g - z) / (double)field_9394_d;
-//
-//            double d12;
-//            for(d12 = field_9390_h - (double)yaw; d12 < -180.0D; d12 += 360.0D) {
-//            }
-//
-//            while(d12 >= 180.0D) {
-//                d12 -= 360.0D;
-//            }
-//
-//            yaw = (float)((double)yaw + d12 / (double)field_9394_d);
-//            pitch = (float)((double)pitch + (field_9389_i - (double)pitch) / (double)field_9394_d);
-//            --field_9394_d;
-//            setPosition(var9, d5, d9);
-//            setRotation(yaw, pitch);
-//        }
-    }
-
-    protected void setGunRotation(float yaw, float pitch) {
-        gunYaw = yaw % 360.0F;
-        gunPitch = pitch % 360.0F;
     }
 
     @Override
-    public void markDead() {
-        super.markDead();
-        dropItem(cannonType.przedmiot.id, 1);
+    public boolean damage(Entity entity, int i) {
+        if(health > 0)
+        {
+            if(entity instanceof LivingEntity){ /// RACZEJ DO ZMIANY, przemyślenia
+                if(entity instanceof Monster){
+                    health -= i /5;
+                    System.out.println("AA DAMAGED from: " + entity + " DMG: " + i /5);
+                    playHurtSound();
+                }
+                health -= i; ///addon NISZCZENIE RĘKĄ DEV
+            }else{
+                health -= i;
+                System.out.println("AA DAMAGED from: " + entity + " DMG: " + i);
+                playHurtSound();
+            }
+            if(health <= 0)
+            {
+                destroyVehicle();
+                broadcastEventExplode();
+            }
+        }
+        return true;
+    }
+
+    public void destroyVehicle(){
+        boolean flagW = checkWaterCollisions();
+        SdkExplosion explosion = new SdkExplosion(world, null, x, y, z, 1.5F, true, false, "random.explode", flagW);
+        explosion.setVolume(6.0F);
+        explosion.fireChance = 0.2F;
+        explosion.explodeA();
+        explosion.explodeB(true);
+        if(SdkEnvTool.isEnvClient()) {
+            if(flagW){
+                spawnParticles("splash", 32, true);
+                spawnParticles("bubble", 32, true);
+            }else{
+                spawnParticles("explode", 32, true);
+                spawnParticles("smoke", 32, true);
+                spawnParticles("lava", 32, false);
+            }
+        }
+        if(!world.isRemote){
+            dropParts();
+            markDead();
+        }
+        //todo damage dla pasażerów + kierowcy dodatkowy / TANK też
+    }
+
+    public void dropParts(){
+        int r8 = 2;
+        float f8 = 1.5F;
+
+        int index = 0;
+        for(String znak : WW2Utils.recipeCharList){
+            int ilosc = WW2Utils.countCharInRecipeList(cannonType.recipelist, znak.charAt(0));
+            for (int i = 0; i < ilosc; i++) { /// BEZ WYKLUCZENIA SILNIKA...
+                dropItem(new ItemStack(cannonType.recipeItem[index].getItem().id, 1 ,cannonType.recipeItem[index].getDamage()), 1.5F);
+            }
+            index++;
+        }
+    }
+
+    public void spawnParticles(String s, int i, boolean flag)
+    {
+        for(int j = 0; j < i; j++)
+        {
+            double d = (x + random.nextDouble() * (double)width * 1.5D) - (double)width * 0.75D;
+            double d1 = ((y + random.nextDouble() * (double)height) - (double)height * 0.5D) + 0.75D; //TODO zobacz wysokosc...
+            double d2 = (z + random.nextDouble() * (double)width) - (double)width * 0.5D;
+            double d3 = flag ? random.nextDouble() - 0.5D : 0.0D;
+            double d4 = flag ? random.nextDouble() - 0.5D : 0.0D;
+            double d5 = flag ? random.nextDouble() - 0.5D : 0.0D;
+            SdkParticleFactory.addVanillaParticle(world, s, d, d1, d2, d3, d4, d5);
+        }
     }
 
     @Override
@@ -343,7 +351,6 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
 
     public void fireCannon(){
         if(overHeat > 0){
-            world.playSound(x, y, z, "random.fizz", 4F, (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F);
             return;
         }
         if(shellDelay <= 0 && currentShell == ArtShellType.NULL){
@@ -366,27 +373,7 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
         }
 
         if(itemAmmo != 0) {
-//            double d = 2.75D;
-//            double d1 = 0.625D;
-//            double d2 = 0.25D;
-//            double d3 = Math.cos(((180D - (double) gunYaw) / 180D) * 3.1415926535897931D);
-//            double d4 = Math.sin(((180D - (double) gunYaw) / 180D) * 3.1415926535897931D);
-//            double d5 = Math.cos(((double) (-gunPitch) / 180D) * 3.1415926535897931D);
-//            double d6 = Math.sin(((double) (-gunPitch) / 180D) * 3.1415926535897931D);
-//            double d7 = (d * d5 - d1 * d6) * d3 + d2 * d4;
-//            double d8 = d * d6 + d1 * d5;
-//            double d9 = (d1 * d6 - d * d5) * d4 + d2 * d3;
-//            d = 6.25D;
-//            double d10 = (d * d5 - d1 * d6) * d3 + d2 * d4;
-//            double d11 = d * d6 + d1 * d5;
-//            double d12 = (d1 * d6 - d * d5) * d4 + d2 * d3;
-//
-//            world.playSound(x, y, z, cannonType.shootSound, 4F, (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F);
-//            if (!world.isRemote) {
-////                           System.out.println( j + "  " + ammo[j] + "  " + ammo[j].getDamage() +  "  " + ammo[j].getDurability());
-//                world.spawnEntity(new EntityAAShell(world, d7 + x, d8 + y, d9 + z, d10 - d7, d11 - d8, d12 - d9, cannonType.cannonDamage, cannonType.cannonMuzzleVelocity, cannonType.cannonSpread, cannonType.cannonRange));
-////                           level.addParticle("smoke", x + d7, y + d8, z + d9, d10 - d7, d11 - d8, d12 - d9);
-//            }
+
             SdkEntityBullet tShell = ShellFactory.getShellBasedOnCannon(world,this, cannonType, currentShell);
             world.spawnEntity(tShell);
 
@@ -408,10 +395,13 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
             }
             return true;
         }
-
-        if(passenger != null && passenger != entityplayer)
+        if(passenger != null)
         {
-            return true;
+            if(passenger != entityplayer){
+                return true;
+            }else{
+                passenger.setVehicle(null);
+            }
         }
         if(passenger == null)
         {
@@ -455,40 +445,54 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
 
     public void broadcastEventReload(){
         world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-//        world.broadcastEntityEvent(this, (byte)9);
+        world.broadcastEntityEvent(this, (byte)9);
+    }
+
+    public void broadcastEventShellChange(int numer){
+        world.broadcastEntityEvent(this, (byte)(numer + 10));
+    }
+
+    public void broadcastEventExit(){
+        world.broadcastEntityEvent(this, (byte)6);
+    }
+
+    public void playHurtSound()
+    {
+        world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+        world.broadcastEntityEvent(this, (byte)7);
+    }
+
+    public void broadcastEventExplode(){
+        world.broadcastEntityEvent(this, (byte)8);
     }
 
     public void broadcastEventEmptySound(){
         world.playSound(this, "ww2:tnkfireempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-//        world.broadcastEntityEvent(this, (byte)14);
+        world.broadcastEntityEvent(this, (byte)14);
     }
 
-    public void broadcastEventShellChange(int numer){
-//        world.broadcastEntityEvent(this, (byte)(numer + 10));
+    public void broadcastEventOverHeat(){
+        world.playSound(x, y, z, "random.fizz", 4F, (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F);
+        world.broadcastEntityEvent(this, (byte)15);
     }
-
-//    public void broadcastEventEmptyMGSound(){
-//        world.playSound(this, "ww2:gunempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-//        world.broadcastEntityEvent(this, (byte)15);
-//    }
 
     @Override
     @Environment(EnvType.CLIENT)
     public void processServerEntityStatus(byte status) {
         if (status == 6) {
-//            passenger = null;
+            passenger = null;
         } else if (status == 7) {
-//            world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+            world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         } else if (status == 8) {
-//            destroyVehicle();
+            destroyVehicle();
         } else if (status == 9){
-//            world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        } else if (status >= 10 && status < 14) {
+            world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+        } else if (status >= 10 && status < 14) { //todo to powinno byc na koncu...
 //            currentShell = EntityTank.ShellType.values()[status - 10];
         }else if (status == 14) {
-//            world.playSound(this, "ww2:tnkfireempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+            world.playSound(this, "ww2:tnkfireempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         }else if (status == 15) {
-//            world.playSound(this, "ww2:gunempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+            world.playSound(this, "ww2:gunempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         }else if (status == 16) {
             //  System.out.println("healing sound");
 //            world.playSound(this, "sdk:wrench", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
@@ -499,7 +503,57 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
 
     @Override
     protected void initDataTracker() {
-//        dataTracker.startTracking(29, 0); //HEALTH
+        dataTracker.startTracking(16, (byte) 0); //onGround
+        dataTracker.startTracking(29, 0); //HEALTH
+    }
+
+    private int field_9394_d;
+    private double field_9393_e;
+    private double field_9392_f;
+    private double field_9391_g;
+    private double field_9390_h;
+    private double field_9389_i;
+    private double field_9388_j;
+    private double field_9387_k;
+    private double field_9386_l;
+
+    /// CLIENT TICK
+    public void remoteTick(){
+//        if(field_9394_d > 0) { //todo interpolotaion stuff
+//            double var9 = x + (field_9393_e - x) / (double)field_9394_d;
+//            double d5 = y + (field_9392_f - y) / (double)field_9394_d;
+//            double d9 = z + (field_9391_g - z) / (double)field_9394_d;
+//
+//            double d12;
+//            for(d12 = field_9390_h - (double)yaw; d12 < -180.0D; d12 += 360.0D) {
+//            }
+//
+//            while(d12 >= 180.0D) {
+//                d12 -= 360.0D;
+//            }
+//
+//            yaw = (float)((double)yaw + d12 / (double)field_9394_d);
+//            pitch = (float)((double)pitch + (field_9389_i - (double)pitch) / (double)field_9394_d);
+//            --field_9394_d;
+//            setPosition(var9, d5, d9);
+//            setRotation(yaw, pitch);
+//        }
+    }
+
+    //GROUND
+    public boolean getOnGround()
+    {
+        return (dataTracker.getByte(16) & 1) != 0;
+    }
+    public void setOnGround(boolean flag)
+    {
+        if(flag)
+        {
+            dataTracker.set(16, (byte) 1);
+        } else
+        {
+            dataTracker.set(16, (byte) 0);
+        }
     }
 
     /// Shells ENUMs

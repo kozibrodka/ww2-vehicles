@@ -1,8 +1,13 @@
 WSKAZÓWKI:
 - broadcastEventy do wartości BYTE - wykorzystaj - EZZ  - czy broadcastEvent działa z HasTrackingParameters wysoki interwal?
 - Wstawienie do RenderPassSeat nie powoduje tego przesuwania, jak na tym "default" białym kwadracie - dobrze się sprawdzi do renderowania GUNSów - jedynie przy PITCH=0
+
 ISSUES:
 - Wysiadki przycinki, Alternate Exit jedynie zmiejsza szanse, to jest Vanilla Bug, jak stanę na łódce to też po jakimś czasie się zglitchuje [VANILLA BUG]
+        /// Pozostaje nierozwiązania kwestia Renderu passSeat przy pitch!=0,  jakby rotationPoint (PivotPoint) był błędny>
+        /// Czy dało by się ustawić punkt Rotacji dla Renderu Pass seat, dokładnie ten sam co dla renderu Całego Auta???
+
+
 TODO BEFORE RELEASE:
 - Truck/Tank Classic 4x - properties, silniki ITD. - wszystko
 - Loading COntent na razie jedynie Vehicles/Cars etc... + dodaj if checki przy ukrywaniu itemów, części i crafting recipes dla itemów
@@ -13,19 +18,22 @@ TODO BEFORE RELEASE:
 CANNON:
 - DropItems, Explode, DMG particles...
 - Multiplayer
+- overheat - ogarnij, tylko wstępnie zrobione jest
 
 -PRZETESTUJ CZY BYTE w eventBrodcast może być ujemny????
 
 
-- overheat - ogarnij, tylko wstępnie zrobione jest
 
+//TODO bulletsy server spawned nie szukają Entity? - usunąłem to dla Shellsa, i wtedy nie potrzeba broadCastować eventów. - BŁAD WYCOFAĆ SIĘ + dodać eventsy na ekspolzje
+//TODO ^^ wycofać się z tych zmian u SHELLsa - musi być to ograniczenie || server spawned + broadCastEventy,
 
-//TODO bulletsy server spawned nie szukają Entity? - usunąłem to dla Shellsa, i wtedy nie potrzeba broadCastować eventów. - czy to się sprawdzi dla kul zwykłych, czy zbyt wiele jest "missów" wtedy - przeanalizować na SDK guns.
 
 - Multiplayer - done for truck/tank, cannon to do.
 - Brakujących partsów z zestawu simpleParts już nie ma (poza łodzią, + częsciami do helki i odrzutowców).
 - Dużo fajnych nowych itemów - w tym fajne ikony AMMO do boforsa -> święty GRAl 1.2.5
 - INtegrate Planes/Cannons Part... - release jako ww2 mod
+
+---------------------------------------
 
 Pierwszy mały update:
 - Crafting Change: chcę aby Turrety były bez wieży - działa osobno, bo potem podział na kalibry - ewentualnie przed Release.
@@ -34,6 +42,9 @@ Pierwszy mały update:
 - Przegrzewanie się MG czołgu...
 - Towing Cannons...
 - Działa przeciwpancerne
+
+---------------------------------------
+
 TODO AFTER : (zero nowych pojazdów przez ogarnięciem wszyskich systemów)
 - TMT 1.6.4 - Donem trzeba uporządkowac repo (master commit)
 - Player jego rotacja w Render...
