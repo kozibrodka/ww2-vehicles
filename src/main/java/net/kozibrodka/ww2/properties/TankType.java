@@ -16,7 +16,6 @@ public class TankType {
           texture = klasa.texture;
           model = klasa.model;
           SOUND_RIDING = klasa.SOUND_RIDING;
-          shootSound = klasa.shootSound;
           SOUND_LOOP_TIME_MAX = klasa.SOUND_LOOP_TIME_MAX;
           przedmiot = klasa.przedmiot;
           gunMachineGun = klasa.gunMachineGun;
@@ -62,6 +61,7 @@ public class TankType {
           cannonSpread = klasa.cannonSpread;
           cannonBulletDrop = klasa.cannonBulletDrop;
           cannonExploPower = klasa.cannonExploPower;
+          cannonShootSound = klasa.shootSound;
 
           ACCEL_FORWARD_STOPPED = klasa.ACCEL_FORWARD_STOPPED;
           ACCEL_FORWARD_FULL = klasa.ACCEL_FORWARD_FULL;
@@ -97,7 +97,7 @@ public class TankType {
     public String SOUND_RIDING;
     public Item przedmiot;
     public ItemStack gunMachineGun;
-    public String shootSound;
+    public String cannonShootSound;
     public int SOUND_LOOP_TIME_MAX;
     public static List types = new ArrayList();
 

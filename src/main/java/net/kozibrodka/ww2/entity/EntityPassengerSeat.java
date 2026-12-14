@@ -2,10 +2,7 @@ package net.kozibrodka.ww2.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.kozibrodka.sdk_api.utils.SdkEnvTool;
-import net.kozibrodka.sdk_api.utils.SdkItemCustomUseDelay;
-import net.kozibrodka.sdk_api.utils.SdkToolsRender;
-import net.kozibrodka.sdk_api.utils.SdkVehicle;
+import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.network.PassSeatLoadPacket;
 import net.kozibrodka.ww2.network.PassengerEnterPacket;
@@ -346,6 +343,11 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
     @Override
     public boolean canPassengerUseGun() {
         return true;
+    }
+
+    @Override
+    public VehEnum getTypeE() {
+        return null; //todo pass seat type
     }
 
     @Override

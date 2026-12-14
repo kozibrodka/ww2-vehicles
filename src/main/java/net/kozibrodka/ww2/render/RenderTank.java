@@ -22,7 +22,7 @@ public class RenderTank extends EntityRenderer {
         GL11.glTranslatef((float)d, (float)d1, (float)d2);
         GL11.glRotatef(180F - f, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(-f2, 0.0F, 0.0F, 1.0F);
-        this.bindTexture("/assets/ww2/stationapi/textures/mob/tank/" + vehicle.automobile.texture);
+        bindTexture("/assets/ww2/stationapi/textures/mob/tank/" + vehicle.automobile.texture);
         ModelTank modVehicle = vehicle.automobile.model;
         if(modVehicle != null) {
             modVehicle.render(0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F, vehicle);

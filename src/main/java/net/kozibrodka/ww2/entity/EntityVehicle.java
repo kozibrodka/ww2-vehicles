@@ -3,6 +3,7 @@ package net.kozibrodka.ww2.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.kozibrodka.sdk_api.utils.SdkVehicle;
+import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.gui.InventoryVehicle;
 import net.kozibrodka.ww2.properties.CannonType;
 import net.kozibrodka.ww2.properties.TankType;
@@ -29,7 +30,12 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
         blocksSameBlockSpawning = true;
     }
 
-    ///
+    /// Universal Data
+    public int health; //todo nie uzywam jeszcze
+    public int engineType;
+    public int engineMax = 3;
+
+    /// Gui stuff
     public VehicleData guiData;
     public int vehicleFuel;
     public ItemStack[] cargoItems;
@@ -40,7 +46,8 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
     public int slots_FirstBullet;
     public int slots_FirstShell;
     public int slots_Last;
-    /// INIT DATA
+
+    /// INIT DATA ------------------------------------------------------------------------------------------------------------------------------
     public void setDataFromTruck(TruckType truckType){
         guiData = new VehicleData(truckType.longName, truckType.numCargoSlots, truckType.numBulletSlots, truckType.numShellSlots, truckType.vehicleFuelAdd);
         slots_FirstBullet = guiData.numCargoSlots + 1;
@@ -64,7 +71,7 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
     }
-    /// INVENTORY
+    /// INVENTORY ------------------------------------------------------------------------------------------------------------------------------
     public int getBurnTimeRemainingScaled(int i)
     {
         return (vehicleFuel * i) / guiData.vehicleFuelAdd;
@@ -153,7 +160,8 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
     {
         return entityplayer.getSquaredDistance(x, y, z) <= 64D;
     }
-    /// CLIENT INTERPOLATION
+
+    /// CLIENT INTERPOLATION ------------------------------------------------------------------------------------------------------------------------------
     @Environment(EnvType.CLIENT)
     protected int clientInterpolationSteps;
     @Environment(EnvType.CLIENT)
@@ -194,7 +202,7 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
         clientVelocityY = y;
         clientVelocityZ = z;
     }
-    /// SDK INTERFACE
+    /// SDK INTERFACE ------------------------------------------------------------------------------------------------------------------------------
     boolean clientFORWARD = false;
     boolean clientBACK = false;
     boolean clientLEFT= false;
@@ -256,11 +264,17 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
 
     @Override
     public boolean canPassengerUseGun() {return false;}
-    ///
+
+    @Override
+    public VehEnum getTypeE() {
+        return null;
+    }
+
+    /// NBT DATA  ------------------------------------------------------------------------------------------------------------------------------
     @Override
     protected void initDataTracker() {}
     @Override
-    protected void readNbt(NbtCompound nbt) {
+    protected void readNbt(NbtCompound nbt) { //TODO więcej uniwersalnych można wpisać do NBt: vehicleFuel, health, engineType.
         NbtList nbttaglist = nbt.getList("Items");
         cargoItems = new ItemStack[size()];
         for(int i = 0; i < nbttaglist.size(); i++)
@@ -289,5 +303,10 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
         }
         nbt.put("Items", nbttaglist);
     }
+
+
+    /// OTHER ------------------------------------------------------------------------------------------------------------------------------
+
+    public void dropVehicleItemAndDissapear(){}
 
 }

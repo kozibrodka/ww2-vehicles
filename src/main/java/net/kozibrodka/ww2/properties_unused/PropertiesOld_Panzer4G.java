@@ -1,5 +1,6 @@
 package net.kozibrodka.ww2.properties_unused;
 
+import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model_unused.ModelPanzer4_Old;
@@ -13,12 +14,14 @@ public class PropertiesOld_Panzer4G extends Tank_properties {
         name = "old_Panzer4G";
         longName = "Panzer IV G";
         texture = "SkinPanzer4.png";
-        model = new ModelPanzer4_Old();
+        if(SdkEnvTool.isEnvClient()) {
+            model = new ModelPanzer4_Old();
+        }
         SOUND_RIDING = "ww2:engine";
         shootSound = "ww2:tankshell";
         SOUND_LOOP_TIME_MAX = 20;
         przedmiot = mod_Vehicles.vehicleOld_Panzer4G;
-        gunMachineGun = new ItemStack(mod_Vehicles.itemGunMachineGun);
+        gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
 
         MAX_HEALTH = 500;
         hasTurret = true;

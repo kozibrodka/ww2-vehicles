@@ -1,5 +1,6 @@
 package net.kozibrodka.ww2.properties_unused;
 
+import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model_unused.ModelT34_Old;
@@ -13,12 +14,14 @@ public class PropertiesOld_T34 extends Tank_properties {
         name = "old_T34";
         longName = "T-34-85";
         texture = "SkinT34.png";
-        model = new ModelT34_Old();
+        if(SdkEnvTool.isEnvClient()) {
+            model = new ModelT34_Old();
+        }
         SOUND_RIDING = "ww2:engine";
         shootSound = "ww2:tankshell";
         SOUND_LOOP_TIME_MAX = 20;
         przedmiot = mod_Vehicles.vehicleOld_T34;
-        gunMachineGun = new ItemStack(mod_Vehicles.itemGunMachineGun);
+        gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
         specialWeapon = "haul";
 
         MAX_HEALTH = 500;

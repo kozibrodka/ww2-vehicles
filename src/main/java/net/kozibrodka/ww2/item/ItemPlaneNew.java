@@ -1,5 +1,7 @@
-package net.kozibrodka.ww2.test164;
+package net.kozibrodka.ww2.item;
 
+import net.kozibrodka.ww2.events.mod_Vehicles;
+import net.kozibrodka.ww2.properties.PlaneTypeNew;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.hit.HitResult;
@@ -10,12 +12,14 @@ import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.template.item.TemplateItem;
 import net.modificationstation.stationapi.api.util.Identifier;
 
-public class ItemVehicle164 extends TemplateItem {
+public class ItemPlaneNew extends TemplateItem
+{
 
-    public ItemVehicle164(Identifier i)
+    public ItemPlaneNew(Identifier i, String s)
     {
         super(i);
         maxCount = 1;
+        planeType = s;
     }
 
     @Override
@@ -37,7 +41,7 @@ public class ItemVehicle164 extends TemplateItem {
         float f9 = f3 * f5;
         double d3 = 5D;
         Vec3d vec3d1 = vec3d.add((double)f7 * d3, (double)f8 * d3, (double)f9 * d3);
-        HitResult movingobjectposition = world.raycast(vec3d, vec3d1, true); //rayTraceBlocks_do
+        HitResult movingobjectposition = world.raycast(vec3d, vec3d1, true);
         if(movingobjectposition == null)
         {
             return itemstack;
@@ -47,30 +51,16 @@ public class ItemVehicle164 extends TemplateItem {
             int i = movingobjectposition.blockX;
             int j = movingobjectposition.blockY;
             int k = movingobjectposition.blockZ;
-//            VehicleType vehicletype = mod_Vehicles.getVehicleType(vehicleType);
+            PlaneTypeNew planetype = mod_Vehicles.getPlaneTypeNew(planeType);
             if(!world.isRemote)
             {
                 int l = itemstack.getDamage();
-                world.spawnEntity(new EntityVehicleTEST164(world, (double)i + 0.5D, (double)j + 1.5D, (double)k + 0.5D, entityplayer, l));
-//                                Class class1 = mod_Vehicles.getVehicleClass(vehicleType);
-//                Constructor constructor = null;
-//                try {
-//                    constructor = class1.getConstructor(Level.class, Double.TYPE, Double.TYPE, Double.TYPE, Integer.TYPE);
-//                } catch (NoSuchMethodException e) {
-//                    e.printStackTrace();
-//                }
-//                try {
-//                    world.spawnEntity((EntityBase)constructor.newInstance(new Object[] {
-//                            world, (float) i + 0.5D, (float) j + 1.5D, (float) k + 0.5D, 1
-//                    }));
-//                } catch (InstantiationException | IllegalAccessException | InvocationTargetException e) {
-//                    e.printStackTrace();
-//                }
-
+                world.spawnEntity(new EntityPlaneNew(world, (double)i + 0.5D, (double)j + 1.5D, (double)k + 0.5D, entityplayer, l, planetype));
             }
             itemstack.count--;
         }
         return itemstack;
     }
-    private String vehicleType;
+
+    private String planeType;
 }

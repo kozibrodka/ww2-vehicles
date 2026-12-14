@@ -21,7 +21,7 @@ public class PropertiesClassic_Panzer extends Tank_properties {
         shootSound = "ww2:tankshell";
         SOUND_LOOP_TIME_MAX = 20;
         przedmiot = mod_Vehicles.vehicleClassic_Panzer;
-        gunMachineGun = new ItemStack(mod_Vehicles.itemGunMachineGun);
+        gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
 
         MAX_HEALTH = 500;
         hasTurret = true;

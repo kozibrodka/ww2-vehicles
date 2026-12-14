@@ -1,11 +1,8 @@
 package net.kozibrodka.ww2.entity;
 
 import net.kozibrodka.sdk_api.events.SdkGlass;
-import net.kozibrodka.sdk_api.ingame.mod_SdkGuns;
-import net.kozibrodka.sdk_api.utils.SdkTools;
 import net.kozibrodka.sdk_api.utils.SdkToolsRender;
 import net.kozibrodka.sdk_api.utils.WW2Plane;
-import net.kozibrodka.sdk_api.utils.WW2Tank;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -17,10 +14,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import java.util.List;
 
-public class EntityAAShell extends Entity
+/// STARA klasa do usunięcia.
+public class EntityAAShell_OLD extends Entity
 {
 
-    public EntityAAShell(World world)
+    public EntityAAShell_OLD(World world)
     {
         super(world);
         xTile = -1;
@@ -31,8 +29,8 @@ public class EntityAAShell extends Entity
         setBoundingBoxSpacing(0.5F, 0.5F);
     }
 
-    public EntityAAShell(World world, double d, double d1, double d2,
-                         double d3, double d4, double d5, float dmg, float vel, float spr, int rng)
+    public EntityAAShell_OLD(World world, double d, double d1, double d2,
+                             double d3, double d4, double d5, float dmg, float vel, float spr, int rng)
     {
         super(world);
         xTile = -1;
@@ -53,7 +51,7 @@ public class EntityAAShell extends Entity
         
     }
 
-    public EntityAAShell(World world, double d, double d1, double d2)
+    public EntityAAShell_OLD(World world, double d, double d1, double d2)
     {
         super(world);
         xTile = -1;

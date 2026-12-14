@@ -30,7 +30,7 @@ public class TruckType {
           numBulletSlots = klasa.numBulletSlots;
           numShellSlots = klasa.numShellSlots;
 
-          playerXOffset = -klasa.playerXOffset;  /// Przód(x), Prawo(y) = wartość na plus  //TODO zmienić na INT i w kodzie /16.
+          playerXOffset = -klasa.playerXOffset;  /// Przód(x), Prawo(y) = wartość na plus
           playerYOffset = klasa.playerYOffset;
           playerZOffset = -klasa.playerZOffset;
           autoWidth = klasa.autoWidth;

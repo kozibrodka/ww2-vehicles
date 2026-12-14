@@ -5,7 +5,7 @@ WSKAZÓWKI:
 ISSUES:
 - Wysiadki przycinki, Alternate Exit jedynie zmiejsza szanse, to jest Vanilla Bug, jak stanę na łódce to też po jakimś czasie się zglitchuje [VANILLA BUG]
         /// Pozostaje nierozwiązania kwestia Renderu passSeat przy pitch!=0,  jakby rotationPoint (PivotPoint) był błędny>
-        /// Czy dało by się ustawić punkt Rotacji dla Renderu Pass seat, dokładnie ten sam co dla renderu Całego Auta???
+        /// Czy dało by się ustawić punkt Rotacji dla Renderu Pass seat, dokładnie ten sam co dla renderu Całego Auta??? - ważne przyszłościowo
 
 
 TODO BEFORE RELEASE:
@@ -14,18 +14,31 @@ TODO BEFORE RELEASE:
 - SLOT - wpusczający jedynie AMMO - jak będą samoloty się pomyśli.
 - Wychodznie z pojazdu przycnika, może spróbuj dodać velocity?
 - zobacz dokładnie gdzie zaczynają kule MG czołgu na freeze. - to w ramach properties...
+- na pewno clean-up ask Packet logic - mam nowy sposób na spawn data syncing.
+- wykluczenia w build graddle dokładnie (resources)
 
 CANNON:
 - DropItems, Explode, DMG particles...
 - Multiplayer
 - overheat - ogarnij, tylko wstępnie zrobione jest
+- mogę wsiadać do cannon - mimo że już w niej jestem (na moment mnie wywala i znowu wrzuca)/.
 
 -PRZETESTUJ CZY BYTE w eventBrodcast może być ujemny????
 
 
-
+------------------------------------------------------------------------
 //TODO bulletsy server spawned nie szukają Entity? - usunąłem to dla Shellsa, i wtedy nie potrzeba broadCastować eventów. - BŁAD WYCOFAĆ SIĘ + dodać eventsy na ekspolzje
 //TODO ^^ wycofać się z tych zmian u SHELLsa - musi być to ograniczenie || server spawned + broadCastEventy,
+^^^
+Zrobiłem tak ale.... przy dostępnej nowej logice spawnDataSync - przecież mogę ownera poznać?
+wstępne rozwikłanie w klasie TankBulletMachineGun.
+tak naprawdę cała logika tworzenia wielu klas jest do porzucenia... (dla samych dźwięków itd.)
+
+bullet kluczowe dla klienta dane po prostu może otrzymać. - zwykłe bulletsy w formie gunID. Tankowe nadpisać i otrzymać Stringa vehicle name.
+TankMG - on jest zawarty w Vehicle type (z name) jako item jak coś
+
+dodaj WhatsThis compat aby łatwo debugWyświetlić engine itd.
+-----------------------------------------------------------------------
 
 
 - Multiplayer - done for truck/tank, cannon to do.
@@ -42,6 +55,10 @@ Pierwszy mały update:
 - Przegrzewanie się MG czołgu...
 - Towing Cannons...
 - Działa przeciwpancerne
+- WhatsThis integration
+- RetroCommands intergration
+- Guns update - to większy
+- Machine Guns - jeszcze większy
 
 ---------------------------------------
 
@@ -49,7 +66,7 @@ TODO AFTER : (zero nowych pojazdów przez ogarnięciem wszyskich systemów)
 - TMT 1.6.4 - Donem trzeba uporządkowac repo (master commit)
 - Player jego rotacja w Render...
 
-- Tank Cannon Recoil effect.
+- Tank Cannon Recoil effect. - ten efekt jest jedynie dla armat konkretnych.
 - Kiedy Vehicle jeździ na Plecach Animalsa, np, jest na świni, powinno "zgnieść"
 - Loading Content: dodać Listy Stringów dla każdego typu(TANK, Plane... -> Classic, Old, New...) - if check, przed dodawaniem recept, czy String z tank_properties znajduje się na liście.
 - RetroCommands/SpawnEgg czy mogę zmodyfikować parametry komendy dla moich mobów?
@@ -77,6 +94,11 @@ TODO AFTER : (zero nowych pojazdów przez ogarnięciem wszyskich systemów)
 - Vehicle Living Ramming with CollisionBoxes - Komplikacja....
 - Gui... new ADVANCED
 - Tank Leaves Ramming.. - niszczenie bloków przed sobą... poprzez collision boxy dodatkowe? ADVANCED
+
+CONTENT:
+- Miny, zapora antyczołgowa (ala. płotek), blowtorch effect, Gaśnica!
+-
+-
 
 TODO ECO WARFARE:
 - Wprowadzić Eco-Warfare dla najbardziej bazowej wersji ww2 mod - aby było z czego updatować oba zestawy...

@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.events.mod_Vehicles;
+import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.network.*;
 import net.kozibrodka.ww2.properties.PassengerSeatData;
 import net.kozibrodka.ww2.properties.TruckType;
@@ -232,7 +233,7 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
             }
             return true;
         }
-        if(entityplayer.getHand() != null && entityplayer.getHand().itemId == mod_Vehicles.vehicleBlowTorch.id) //TODO przenieś do ItemBlowTorch / TANK również
+        if(entityplayer.getHand() != null && entityplayer.getHand().itemId == ww2Parts.vehicleBlowTorch.id) //TODO przenieś do ItemBlowTorch / TANK również
         {
             if(health > 0 && health < automobile.MAX_HEALTH)
             {
@@ -454,14 +455,14 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
             setRotationPitch(Math.max(Math.min((float)((-90D * velocityY) / getSpeed()) * (float)forwOrBack, 90F), -90F) / 2.0F);
             velocityY = y - prevY - automobile.FALL_SPEED;
         }
-        //TODO DEBUG
-        if(clientDOWN){
-            this.pitch = 45F;
-        }if (clientUP){
-        this.pitch = -45F;
-        }
-        //TODO DEBUG
         lastOnGround = onGround;
+        /// Dev debug
+        if(mod_Vehicles.ww2Glass.dev_donfig.debugCarPitch){
+            if(clientDOWN){
+                this.pitch = 45F;
+            }if (clientUP){
+                this.pitch = -45F;}
+        }
         /// Handling Collision
         List list = world.getEntities(this, boundingBox.expand(0.2D, 0.0D, 0.2D));
         if(list != null && !list.isEmpty())
@@ -543,7 +544,7 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         }
         if(vehicleFuel <= 0 && passenger != null && !world.isRemote)
         {
-            if(cargoItems[0] != null && cargoItems[0].itemId == mod_Vehicles.vehicleFuel.id)
+            if(cargoItems[0] != null && cargoItems[0].itemId == ww2Parts.vehicleFuel.id)
             {
                 vehicleFuel = automobile.vehicleFuelAdd;
                 removeStack(0, 1);
@@ -939,6 +940,11 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
     @Override
     public float getDmgBroken() {
         return 1.0F;
+    }
+
+    @Override
+    public VehEnum getTypeE() {
+        return VehEnum.TRUCK;
     }
 
     @Override

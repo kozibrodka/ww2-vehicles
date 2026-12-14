@@ -1,8 +1,9 @@
 plik todo stworzony przed integracją PLANES. do wypełniania na bieżąco.
 
-plan: release jako merry Xmas - ile się uda tyle będzie.
+plan: release jako merry Xmas/Happy new year - ile się uda tyle będzie.
 
 niby armaty nie są skończone, ale mam ochotę na planes bardziej.
+
 
 syncTrackerAtSpawn() - mega istotny aspekt brakujący ...
 
@@ -12,3 +13,19 @@ StationSpawnDataProvider - zupełnie nowy system zamiast ASK PACKETÓW!!!!!
     public void writeToMessage(MessagePacket message) {
         message.write();
     }
+
+
+- rodzielenie TankShellsów na podKlasy AP itd... trochę bez sensu, chyba że osobne rendery zamierzam?
+
+
+logika syncDataSpawn NIE zaimplementowana dla Vehicles. Jedynie dla bullets zacząłem.
+
+klasy bullet:
+TankBulletMachineGun - DONE
+SdkEntityTankShell - DONE - pewnego rodzaju blueprint dla przypadku nieużywającego sdkItemGun.
+SdkEntityAAShell
+TankShellAP/HE/OBS..?
+
+planes: ogólnie pojazdy
+-zamiast standingEyeHeiht przesuwać sam model?
+-getEyeHeight logic. - ogólnie ten upośledzony sposób interakcji,

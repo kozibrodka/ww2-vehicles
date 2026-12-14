@@ -2,10 +2,7 @@ package net.kozibrodka.ww2.events;
 
 import net.glasslauncher.mods.gcapi3.api.ConfigRoot;
 import net.kozibrodka.ww2.glasscfg.VehiclesCFG;
-import net.kozibrodka.ww2.item.ItemCannon;
-import net.kozibrodka.ww2.item.ItemTruck;
-import net.kozibrodka.ww2.item.ItemVehicle;
-import net.kozibrodka.ww2.item.SdkItemGunMachineGun;
+import net.kozibrodka.ww2.item.*;
 import net.kozibrodka.ww2.properties.*;
 import net.kozibrodka.ww2.properties_cannon.Properties_Bofors;
 import net.kozibrodka.ww2.properties_cannon.Properties_Flakvierling;
@@ -17,7 +14,6 @@ import net.kozibrodka.ww2.properties_tank.PropertiesClassic_Sherman;
 import net.kozibrodka.ww2.properties_unused.*;
 import net.kozibrodka.ww2.recipe.BlockVehicleWorkbench;
 import net.kozibrodka.ww2.recipe.VehicleRecipeRegistry;
-import net.kozibrodka.ww2.test164.ItemVehicle164;
 import net.mine_diver.unsafeevents.listener.EventListener;
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
@@ -26,7 +22,6 @@ import net.modificationstation.stationapi.api.event.registry.BlockRegistryEvent;
 import net.modificationstation.stationapi.api.event.registry.ItemRegistryEvent;
 import net.modificationstation.stationapi.api.mod.entrypoint.Entrypoint;
 import net.modificationstation.stationapi.api.template.item.TemplateItem;
-import net.modificationstation.stationapi.api.template.block.TemplateBlock;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.Namespace;
 import net.modificationstation.stationapi.api.util.Null;
@@ -35,7 +30,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class mod_Vehicles {
-    //todo rename
+
     @ConfigRoot(value = "VehiclesCFG", visibleName = "WW2 Config")
     public static final VehiclesCFG ww2Glass = new VehiclesCFG();
 
@@ -43,22 +38,19 @@ public class mod_Vehicles {
     public static  Namespace MOD_ID = Null.get();
 
     public static Block vehicleWorkbench;
-    public static Item vehicleFuel;
-    public static Item tankShell;
-    public static Item tankShellHE;
-    public static Item tankBullet;
-    public static Item aaShellTank;
-    public static Item vehicleBlowTorch;
-    public static Item itemGunMachineGun;
-    public static Item aaShell;
+    public static Item wrenchGoldDebug;
 
-    public static Item vehicleClassic_Sherman; //todo rename all - jaki schemat? vehicle_name_starość
+    /// Itemsy Pojazdów
+
+    public static Item vehicleClassic_Sherman; //todo rename all - jaki schemat? vehicleType_name_starość
     public static Item vehicleClassic_Panzer;
     public static Item vehicleClassic_WillysJeep;
     public static Item vehicleClassic_Kubelwagen;
     public static Item bofors;
     public static Item flakvierling;
-    public static Item pak40;
+    public static Item cannon_classic_pak;
+
+    public static Item Fokker;
 
     public static Item vehicleOld_M41;
     public static Item vehicleOld_Panzer4G;
@@ -72,33 +64,35 @@ public class mod_Vehicles {
     public static Item vehicle_Tiger1;
     public static Item vehicle_Tiger2;
 
-    public static Item vehicle_test164;
-    public static Item wrenchGoldDebug;
 
-    //TODO move all items to ww2Parts Listener? - chyba tak - wszystko oprócz itemy Vehiclesowe.
 
     @EventListener
     public void registerItems(ItemRegistryEvent event) {
 
-        vehicleFuel =  new TemplateItem(Identifier.of(MOD_ID, "vehicleFuel")).setTranslationKey(MOD_ID, "vehicleFuel");
-        tankShell = new TemplateItem(Identifier.of(MOD_ID, "tankShell")).setTranslationKey(MOD_ID, "tankShell").setMaxCount(16);
-        tankShellHE = new TemplateItem(Identifier.of(MOD_ID, "tankShellHE")).setTranslationKey(MOD_ID, "tankShellHE").setMaxCount(16);
-        tankBullet = new TemplateItem(Identifier.of(MOD_ID, "tankBullet")).setTranslationKey(MOD_ID, "tankBullet");
-        aaShellTank = new TemplateItem(Identifier.of(MOD_ID, "aaShellTank")).setTranslationKey(MOD_ID, "aaShellTank");
-        vehicleBlowTorch = new TemplateItem(Identifier.of(MOD_ID, "vehicleBlowTorch")).setTranslationKey(MOD_ID, "vehicleBlowTorch").setMaxCount(1).setMaxDamage(64);;
-        itemGunMachineGun = new SdkItemGunMachineGun(Identifier.of(MOD_ID, "itemGunMachineGun")).setTranslationKey(MOD_ID, "itemGunMachineGun");
-        aaShell = new TemplateItem(Identifier.of(MOD_ID, "aaShell")).setTranslationKey(MOD_ID, "aaShell");
+//        vehicleFuel =  new TemplateItem(Identifier.of(MOD_ID, "vehicleFuel")).setTranslationKey(MOD_ID, "vehicleFuel");
+//        tankShell = new TemplateItem(Identifier.of(MOD_ID, "tankShell")).setTranslationKey(MOD_ID, "tankShell").setMaxCount(16);
+//        tankShellHE = new TemplateItem(Identifier.of(MOD_ID, "tankShellHE")).setTranslationKey(MOD_ID, "tankShellHE").setMaxCount(16);
+//        tankBullet = new TemplateItem(Identifier.of(MOD_ID, "tankBullet")).setTranslationKey(MOD_ID, "tankBullet");
+//        aaShellTank = new TemplateItem(Identifier.of(MOD_ID, "aaShellTank")).setTranslationKey(MOD_ID, "aaShellTank");
+//        vehicleBlowTorch = new TemplateItem(Identifier.of(MOD_ID, "vehicleBlowTorch")).setTranslationKey(MOD_ID, "vehicleBlowTorch").setMaxCount(1).setMaxDamage(64);;
+//        itemGunMachineGun = new SdkItemGunMachineGun(Identifier.of(MOD_ID, "itemGunMachineGun")).setTranslationKey(MOD_ID, "itemGunMachineGun");
+//        aaShell = new TemplateItem(Identifier.of(MOD_ID, "aaShell")).setTranslationKey(MOD_ID, "aaShell");
 
-        //TODO: ADD MACHINE GUN TYPE for vehicles, engine types work, DMG overall & props & collision, Truck playerXOffset, MINA!, ZAPORA ANTY-CZOLGOWA! (ala płotek), blowtorch effect, Gaśnica!
-        if(true) {
-            new TankType(new PropertiesClassic_Sherman());
-            new TankType(new PropertiesClassic_Panzer());
-            new TruckType(new PropertiesClassic_Jeep());
-            new TruckType(new PropertiesClassic_Kubelwagen());
-            new CannonType(new Properties_Pak40());
-            new CannonType(new Properties_Bofors());
-            new CannonType(new Properties_Flakvierling());
-        }
+        /// Classic
+        //tank
+        new TankType(new PropertiesClassic_Sherman());
+        new TankType(new PropertiesClassic_Panzer());
+        //truck
+        new TruckType(new PropertiesClassic_Jeep());
+        new TruckType(new PropertiesClassic_Kubelwagen());
+        //cannon
+        new CannonType(new Properties_Pak40());
+        new CannonType(new Properties_Bofors());
+        new CannonType(new Properties_Flakvierling());
+        //plane
+//        new PlaneTypeNew(new Properties_Fokker());
+
+        /// OLD
         if(true) {
             new TankType(new PropertiesOld_M41());
             new TankType(new PropertiesOld_T34());
@@ -136,16 +130,23 @@ public class mod_Vehicles {
 
         for (int i = 0; i < CannonType.types.size(); i++) {
             CannonType cannonType = (CannonType) CannonType.types.get(i);
-            System.out.println("mod_Planes added cannon: " + cannonType.name); //TODO!! name nie może zawierać CYFR... bo nei załaduje itema. - wtf?
+            System.out.println("mod_WW2 added cannon: " + cannonType.name);
 
             cannonMapping.put(cannonType.name, cannonType);
             cannonType.przedmiot = new ItemCannon(Identifier.of(MOD_ID, cannonType.name), cannonType.name).setTranslationKey(MOD_ID, cannonType.name).setMaxCount(1);
             System.out.println(cannonType.przedmiot);
         }
 
-        vehicle_test164 = new ItemVehicle164(Identifier.of(MOD_ID, "vehicle_test164")).setTranslationKey(MOD_ID, "vehicle_test164");
-//        if(vehiclesGlass.testMP) {
-//            wrenchGoldDebug = new TemplateItem(Identifier.of(MOD_ID, "wrenchGoldDebug")).setTranslationKey(MOD_ID, "wrenchGoldDebug");
+//        for (int i = 0; i < PlaneTypeNew.types.size(); i++) {
+//            PlaneTypeNew planetypenew = (PlaneTypeNew) PlaneTypeNew.types.get(i);
+//            System.out.println("mod_WW2 added plane : " + planetypenew.name);
+//
+//            planeMappingNew.put(planetypenew.name, planetypenew);
+//            planetypenew.przedmiot = new ItemPlaneNew(Identifier.of(MOD_ID, planetypenew.name), planetypenew.name).setTranslationKey(MOD_ID, planetypenew.name).setMaxCount(1);
+//        }
+
+//        if(vehiclesGlass.testMP) { //TODO funkcjonalność klucza w klasie ITemu, nie pojazdu. - nie zaimpolementowane w pełni
+            wrenchGoldDebug = new GoldWrenchDev(Identifier.of(MOD_ID, "wrenchGoldDebug")).setTranslationKey(MOD_ID, "wrenchGoldDebug");
 //        }
 
     }
@@ -159,6 +160,7 @@ public class mod_Vehicles {
     @EventListener
     public void registerRecipes(RecipeRegisterEvent event){
         VehicleRecipeRegistry.getInstance().initVehicleRecipe();
+        /// Plane Registry....
     }
 
     public static TankType getTankType(String s) {
@@ -168,9 +170,11 @@ public class mod_Vehicles {
         return (TruckType) truckMapping.get(s);
     }
     public static CannonType getCannonType(String s) {return (CannonType) cannonMapping.get(s);}
+//    public static PlaneTypeNew getPlaneTypeNew(String s) {return (PlaneTypeNew) planeMappingNew.get(s);} //todo Rename all "new" later also "machineproperties to plane"
 
     private static final Map<String, TankType> tankMapping = new HashMap<>();
     private static final Map<String, TruckType> truckMapping = new HashMap<>();
     private static final Map<String, CannonType> cannonMapping = new HashMap<>();
+//    private static final Map<String, PlaneTypeNew> planeMappingNew = new HashMap<>();
 
 }

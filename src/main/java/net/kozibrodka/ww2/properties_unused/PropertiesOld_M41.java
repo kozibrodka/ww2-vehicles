@@ -1,5 +1,6 @@
 package net.kozibrodka.ww2.properties_unused;
 
+import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model_unused.ModelM41_Old;
@@ -13,12 +14,14 @@ public class PropertiesOld_M41 extends Tank_properties {
         name = "old_M41";
         longName = "M4 Sherman";
         texture = "SkinM41.png";
-        model = new ModelM41_Old();
+        if(SdkEnvTool.isEnvClient()) {
+            model = new ModelM41_Old();
+        }
         SOUND_RIDING = "ww2:engine";
         shootSound = "ww2:tankshell";
         SOUND_LOOP_TIME_MAX = 20;
         przedmiot = mod_Vehicles.vehicleOld_M41;
-        gunMachineGun = new ItemStack(mod_Vehicles.itemGunMachineGun);
+        gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
 
         MAX_HEALTH = 500;
         hasTurret = true;
@@ -31,7 +34,7 @@ public class PropertiesOld_M41 extends Tank_properties {
         numShellSlots = 5;
         autoWidth = 2.5F;
         autoHeight = 2.5F;
-        standingOko = 0.625F;
+        standingOko = 6.25F; // test old 0.625F
 
         playerXOffset = 0;
         playerYOffset = 19;

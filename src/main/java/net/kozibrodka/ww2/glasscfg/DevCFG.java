@@ -1,0 +1,15 @@
+package net.kozibrodka.ww2.glasscfg;
+
+import net.glasslauncher.mods.gcapi3.api.ConfigEntry;
+
+public class DevCFG {
+
+    @ConfigEntry(name = "Shells Freeze at Start - properties debug helper", requiresRestart = false)
+    public Boolean debugShellFreeze = false;
+
+    @ConfigEntry(name = "Render-Debug Passanger Seat", requiresRestart = true)
+    public Boolean debugPassSeats = false;
+
+    @ConfigEntry(name = "Shift-Space pitch debug Tank/Car", requiresRestart = false)
+    public Boolean debugCarPitch = false;
+}

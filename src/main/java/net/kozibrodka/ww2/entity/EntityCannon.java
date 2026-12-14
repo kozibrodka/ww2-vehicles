@@ -6,6 +6,7 @@ import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.entityBullet.ShellFactory;
 import net.kozibrodka.ww2.events.mod_Vehicles;
+import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.network.PassengerEnterPacket;
 import net.kozibrodka.ww2.network.VehicleLoadPacket;
 import net.kozibrodka.ww2.properties.CannonType;
@@ -443,6 +444,11 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
         return currentShell.hudName;
     }
 
+    @Override
+    public VehEnum getTypeE() {
+        return VehEnum.CANNON;
+    }
+
     public void broadcastEventReload(){
         world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         world.broadcastEntityEvent(this, (byte)9);
@@ -559,9 +565,9 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
     /// Shells ENUMs
     public enum ArtShellType {
         NULL(0, "", false),
-        AP(mod_Vehicles.tankShell.id, "§9AP", false),
-        HE(mod_Vehicles.tankShellHE.id, "§6HE", false),
-        AA(mod_Vehicles.aaShell.id, "§bAA", true);
+        AP(ww2Parts.tankShell.id, "§9AP", false),
+        HE(ww2Parts.tankShellHE.id, "§6HE", false),
+        AA(ww2Parts.aaShell.id, "§bAA", true);
 
         final int ammoID;
         final String hudName;

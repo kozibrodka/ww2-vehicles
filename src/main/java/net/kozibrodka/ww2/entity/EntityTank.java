@@ -7,6 +7,7 @@ import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.entityBullet.SdkEntityTankShell;
 import net.kozibrodka.ww2.entityBullet.ShellFactory;
 import net.kozibrodka.ww2.events.mod_Vehicles;
+import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.network.CarCrashPacket;
 import net.kozibrodka.ww2.network.PassengerEnterPacket;
 import net.kozibrodka.ww2.network.VehicleLoadPacket;
@@ -47,7 +48,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         stepHeight = 1.0F; //stepHeight
         gunYaw = 180.0F;
         gunPitch = 0.0F;
-        gunMachineGun = new ItemStack(mod_Vehicles.itemGunMachineGun);
+        gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
         renderDistanceMultiplier = 2; //jakos to dostosoawac
         currentShell = ShellType.NULL;
 
@@ -218,7 +219,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
             }
             return true;
         }
-        if(entityplayer.getHand() != null && entityplayer.getHand().itemId == mod_Vehicles.vehicleBlowTorch.id)
+        if(entityplayer.getHand() != null && entityplayer.getHand().itemId == ww2Parts.vehicleBlowTorch.id)
         {
             if(health > 0 && health < automobile.MAX_HEALTH)
             {
@@ -398,14 +399,14 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
             setRotationPitch(Math.max(Math.min((float)((-90D * velocityY) / getSpeed()) * (float)forwOrBack, 90F), -90F) / 2.0F);
             velocityY = y - prevY - automobile.FALL_SPEED;
         }
-        //TODO DEBUG
+        lastOnGround = onGround;
+        /// Dev debug
+        if(mod_Vehicles.ww2Glass.dev_donfig.debugCarPitch){
         if(clientDOWN){
             this.pitch = 45F;
         }if (clientUP){
-        this.pitch = -45F;
+        this.pitch = -45F;}
         }
-        //TODO DEBUG
-        lastOnGround = onGround;
         /// Handling Collision
         List list = world.getEntities(this, boundingBox.expand(0.20000000000000001D, 0.0D, 0.20000000000000001D));
         if(list != null && list.size() > 0)
@@ -481,7 +482,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         }
         if(vehicleFuel <= 0 && passenger != null && !world.isRemote)
         {
-            if(cargoItems[0] != null && cargoItems[0].itemId == mod_Vehicles.vehicleFuel.id)
+            if(cargoItems[0] != null && cargoItems[0].itemId == ww2Parts.vehicleFuel.id)
             {
                 vehicleFuel = automobile.vehicleFuelAdd;
                 removeStack(0, 1);
@@ -626,6 +627,12 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
             }
             index++;
         }
+    }
+
+    @Override
+    public void dropVehicleItemAndDissapear(){
+        dropItem(new ItemStack(automobile.przedmiot,1,engineType), 1.5F);
+        markDead();
     }
 
     public double getMotionYaw()
@@ -911,7 +918,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
             int j = 0;
             for(int i1 = slots_FirstBullet; i1 < slots_FirstShell; i1++)
             {
-                if(cargoItems[i1] != null && cargoItems[i1].itemId == mod_Vehicles.tankBullet.id)
+                if(cargoItems[i1] != null && cargoItems[i1].itemId == ww2Parts.tankBullet.id)
                 {
                     j = i1;
                     break;
@@ -974,6 +981,11 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     @Override
     public boolean canPassengerUseGun() {
         return false;
+    }
+
+    @Override
+    public VehEnum getTypeE() {
+        return VehEnum.TANK;
     }
 
     private double lastTurnSpeed;
@@ -1202,9 +1214,9 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     /// Shells ENUMs
     public enum ShellType{
         NULL(0, ""),
-        AP(mod_Vehicles.tankShell.id, "§9AP"),
-        HE(mod_Vehicles.tankShellHE.id, "§6HE"),
-        OBS(mod_Vehicles.aaShellTank.id, "§5OB");
+        AP(ww2Parts.tankShell.id, "§9AP"),
+        HE(ww2Parts.tankShellHE.id, "§6HE"),
+        OBS(ww2Parts.aaShellTank.id, "§5OB");
 
         final int ammoID;
         final String hudName;
@@ -1299,6 +1311,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
 
     @Override
     public void writeToMessage(MessagePacket message) {
-        message.write();
+//        message.write();
+//        checkAmmoPresence();
     }
 }

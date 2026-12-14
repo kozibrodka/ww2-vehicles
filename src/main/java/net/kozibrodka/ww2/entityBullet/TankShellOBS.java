@@ -20,7 +20,7 @@ public class TankShellOBS extends SdkEntityTankShell implements EntitySpawnDataP
     }
 
     public TankShellOBS(World world, EntityTank tankEntity, TankType tankType) {
-        super(world, tankEntity, tankType);
+        super(world, tankEntity, tankType, EntityTank.ShellType.OBS);
     }
 
     @Override

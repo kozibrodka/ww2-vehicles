@@ -1,7 +1,9 @@
 package net.kozibrodka.ww2.entity;
 import org.lwjgl.util.vector.Matrix4f;
 import org.lwjgl.util.vector.Vector3f;
-//todo no usages? remove?
+/// No usages
+/// to jest klasa z nowszych Planes, być może zaimplementuje w przyszłości przy eksperymentowaniu z nowszym kodem z planes 1.2.5 lub 1.5/1.6
+/// raczej ten kod z 125 jest lepiej czytelny i jeszcze nie tak pojebany.
 public class RotatedAxes {
 
     private float rotationYaw;

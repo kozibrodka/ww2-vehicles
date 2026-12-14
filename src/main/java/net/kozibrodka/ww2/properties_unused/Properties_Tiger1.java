@@ -25,7 +25,7 @@ public class Properties_Tiger1 extends Tank_properties {
         shootSound = "ww2:tankshell";
         SOUND_LOOP_TIME_MAX = 20;
         przedmiot = mod_Vehicles.vehicle_Tiger1;
-        gunMachineGun = new ItemStack(mod_Vehicles.itemGunMachineGun);
+        gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
 
         MAX_HEALTH = 1000;
         hasTurret = true;

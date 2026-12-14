@@ -1,12 +1,22 @@
 package net.kozibrodka.ww2.glasscfg;
 
+
+import net.fabricmc.loader.api.FabricLoader;
 import net.glasslauncher.mods.gcapi3.api.ConfigCategory;
 import net.glasslauncher.mods.gcapi3.api.ConfigEntry;
 
 public class VehiclesCFG {
 
-    @ConfigEntry(name = "Render-Debug Passanger Seat", requiresRestart = true)
-    public Boolean debugPassSeats = false; ///DEV
+
+
+    @ConfigCategory(name="§5Dev Settings")
+    public DevCFG dev_donfig = new DevCFG();
+
+    @ConfigCategory(name="§aGameplay", multiplayerSynced = true)
+    public GameplayCFG gameplay = new GameplayCFG();
+
+    @ConfigCategory(name="§aContent", multiplayerSynced = true)
+    public ContentCFG content = new ContentCFG();
 
     @ConfigEntry(name = "Enable Tanks", multiplayerSynced = true, requiresRestart = true)
     public Boolean register_TANK = true;
@@ -23,11 +33,6 @@ public class VehiclesCFG {
     @ConfigEntry(name = "Enable Guns", multiplayerSynced = true, requiresRestart = true)
     public Boolean register_GUNS = true;
 
-    @ConfigCategory(name="§aGameplay", multiplayerSynced = true)
-    public GameplayCFG gameplay = new GameplayCFG();
-
-    @ConfigCategory(name="§aContent", multiplayerSynced = true)
-    public ContentCFG content = new ContentCFG();
 
 
 //    @ConfigEntry(name = "Enable Bullets", multiplayerSynced = true, requiresRestart = true)

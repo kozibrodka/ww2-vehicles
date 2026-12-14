@@ -121,10 +121,13 @@ dependencies {
 	modRuntimeOnly("maven.modrinth:unitweaks:${project.unitweaks_version}-b1.7.3") {
 		transitive = false
 	}
+	modImplementation ("maven.modrinth:turbo-model-thingy-babric:${project.turbo_model_thingy_version}") {
+		transitive = false
+	}
 
 //	compileOnlyApi(files("libs/sdk-api-0.8.4.jar"))
-	modImplementation(files("libs/sdk-api-0.8.9.jar"))
-	modImplementation(files("libs/turbo-model-thingy-1.9.jar"))
+	modImplementation(files("libs/sdk-api-0.9.3.jar"))
+//	modImplementation(files("libs/turbo-model-thingy-1.9.jar"))
 	modImplementation(files("libs/InventoryTweaks-2.6.1.jar"))
 	modImplementation(files("libs/keyf3-1.0.1.jar"))
 }
@@ -135,12 +138,21 @@ processResources {
 	filesMatching("fabric.mod.json") {
 		expand "version": project.version
 	}
+
 }
 
 tasks.withType(JavaCompile).configureEach {
 	// Minecraft 1.18 (1.18-pre2) upwards uses Java 17.
 	// Loom also requires J17.
 	it.options.release = 17
+	exclude("net/kozibrodka/ww2/entity/EntityPlaneNew.java")
+	exclude("net/kozibrodka/ww2/model/ModelPlaneNew.java")
+	exclude("net/kozibrodka/ww2/item/ItemPlaneNew.java")
+	exclude("net/kozibrodka/ww2/render/RenderPlaneNew.java")
+	exclude("net/kozibrodka/ww2/properties/PlaneTypeNew.java")
+	exclude("net/kozibrodka/ww2/properties/Plane_properties.java")
+	exclude("net/kozibrodka/ww2/properties_plane/Properties_Fokker.java")
+	exclude("net/kozibrodka/ww2/model_plane/ModelFokker_125.java")
 }
 
 java {
@@ -173,6 +185,16 @@ publishing {
 	}
 }
 
+tasks.withType(Jar).configureEach {
+	// Wykluczenia z kodu (java)
+	exclude 'net/kozibrodka/ww2/TODO.txt'
+	exclude 'net/kozibrodka/ww2/TODO2.txt'
+	exclude 'net/kozibrodka/ww2/crash.txt'
+
+	// Wykluczenia z zasobów (resources)
+	exclude 'assets/extra/stationapi/*_old/**'
+}
+
 // Modrinth Publishing Minotauro
 modrinth {
 	if (project.hasProperty("modrinth_publishing_cave")) {
@@ -191,6 +213,8 @@ modrinth {
 		required.project "glass-config-api"
 		required.project "sdk-api"
 		required.project "turbo-model-thingy-babric"
+		optional.project "modmenu-babric"
+		optional.project "always-more-items"
 	}
 }
 

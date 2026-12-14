@@ -1,10 +1,13 @@
 package net.kozibrodka.ww2.entityBullet;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.kozibrodka.sdk_api.events.SdkGlass;
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.entity.EntityCannon;
 import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.entity.WW2EntitySmokeFX;
+import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.properties.CannonType;
 import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.block.Block;
@@ -17,6 +20,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.modificationstation.stationapi.api.util.Identifier;
 
 import java.util.List;
 
@@ -231,13 +235,12 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
 
     @Override
     public void tick() {
-//        if(timeInAir == 0) {
-//            velocityX = 0;
-//            velocityY = 0;
-//            velocityZ = 0;
-//            return;
-//        }
-        /// DEBUG for setting ShellPosParameters for Tanks. ^
+        if(timeInAir == 0 && mod_Vehicles.ww2Glass.dev_donfig.debugShellFreeze) { /// DEBUG for setting ShellPosParameters for Tanks. ^
+            velocityX = 0;
+            velocityY = 0;
+            velocityZ = 0;
+            return;
+        }
         baseTick();
         if (!serverSoundPlayed) {
             playServerSound(world);
@@ -277,7 +280,7 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
         double d = 0.0D;
         for (int j = 0; j < list.size(); j++) {
             Entity entity1 = (Entity) list.get(j);
-            if (!entity1.isCollidable() || (entity1 == owner || owner != null && entity1 == owner.vehicle || owner != null && entity1 == owner.passenger) && timeInAir < 5) { ///  || serverSpawned
+            if (!entity1.isCollidable() || (entity1 == owner || owner != null && entity1 == owner.vehicle || owner != null && entity1 == owner.passenger) && timeInAir < 5 || serverSpawned) {
                 continue;
             }
             float f4 = 0.3F;
@@ -340,25 +343,26 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
                 if (movingobjectposition.entity instanceof LivingEntity) {
                     SdkTools.attackEntityIgnoreDelay((LivingEntity) movingobjectposition.entity, owner, l);
                     playImpactSound(world, Material.FIRE);
-//                    world.broadcastEntityEvent(this, (byte)6);
+                    world.broadcastEntityEvent(this, (byte)6);
                 } else {
                     if(movingobjectposition.entity instanceof SdkVehicle panzer)
                     {
                         if(penetration > panzer.getArmorFactor()){
                             movingobjectposition.entity.damage(this, l + lV); /// ADDICTIONAL DMG panzer
                             playImpactSound(world, Material.METAL);
-//                            world.broadcastEntityEvent(this, (byte)7);
+                            world.broadcastEntityEvent(this, (byte)7);
                         }else{
                             playImpactSound(world, Material.AIR);
-//                            world.broadcastEntityEvent(this, (byte)8);
+                            world.broadcastEntityEvent(this, (byte)8);
                         }
                     }else {
                         movingobjectposition.entity.damage(owner, l);
                         playImpactSound(world, Material.STONE);
-//                        world.broadcastEntityEvent(this, (byte)9);
+                        world.broadcastEntityEvent(this, (byte)9);
                     }
                 }
                 noImpSound = true;
+                world.broadcastEntityEvent(this, (byte)11);
             }
             playImpactSound(world, Block.BLOCKS[inTile].material);
             explode();
@@ -405,9 +409,18 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
         setPosition(x, y, z);
     }
 
+    @Override
+    @Environment(EnvType.CLIENT)
+    public void processServerEntityStatus(byte status) {
+        if(status == 11){
+            explode(); /// jedynie dla ekspolizji na serwerze po kolizji z Entity - ze względu na logiki onServerSpawn, client nie zna ownera (reszta jest client-side)
+        }else{
+            super.processServerEntityStatus(status);
+        }
+    }
 
     public String getServerExploSound(){
-        return "random.explode";
+        return "ww2.flak";
     }
 
     @Override
@@ -426,9 +439,13 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
             entitysmokefx.renderDistanceMultiplier = 200D;
             SdkToolsRender.minecraft.particleManager.addParticle(entitysmokefx);
         }
-        world.playSound(this, "ww2:flak", 4.0F, 1.2F / (random.nextFloat() * 0.2F + 0.9F));
+        world.playSound(this, getServerExploSound(), 4.0F, 1.2F / (random.nextFloat() * 0.2F + 0.9F));
 
         markDead();
     }
 
+    @Override
+    public Identifier getHandlerIdentifier() {
+        return Identifier.of(mod_Vehicles.MOD_ID, "ShellAA");
+    }
 }

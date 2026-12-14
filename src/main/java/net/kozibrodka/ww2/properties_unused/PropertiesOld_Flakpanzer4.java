@@ -1,5 +1,6 @@
 package net.kozibrodka.ww2.properties_unused;
 
+import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model_unused.ModelFlakpanzer4_Old;
@@ -13,12 +14,14 @@ public class PropertiesOld_Flakpanzer4 extends Tank_properties {
         name = "old_Flakpanzer4";
         longName = "Flakpanzer IV";
         texture = "SkinPanzer4.png";
-        model = new ModelFlakpanzer4_Old();
+        if(SdkEnvTool.isEnvClient()) {
+            model = new ModelFlakpanzer4_Old();
+        }
         SOUND_RIDING = "ww2:engine";
         shootSound = "ww2:flak";
         SOUND_LOOP_TIME_MAX = 20;
         przedmiot = mod_Vehicles.vehicleOld_Flakpanzer4;
-        gunMachineGun = new ItemStack(mod_Vehicles.itemGunMachineGun);
+        gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
 
         MAX_HEALTH = 300;
         hasTurret = true;

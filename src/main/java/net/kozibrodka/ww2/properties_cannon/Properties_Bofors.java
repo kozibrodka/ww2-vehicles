@@ -1,5 +1,6 @@
 package net.kozibrodka.ww2.properties_cannon;
 
+import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.model_cannon.ModelBofors;
@@ -15,7 +16,9 @@ public class Properties_Bofors extends Cannon_properties {
     public Properties_Bofors(){
         name = "bofors"; //todo classic_
         longName = "Bofors 40mm AA Gun";
-        model = new ModelBofors();
+        if(SdkEnvTool.isEnvClient()) {
+            model = new ModelBofors();
+        }
         texture = "AAAllies.png";
         przedmiot = mod_Vehicles.bofors;
         shootSound = "ww2:aafire";

@@ -1,7 +1,7 @@
 package net.kozibrodka.ww2.properties_cannon;
 
+import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.ww2.events.mod_Vehicles;
-import net.kozibrodka.ww2.model_cannon.ModelFlakvierling;
 import net.kozibrodka.ww2.model_cannon.ModelPak40;
 import net.kozibrodka.ww2.properties.Cannon_properties;
 
@@ -10,13 +10,15 @@ import java.util.Arrays;
 public class Properties_Pak40 extends Cannon_properties {
 
     public Properties_Pak40(){
-        name = "pak";
+        name = "pak40";
         longName = "Pak40mm";
-        model = new ModelPak40();
+        if(SdkEnvTool.isEnvClient()) {
+            model = new ModelPak40();
+        }
 //        model = new ModelPak40_new();
         texture = "Pak40.png";
 //        texture = "skinpak40.png";
-        przedmiot = mod_Vehicles.pak40;
+        przedmiot = mod_Vehicles.cannon_classic_pak;
         shootSound = "ww2:aafire";
         overheatSound = "planes:mp44reload";
         isAntiAircraft = false;

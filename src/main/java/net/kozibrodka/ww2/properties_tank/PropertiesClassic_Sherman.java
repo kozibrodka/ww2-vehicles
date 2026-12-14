@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 
 public class PropertiesClassic_Sherman extends Tank_properties {
 
+    /// Chyba jedynie ta klasa ma w miare uporządkowane propsy - czołg niemiecki na pewno nie ma.
     public PropertiesClassic_Sherman() {
         name = "classic_Sherman";
         longName = "Sherman";
@@ -18,10 +19,9 @@ public class PropertiesClassic_Sherman extends Tank_properties {
             model = new ModelSherman_Classic();
         }
         SOUND_RIDING = "ww2:engine";
-        shootSound = "ww2:tankshell";
         SOUND_LOOP_TIME_MAX = 20;
         przedmiot = mod_Vehicles.vehicleClassic_Sherman;
-        gunMachineGun = new ItemStack(mod_Vehicles.itemGunMachineGun);
+        gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
 
         MAX_HEALTH = 500;
         hasTurret = true;
@@ -60,6 +60,7 @@ public class PropertiesClassic_Sherman extends Tank_properties {
         cannonSpread = 1.0F;
         cannonBulletDrop = 0.005F; //0.005F;
         cannonExploPower = 3.0F;
+        shootSound = "ww2:tankshell";
 
         MAX_SPEED = 0.15D; //TODO
 //        TURN_SPEED_STOPPED = 3.5D;

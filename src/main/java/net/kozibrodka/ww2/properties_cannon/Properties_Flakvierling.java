@@ -1,5 +1,6 @@
 package net.kozibrodka.ww2.properties_cannon;
 
+import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.model_cannon.ModelBofors;
@@ -16,7 +17,9 @@ public class Properties_Flakvierling extends Cannon_properties {
     public Properties_Flakvierling(){
         name = "flakvierling";
         longName = "Flakvierling-38 AA Gun";
-        model = new ModelFlakvierling();
+        if(SdkEnvTool.isEnvClient()) {
+            model = new ModelFlakvierling();
+        }
         texture = "AAAxis.png";
         przedmiot = mod_Vehicles.flakvierling;
         shootSound = "ww2:aafire";

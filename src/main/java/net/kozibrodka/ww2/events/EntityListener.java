@@ -2,7 +2,6 @@ package net.kozibrodka.ww2.events;
 
 import net.kozibrodka.ww2.entity.*;
 import net.kozibrodka.ww2.entityBullet.*;
-import net.kozibrodka.ww2.test164.EntityVehicleTEST164;
 import net.mine_diver.unsafeevents.listener.EventListener;
 import net.modificationstation.stationapi.api.event.entity.EntityRegisterEvent;
 import net.modificationstation.stationapi.api.event.registry.EntityHandlerRegistryEvent;
@@ -23,16 +22,15 @@ public class EntityListener {
         event.register(Identifier.of(MOD_ID, "Cannon"), EntityCannon.class);
         event.register(Identifier.of(MOD_ID, "PassSeatVehicle"), EntityPassengerSeat.class);
 
-        event.register(Identifier.of(MOD_ID, "Tank164"), EntityVehicleTEST164.class);
-
         event.register(Identifier.of(MOD_ID, "TankBulletMachineGun"), TankBulletMachineGun.class);
         event.register(Identifier.of(MOD_ID, "TankShellAP"), TankShellAP.class);
         event.register(Identifier.of(MOD_ID, "TankShellHE"), TankShellHE.class);
         event.register(Identifier.of(MOD_ID, "TankShellOBS"), TankShellOBS.class);
+        event.register(Identifier.of(MOD_ID, "ShellAA"), SdkEntityAAShell.class);
 
         event.register(Identifier.of(MOD_ID, "Shell_OLD"), EntityShell_OLD.class);
-        event.register(Identifier.of(MOD_ID, "Shell"), SdkEntityTankShell.class);
-        event.register(Identifier.of(MOD_ID, "AAShellTank"), EntityAAShell.class);
+//        event.register(Identifier.of(MOD_ID, "Shell"), SdkEntityTankShell.class);
+        event.register(Identifier.of(MOD_ID, "AAShellTank"), EntityAAShell_OLD.class);
 
     }
 
@@ -47,9 +45,10 @@ public class EntityListener {
         Registry.register(event.registry, MOD_ID.id("TankShellAP"), TankShellAP::new);
         Registry.register(event.registry, MOD_ID.id("TankShellHE"), TankShellHE::new);
         Registry.register(event.registry, MOD_ID.id("TankShellOBS"), TankShellOBS::new);
+        Registry.register(event.registry, MOD_ID.id("ShellAA"), SdkEntityAAShell::new);
 
         Registry.register(event.registry, MOD_ID.id("Shell_OLD"), EntityShell_OLD::new);
-        Registry.register(event.registry, MOD_ID.id("Shell"), SdkEntityTankShell::new);
-        Registry.register(event.registry, MOD_ID.id("AAShellTank"), EntityAAShell::new);
+//        Registry.register(event.registry, MOD_ID.id("Shell"), SdkEntityTankShell::new);
+        Registry.register(event.registry, MOD_ID.id("AAShellTank"), EntityAAShell_OLD::new);
     }
 }

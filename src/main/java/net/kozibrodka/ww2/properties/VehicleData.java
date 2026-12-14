@@ -25,5 +25,5 @@ public class VehicleData {
     public int numBulletSlots;
     public int numShellSlots;
     public int vehicleFuelAdd;
-    public boolean isCannon;
+    public boolean isCannon; //todo Enum VehicleType.
 }

@@ -25,7 +25,7 @@ public class RecipeListener {
         // TODO, rózne Ifsy ze wglęzdu na opcje + bullet enabled, vehilles itd...
         CraftingRegistry.addShapedRecipe(new ItemStack(ww2Parts.largeWheel), " X ", "X#X", " X ", '#', Item.IRON_INGOT, 'X', Item.LEATHER);
         CraftingRegistry.addShapedRecipe(new ItemStack(ww2Parts.machinegun), "###", "X  ", '#', Item.IRON_INGOT, 'X', Block.PLANKS);
-        CraftingRegistry.addShapedRecipe(new ItemStack(mod_Vehicles.tankBullet, 16), "G", "I", 'G', Item.GUNPOWDER, 'I', Item.IRON_INGOT);
+        CraftingRegistry.addShapedRecipe(new ItemStack(ww2Parts.tankBullet, 16), "G", "I", 'G', Item.GUNPOWDER, 'I', Item.IRON_INGOT);
         CraftingRegistry.addShapedRecipe(new ItemStack(ww2Parts.piston), "IFI", "I I", 'I', Item.IRON_INGOT, 'F', Item.FLINT_AND_STEEL);
         CraftingRegistry.addShapedRecipe(new ItemStack(ww2Parts.smallEngine), "P P", "PIP", 'P', ww2Parts.piston, 'I', Item.IRON_INGOT);
         CraftingRegistry.addShapedRecipe(new ItemStack(ww2Parts.mediumEngine), "P P", "PIP", "P P", 'P', ww2Parts.piston, 'I', Item.IRON_INGOT);
@@ -38,6 +38,6 @@ public class RecipeListener {
         CraftingRegistry.addShapedRecipe(new ItemStack(ww2Parts.mediumTankBody), "III", "IRG", "III", 'G', Block.GLASS, 'I', Item.IRON_INGOT, 'R', Item.REDSTONE);
         CraftingRegistry.addShapedRecipe(new ItemStack(ww2Parts.trackPiece, 4), " I ", "III", "I I", 'I', Item.IRON_INGOT);
         CraftingRegistry.addShapedRecipe(new ItemStack(ww2Parts.caterpillarTrack), "III", "IWI", "III", 'W', ww2Parts.largeWheel, 'I', ww2Parts.trackPiece);
-        CraftingRegistry.addShapedRecipe(new ItemStack(mod_Vehicles.tankShell), "GGG", "III", 'G', Item.GUNPOWDER, 'I', Item.IRON_INGOT);
+        CraftingRegistry.addShapedRecipe(new ItemStack(ww2Parts.tankShell), "GGG", "III", 'G', Item.GUNPOWDER, 'I', Item.IRON_INGOT);
     }
 }

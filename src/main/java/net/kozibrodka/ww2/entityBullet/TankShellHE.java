@@ -18,18 +18,18 @@ public class TankShellHE extends SdkEntityTankShell implements EntitySpawnDataPr
     public TankShellHE(World world, double d, double d1, double d2) {
         super(world, d, d1, d2);
         /// CLIENT-DATA
-        this.exploPower = 4.0F;
-        this.penetration = 0.0F;
+//        this.exploPower = 4.0F;
+//        this.penetration = 0.0F;
     }
 
     public TankShellHE(World world, EntityTank tankEntity, TankType tankType) {
-        super(world, tankEntity, tankType);
-        this.penetration = 0.0F;
+        super(world, tankEntity, tankType, EntityTank.ShellType.HE);
+//        this.penetration = 0.0F;
     }
 
     public TankShellHE(World world, EntityCannon cannonEntity, CannonType cannonType) {
         super(world, cannonEntity, cannonType);
-        this.penetration = 0.0F;
+//        this.penetration = 0.0F;
     }
 
     @Override

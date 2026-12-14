@@ -22,6 +22,7 @@ public class CannonType {
         cannonMuzzleVelocity = klasa.cannonMuzzleVelocity;
         cannonExploPower = klasa.cannonExploPower;
         cannonRange = klasa.cannonRange;
+        cannonShootSound = klasa.shootSound;
         shellYOffset = klasa.shellYOffset;
         shellZOffset = klasa.shellZOffset;
         barrelLength = -klasa.barrelLength;
@@ -39,7 +40,6 @@ public class CannonType {
         gunnerX = -klasa.gunnerX;  /// Przód(x), Prawo(y) = wartość na plus
         gunnerY = klasa.gunnerY;
         gunnerZ = -klasa.gunnerZ;
-        shootSound = klasa.shootSound;
         overheatSound = klasa.overheatSound;
         model = klasa.model;
         texture = klasa.texture;
@@ -89,7 +89,7 @@ public class CannonType {
     public int numCargoSlots;
     public int numBulletSlots;
     public int numShellSlots;
-    public String shootSound;
+    public String cannonShootSound;
     public String overheatSound;
     public ModelCannon model;
     public String texture;

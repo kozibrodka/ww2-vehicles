@@ -39,7 +39,7 @@ public class VehicleRecipeRegistry {
     public void initTankRecipe() {
         if (mod_Vehicles.ww2Glass.register_TANK) {
             for (int i = 0; i < TankType.types.size(); i++) {
-                TankType tankType = (TankType) TankType.types.get(i);
+                TankType tankType = (TankType) TankType.types.get(i); //TODO add rejestracje warunkową.
                 if(tankType.przedmiot == null){return;} /// null-check dla możliwości dodania typu "widmo"
                 this.addShapedRecipeVehicle(new ItemStack(tankType.przedmiot, 1, 1), tankType.recipelist[0], tankType.recipelist[1], tankType.recipelist[2], tankType.recipelist[3],
                         'Q', tankType.recipeItem[0], 'W', tankType.recipeItem[1], 'E', tankType.recipeItem[2], 'A', ww2Parts.smallEngine, 'S', tankType.recipeItem[4], 'D', tankType.recipeItem[5], 'X', tankType.recipeItem[6], 'C', tankType.recipeItem[7]);
