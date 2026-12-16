@@ -1,5 +1,6 @@
 package net.kozibrodka.ww2.properties;
 
+import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.model.ModelPlaneNew;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -23,7 +24,7 @@ public class Plane_properties {
     public String longName;
     public String name;
     public String texture;
-    public int planeHealth;
+    public int MAX_HEALTH;
     public int planeShootDelay;
     public int planeBombDelay;
     public double lookDownModifier;
@@ -55,19 +56,30 @@ public class Plane_properties {
     public int slopedPitch;
     public float planeWidth;
     public float planeHeight;
-    public float standingOko;
-    public boolean oldClassic;
+    public ContentEnum contentE;
+    public NationEnum nationE;
 
-    public int dyeColor;
-    public ItemStack item_tail;
-    public ItemStack item_cockpit;
-    public ItemStack item_propeller;
-    public ItemStack item_wings;
-    public ItemStack item_guns;
-    public ItemStack item_bay;
-    public String itemlist1;
-    public String itemlist2;
-    public String itemlist3;
+
     public ModelPlaneNew modelNew;
     public Item przedmiot;
+
+    public float renderXoffset;
+    public float renderYoffset;
+    public float renderZoffset;
+
+    public ItemStack[] recipeItem = new ItemStack[8];
+    public String[] recipelist = new String[3];
+
+//    recipelist[0] = "SSWMS";
+//    recipelist[1] = "TBCEP";
+//    recipelist[2] = "SSWMS";
+//    recipeItem[0] = new ItemStack(Item.DYE, 1, XXX); /// "S" | symbol-dye
+//    recipeItem[1] = new ItemStack(ww2Parts.XXXXX); /// "W" | wing
+//    recipeItem[2] = new ItemStack(ww2Parts.XXXXX); /// "M" | machine-gun
+//    recipeItem[3] = new ItemStack(ww2Parts.XXXXX); /// "T" | tail
+//    recipeItem[4] = new ItemStack(ww2Parts.XXXXX); /// "B" | bomb-bay
+//    recipeItem[5] = new ItemStack(ww2Parts.XXXXX); /// "C" | cockpit
+//    recipeItem[6] = new ItemStack(ww2Parts.XXXXX); /// "E" | engine
+//    recipeItem[7] = new ItemStack(ww2Parts.XXXXX); /// "P" | propeller
+
 }

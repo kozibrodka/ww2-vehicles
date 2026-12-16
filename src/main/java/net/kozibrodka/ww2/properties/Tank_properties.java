@@ -88,14 +88,14 @@ public class Tank_properties {
 //    recipelist[1] = "ASD";
 //    recipelist[2] = "XCX";
 //    recipelist[3] = "XCX";
-//    recipeItem[0] = new ItemStack(ww2Parts.largeEngine); /// "Q" | body-gun
-//    recipeItem[1] = new ItemStack(ww2Parts.largeEngine); /// "W" | turret
-//    recipeItem[2] = new ItemStack(ww2Parts.largeEngine); /// "E" | turret-gun
-//    recipeItem[3] = new ItemStack(ww2Parts.largeEngine); /// "A" | engine
-//    recipeItem[4] = new ItemStack(ww2Parts.largeEngine); /// "S" | body
-//    recipeItem[5] = new ItemStack(ww2Parts.largeEngine); /// "D" | symbol
-//    recipeItem[6] = new ItemStack(ww2Parts.largeEngine); /// "X" | wheel
-//    recipeItem[7] = new ItemStack(ww2Parts.largeEngine); /// "C" | track
+//    recipeItem[0] = new ItemStack(ww2Parts.XXXXX); /// "Q" | body-gun
+//    recipeItem[1] = new ItemStack(ww2Parts.XXXXX); /// "W" | turret
+//    recipeItem[2] = new ItemStack(ww2Parts.XXXXX); /// "E" | turret-gun
+//    recipeItem[3] = new ItemStack(ww2Parts.XXXXX); /// "A" | engine
+//    recipeItem[4] = new ItemStack(ww2Parts.XXXXX); /// "S" | body
+//    recipeItem[5] = new ItemStack(ww2Parts.XXXXX); /// "D" | symbol-dye
+//    recipeItem[6] = new ItemStack(ww2Parts.XXXXX); /// "X" | wheel
+//    recipeItem[7] = new ItemStack(ww2Parts.XXXXX); /// "C" | track
 
 
 }

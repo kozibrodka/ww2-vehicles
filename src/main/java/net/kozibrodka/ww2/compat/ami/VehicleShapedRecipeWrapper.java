@@ -21,7 +21,7 @@ public class VehicleShapedRecipeWrapper implements RecipeWrapper {
 
     @Override
     public List<?> getInputs() {
-        /// SUPER WYNALAZEK - EZZZ
+        /// SUPER WYNALAZEK - EZZZ Array.asList - brak potrzeby niewidzialnych itemów
         return new ArrayList<>(Arrays.asList(recipe.getIngredients()));
     }
 

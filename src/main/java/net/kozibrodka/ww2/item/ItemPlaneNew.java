@@ -1,5 +1,6 @@
 package net.kozibrodka.ww2.item;
 
+import net.kozibrodka.ww2.entity.EntityPlaneNew;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.properties.PlaneTypeNew;
 import net.minecraft.entity.player.PlayerEntity;

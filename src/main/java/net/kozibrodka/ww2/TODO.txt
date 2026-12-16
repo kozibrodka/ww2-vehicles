@@ -59,6 +59,7 @@ Pierwszy mały update:
 - RetroCommands intergration
 - Guns update - to większy
 - Machine Guns - jeszcze większy
+- Skiny - Fokker jako przykład.
 
 ---------------------------------------
 

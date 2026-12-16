@@ -11,6 +11,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
@@ -43,9 +44,9 @@ public class VehicleRecipeRegistry {
                 if(tankType.przedmiot == null){return;} /// null-check dla możliwości dodania typu "widmo"
                 this.addShapedRecipeVehicle(new ItemStack(tankType.przedmiot, 1, 1), tankType.recipelist[0], tankType.recipelist[1], tankType.recipelist[2], tankType.recipelist[3],
                         'Q', tankType.recipeItem[0], 'W', tankType.recipeItem[1], 'E', tankType.recipeItem[2], 'A', ww2Parts.smallEngine, 'S', tankType.recipeItem[4], 'D', tankType.recipeItem[5], 'X', tankType.recipeItem[6], 'C', tankType.recipeItem[7]);
-                this.addShapedRecipeVehicle(new ItemStack(tankType.przedmiot, 1, 1), tankType.recipelist[0], tankType.recipelist[1], tankType.recipelist[2], tankType.recipelist[3],
+                this.addShapedRecipeVehicle(new ItemStack(tankType.przedmiot, 1, 2), tankType.recipelist[0], tankType.recipelist[1], tankType.recipelist[2], tankType.recipelist[3],
                         'Q', tankType.recipeItem[0], 'W', tankType.recipeItem[1], 'E', tankType.recipeItem[2], 'A', ww2Parts.mediumEngine, 'S', tankType.recipeItem[4], 'D', tankType.recipeItem[5], 'X', tankType.recipeItem[6], 'C', tankType.recipeItem[7]);
-                this.addShapedRecipeVehicle(new ItemStack(tankType.przedmiot, 1, 1), tankType.recipelist[0], tankType.recipelist[1], tankType.recipelist[2], tankType.recipelist[3],
+                this.addShapedRecipeVehicle(new ItemStack(tankType.przedmiot, 1, 3), tankType.recipelist[0], tankType.recipelist[1], tankType.recipelist[2], tankType.recipelist[3],
                         'Q', tankType.recipeItem[0], 'W', tankType.recipeItem[1], 'E', tankType.recipeItem[2], 'A', ww2Parts.largeEngine, 'S', tankType.recipeItem[4], 'D', tankType.recipeItem[5], 'X', tankType.recipeItem[6], 'C', tankType.recipeItem[7]);
 
 //                this.addShapedRecipeVehicle(new ItemStack(tankType.przedmiot, 1, 1), tankType.itemlist1, tankType.itemlist2, tankType.itemlist3, tankType.itemlist4,
@@ -65,9 +66,9 @@ public class VehicleRecipeRegistry {
                 if(truckType.przedmiot == null){return;}
                 this.addShapedRecipeVehicle(new ItemStack(truckType.przedmiot, 1, 1), truckType.recipelist[0], truckType.recipelist[1], truckType.recipelist[2], truckType.recipelist[3],
                         'Q', truckType.recipeItem[0], 'W', truckType.recipeItem[1], 'E', truckType.recipeItem[2], 'A', ww2Parts.smallEngine, 'S', truckType.recipeItem[4], 'D', truckType.recipeItem[5], 'X', truckType.recipeItem[6], 'C', truckType.recipeItem[7]);
-                this.addShapedRecipeVehicle(new ItemStack(truckType.przedmiot, 1, 1), truckType.recipelist[0], truckType.recipelist[1], truckType.recipelist[2], truckType.recipelist[3],
+                this.addShapedRecipeVehicle(new ItemStack(truckType.przedmiot, 1, 2), truckType.recipelist[0], truckType.recipelist[1], truckType.recipelist[2], truckType.recipelist[3],
                         'Q', truckType.recipeItem[0], 'W', truckType.recipeItem[1], 'E', truckType.recipeItem[2], 'A', ww2Parts.mediumEngine, 'S', truckType.recipeItem[4], 'D', truckType.recipeItem[5], 'X', truckType.recipeItem[6], 'C', truckType.recipeItem[7]);
-                this.addShapedRecipeVehicle(new ItemStack(truckType.przedmiot, 1, 1), truckType.recipelist[0], truckType.recipelist[1], truckType.recipelist[2], truckType.recipelist[3],
+                this.addShapedRecipeVehicle(new ItemStack(truckType.przedmiot, 1, 3), truckType.recipelist[0], truckType.recipelist[1], truckType.recipelist[2], truckType.recipelist[3],
                         'Q', truckType.recipeItem[0], 'W', truckType.recipeItem[1], 'E', truckType.recipeItem[2], 'A', ww2Parts.largeEngine, 'S', truckType.recipeItem[4], 'D', truckType.recipeItem[5], 'X', truckType.recipeItem[6], 'C', truckType.recipeItem[7]);
 //                this.addShapedRecipeVehicle(new ItemStack(truckType.przedmiot, 1, 1), truckType.itemlist1, truckType.itemlist2, truckType.itemlist3, truckType.itemlist4,
 //                        'A', ww2Parts.smallEngine, 'S', truckType.item_body, 'D', truckType.dyeColor, 'X', truckType.item_wheel);
@@ -154,28 +155,14 @@ public class VehicleRecipeRegistry {
         return null;
     }
 
-//    public List getRecipeList()
-//    {
-//        return vehicle_recipes;
-//    }
-
     private static final VehicleRecipeRegistry INSTANCE = new VehicleRecipeRegistry();
-    public static final VehicleRecipeRegistry getInstance() {
+    public static VehicleRecipeRegistry getInstance() {
         return INSTANCE;
     }
-    private List vehicle_recipes = new ArrayList();
-    public List getRecipes() {
-        return this.vehicle_recipes;
-    }
+    private final List<VehicleShapedRecipe> vehicle_recipes = new ArrayList<>();
 
     /// for AMI class only
-    public ArrayList getShapedRecipes() {
-        ArrayList shapedRecipes = new ArrayList();
-        for (Object recipe : vehicle_recipes) {
-            if (recipe instanceof VehicleShapedRecipe) {
-                shapedRecipes.add(recipe);
-            }
-        }
-        return shapedRecipes;
+    public ArrayList<VehicleShapedRecipe> getShapedRecipes() {
+        return new ArrayList<VehicleShapedRecipe>(vehicle_recipes);
     }
 }

@@ -12,9 +12,15 @@ public class SlotVehicles extends Slot
         super(iinventory, i, j, k);
     }
 
+    @Override
     public boolean canInsert(ItemStack itemstack)
     {
         return true;
+    }
+
+    @Override
+    public ItemStack takeStack(int amount) {
+        return null;
     }
 
     //todo, chyba dla achievementów ewentualnych? onTakeItem()

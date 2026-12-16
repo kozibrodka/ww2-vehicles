@@ -3,6 +3,7 @@ package net.kozibrodka.ww2.compat.ami;
 import net.glasslauncher.mods.alwaysmoreitems.api.*;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
+import net.kozibrodka.ww2.recipe.PlaneRecipeRegistry;
 import net.kozibrodka.ww2.recipe.VehicleRecipeRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -37,6 +38,10 @@ public class AMICompat implements ModPluginProvider {
         registry.addRecipeCategories(new VehiclelShapedRecipeCategory());
         registry.addRecipeHandlers(new VehicleShapedRecipeHandler());
         registry.addRecipes(VehicleRecipeRegistry.getInstance().getShapedRecipes());
+
+        registry.addRecipeCategories(new PlaneShapedRecipeCategory());
+        registry.addRecipeHandlers(new PlaneShapedRecipeHandler());
+        registry.addRecipes(PlaneRecipeRegistry.getInstance().getShapedRecipes());
 
 
     }

@@ -1,20 +1,13 @@
 package net.kozibrodka.ww2.entityBullet;
 
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.kozibrodka.sdk_api.utils.SdkEntityBullet;
 import net.kozibrodka.sdk_api.utils.SdkItemGun;
 import net.kozibrodka.ww2.events.mod_Vehicles;
-import net.kozibrodka.ww2.events.ww2Parts;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
-import net.modificationstation.stationapi.api.network.packet.MessagePacket;
 import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
 import net.modificationstation.stationapi.api.util.Identifier;
-
-import java.util.Arrays;
 
 public class TankBulletMachineGun extends SdkEntityBullet implements EntitySpawnDataProvider {
 

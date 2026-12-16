@@ -34,7 +34,7 @@ public class PropertiesOld_M41 extends Tank_properties {
         numShellSlots = 5;
         autoWidth = 2.5F;
         autoHeight = 2.5F;
-        standingOko = 6.25F; // test old 0.625F
+        standingOko = 2.25F; // test old 0.625F
 
         playerXOffset = 0;
         playerYOffset = 19;

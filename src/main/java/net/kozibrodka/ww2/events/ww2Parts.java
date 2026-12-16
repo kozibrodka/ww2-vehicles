@@ -1,6 +1,9 @@
 package net.kozibrodka.ww2.events;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.kozibrodka.ww2.item.SdkItemGunAircraft;
+import net.kozibrodka.ww2.item.SdkItemGunAircraftRocket;
+import net.kozibrodka.ww2.item.SdkItemGunAircraftRocketPanzer;
 import net.kozibrodka.ww2.item.SdkItemGunMachineGun;
 import net.kozibrodka.ww2.utils.WW2Utils;
 import net.mine_diver.unsafeevents.listener.EventListener;
@@ -40,9 +43,26 @@ public class ww2Parts {
         aaShellTank = new TemplateItem(Identifier.of(MOD_ID, "aaShellTank")).setTranslationKey(MOD_ID, "aaShellTank");
         vehicleBlowTorch = new TemplateItem(Identifier.of(MOD_ID, "vehicleBlowTorch")).setTranslationKey(MOD_ID, "vehicleBlowTorch").setMaxCount(1).setMaxDamage(64);;
         aaShell = new TemplateItem(Identifier.of(MOD_ID, "aaShell")).setTranslationKey(MOD_ID, "aaShell");
+        //
+        bullet = new TemplateItem(Identifier.of(MOD_ID, "bullet")).setTranslationKey(MOD_ID, "bullet");
+        rocketAircraft = new TemplateItem(Identifier.of(MOD_ID, "rocketAircraft")).setTranslationKey(MOD_ID, "rocketAircraft").setMaxCount(2);
+        rocketAircraftPanzer = new TemplateItem(Identifier.of(MOD_ID, "rocketAircraftPanzer")).setTranslationKey(MOD_ID, "rocketAircraftPanzer").setMaxCount(3);
+        smallBomb = new TemplateItem(Identifier.of(MOD_ID, "smallBomb")).setTranslationKey(MOD_ID, "smallBomb").setMaxCount(2);
+        panzerBomb = new TemplateItem(Identifier.of(MOD_ID, "panzerBomb")).setTranslationKey(MOD_ID, "panzerBomb").setMaxCount(2);
+        largeBomb = new TemplateItem(Identifier.of(MOD_ID, "largeBomb")).setTranslationKey(MOD_ID, "largeBomb").setMaxCount(1);
+        napalm = new TemplateItem(Identifier.of(MOD_ID, "napalm")).setTranslationKey(MOD_ID, "napalm").setMaxCount(2);
+        planeFuel = new TemplateItem(Identifier.of(MOD_ID, "planeFuel")).setTranslationKey(MOD_ID, "planeFuel");
+        planeBlowTorch = new TemplateItem(Identifier.of(MOD_ID, "planeBlowTorch")).setTranslationKey(MOD_ID, "planeBlowTorch").setMaxCount(1).setMaxDamage(64);;
+
 
         /// Vehicle Guns
         itemGunMachineGun = new SdkItemGunMachineGun(Identifier.of(MOD_ID, "itemGunMachineGun")).setTranslationKey(MOD_ID, "itemGunMachineGun");
+        //TODO ze względu na rotationRoll chyba i tak będzie schamat jak w czołgu - unikalne Klasy bullet/Shell dla AirCraft.
+        itemGunAircraft = new SdkItemGunAircraft(Identifier.of(MOD_ID, "itemGunAircraft")).setTranslationKey(MOD_ID, "itemGunAircraft");
+        itemGunAircraftRocket = new SdkItemGunAircraftRocket(Identifier.of(MOD_ID, "itemGunAircraftRocket")).setTranslationKey(MOD_ID, "itemGunAircraftRocket");
+        itemGunAircraftRocketPanzer = new SdkItemGunAircraftRocketPanzer(Identifier.of(MOD_ID, "itemGunAircraftRocketPanzer")).setTranslationKey(MOD_ID, "itemGunAircraftRocketPanzer");
+
+
 
 //            symbolGerman =  new TemplateItem(Identifier.of(MOD_ID, "symbolGerman")).setTranslationKey(MOD_ID, "symbolGerman");
 //            symbolAmerican =  new TemplateItem(Identifier.of(MOD_ID, "symbolAmerican")).setTranslationKey(MOD_ID, "symbolAmerican");
@@ -158,4 +178,17 @@ public class ww2Parts {
     public static Item vehicleBlowTorch;
     public static Item itemGunMachineGun;
     public static Item aaShell;
+
+    public static Item smallBomb;
+    public static Item largeBomb;
+    public static Item napalm;
+    public static Item panzerBomb;
+    public static Item bullet; //todo rename.
+    public static Item rocketAircraft;
+    public static Item rocketAircraftPanzer;
+    public static Item planeFuel;
+    public static Item planeBlowTorch;
+    public static Item itemGunAircraft;
+    public static Item itemGunAircraftRocket;
+    public static Item itemGunAircraftRocketPanzer;
 }

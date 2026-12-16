@@ -13,10 +13,8 @@ public class RenderTank extends EntityRenderer {
         this.shadowRadius = 0.5F; //TODO zagadka CIENIA!!!
     }
 
-    public void func_157_a(EntityTank vehicle, double d, double d1, double d2, float f, float f1) {
-        if(vehicle.automobile == null){
-            return;
-        }
+    public void doRenderTank(EntityTank vehicle, double d, double d1, double d2, float f, float f1) {
+        if(vehicle.automobile == null){return;}
         GL11.glPushMatrix();
         float f2 = vehicle.prevPitch + (vehicle.pitch - vehicle.prevPitch) * f1;
         GL11.glTranslatef((float)d, (float)d1, (float)d2);
@@ -24,14 +22,14 @@ public class RenderTank extends EntityRenderer {
         GL11.glRotatef(-f2, 0.0F, 0.0F, 1.0F);
         bindTexture("/assets/ww2/stationapi/textures/mob/tank/" + vehicle.automobile.texture);
         ModelTank modVehicle = vehicle.automobile.model;
-        if(modVehicle != null) {
+//        if(modVehicle != null) {
             modVehicle.render(0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F, vehicle);
-        }
+//        }
 
         float gunYaw = 90.0F;
         float gunPitch = 0.0F;
         GL11.glPushMatrix();
-        if(modVehicle != null && modVehicle.gunModel.length > 0) { // && vehicle.data.guns[1] != null
+        if(modVehicle.gunModel.length > 0) { // && vehicle.data.guns[1] != null
             EntityPassengerSeat[] arr$ = vehicle.seats; ///To jest dodatkowy render KMa ...
             int len$ = arr$.length;
 
@@ -74,7 +72,7 @@ public class RenderTank extends EntityRenderer {
         }
 
         GL11.glPopMatrix();
-        if(modVehicle != null && modVehicle.barrelModel.length > 0 && vehicle.automobile.hasTurret) {
+        if(modVehicle.barrelModel.length > 0 && vehicle.automobile.hasTurret) {
             gunYaw = vehicle.gunYaw;
             gunPitch = vehicle.gunPitch;
             GL11.glTranslatef(modVehicle.turretModel[0].rotationPointX / 16.0F, modVehicle.turretModel[0].rotationPointY / 16.0F, modVehicle.turretModel[0].rotationPointZ / 16.0F);
@@ -88,6 +86,6 @@ public class RenderTank extends EntityRenderer {
 
     @Override
     public void render(Entity entity, double d, double d1, double d2, float f, float f1) {
-        this.func_157_a((EntityTank)entity, d, d1, d2, f, f1);
+        this.doRenderTank((EntityTank)entity, d, d1, d2, f, f1);
     }
 }

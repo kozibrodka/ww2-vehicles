@@ -1,14 +1,14 @@
 package net.kozibrodka.ww2.entity;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.kozibrodka.planes.events.mod_Planes;
-import net.kozibrodka.planes.gui.GuiPlane;
-import net.kozibrodka.planes.gui.GuiPlaneNew;
-import net.kozibrodka.sdk_api.events.init.ItemCasingListener;
-import net.kozibrodka.sdk_api.events.init.ww2Parts;
-import net.kozibrodka.sdk_api.events.utils.SdkItemGun;
-import net.kozibrodka.sdk_api.events.utils.SdkTools;
+import net.kozibrodka.sdk_api.utils.SdkEnvTool;
+import net.kozibrodka.sdk_api.utils.SdkItemGun;
+import net.kozibrodka.sdk_api.utils.SdkToolsRender;
+import net.kozibrodka.sdk_api.utils.VehEnum;
+import net.kozibrodka.ww2.events.mod_Vehicles;
+import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.properties.PlaneTypeNew;
+import net.kozibrodka.ww2.utils.WW2Utils;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
@@ -24,6 +24,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.modificationstation.stationapi.api.util.math.MathHelper;
 import org.lwjgl.input.Keyboard;
 
 import java.util.Iterator;
@@ -45,13 +46,12 @@ public class EntityPlaneNew extends Entity
 //        setSize(6F, 2.8F);
 //        standingEyeHeight = height / 2.0F - 0.17F;
 //        standingEyeHeight = 0.625F;;
-        setPosition(0.0D, standingEyeHeight, 0.0D);
+//        setPosition(0.0D, standingEyeHeight, 0.0D);
         velocityX = 0.0D;
         velocityY = 0.0D;
         motionG = 0.0D;
         velocityZ = 0.0D;
         propellerSpeed = 0.0D;
-        planeDamage = 0;
         shootDelay = 0;
         bombDelay = 0;
         planeFuel = 0;
@@ -66,9 +66,9 @@ public class EntityPlaneNew extends Entity
         EXPLOSION_MIN = 0.40000000000000001D;
         COLLISION_MIN = 0.20000000000000001D;
         ignoreFrustumCull = true; //ignoreFrustumCheck
-        gunAircraft = new ItemStack(mod_Planes.itemGunAircraft);
-        gunRocketAircraft = new ItemStack(mod_Planes.itemGunAircraftRocket);
-        gunRocketAircraftPanzer = new ItemStack(mod_Planes.itemGunAircraftRocketPanzer);
+        gunAircraft = new ItemStack(ww2Parts.itemGunAircraft);
+        gunRocketAircraft = new ItemStack(ww2Parts.itemGunAircraftRocket);
+        gunRocketAircraftPanzer = new ItemStack(ww2Parts.itemGunAircraftRocketPanzer);
 //        axes = new RotatedAxes();
         lastCollidedEntity = null;
         prevMotionX = 0.0D;
@@ -79,7 +79,7 @@ public class EntityPlaneNew extends Entity
     public EntityPlaneNew(World world, double d, double d1, double d2)
     {
         this(world);
-        standingEyeHeight = height / 2.0F - 0.17F;
+//        standingEyeHeight = height / 2.0F - 0.17F;
         setPosition(d, d1 + (double)standingEyeHeight, d2);
         velocityX = 0.0D;
         velocityY = 0.0D;
@@ -90,12 +90,12 @@ public class EntityPlaneNew extends Entity
     }
 
     public EntityPlaneNew(World world, double d, double d1, double d2,
-                          PlayerEntity entityplayer, int i, PlaneTypeNew planetype)
+                          PlayerEntity entityplayer, int engineTier, PlaneTypeNew planetype)
     {
         this(world);
-        plane = planetype;
-        standingEyeHeight = plane.standingOko;
-        setBoundingBoxSpacing(plane.planeWidth, plane.planeHeight);
+        planeType = planetype;
+        setBoundingBoxSpacing(planeType.planeWidth, planeType.planeHeight);
+        standingEyeHeight = height/2.0F;
         setPosition(d, d1 + (double)standingEyeHeight, d2);
         velocityX = 0.0D;
         velocityY = 0.0D;
@@ -104,27 +104,21 @@ public class EntityPlaneNew extends Entity
         prevX = d;
         prevY = d1;
         prevZ = d2;
-        engineType = i;
-        if(engineType < 1)
-        {
-            engineType = 1;
-        }
-        if(engineType > 4)
-        {
-            engineType = 4;
-        }
-        passengerSeats = new EntityPassengerSeat[plane.numPassengers];
-        for(int j = 0; j < plane.numPassengers; j++)
+        engineType = WW2Utils.verifyEngineTier(engineTier, VehEnum.PLANE);
+        passengerSeats = new EntityPassengerSeat[planeType.numPassengers]; //todo add passSeats logic, void.
+        for(int j = 0; j < planeType.numPassengers; j++)
         {
             if(world != null)
             {
-                passengerSeats[j] = new EntityPassengerSeat(world, i, plane.seatsX[j], plane.seatsY[j], plane.seatsZ[j], this);
+                passengerSeats[j] = new EntityPassengerSeat(world, j, planeType.seatsX[j], planeType.seatsY[j], planeType.seatsZ[j], this);
                 world.spawnEntity(passengerSeats[j]);
             }
         }
 
-        inventorySize = plane.numCargoSlots + plane.numBulletSlots + plane.numBombSlots + plane.numRocketSlots + 1;
+        inventorySize = planeType.numCargoSlots + planeType.numBulletSlots + planeType.numBombSlots + planeType.numRocketSlots + 1;
         cargoItems = new ItemStack[inventorySize];
+        cargoItems[0] = new ItemStack(ww2Parts.planeFuel, 64, 0); ///DEBUG
+        health = planeType.MAX_HEALTH;
     }
 
     @Override
@@ -141,17 +135,6 @@ public class EntityPlaneNew extends Entity
     public void setEngineSpeed(int i)
     {
         engineType = i;
-    }
-
-    @Override
-    public void setPosition(double d, double d1, double d2)
-    {
-        x = d;
-        y = d1;
-        z = d2;
-        float f = width / 4F;
-        float f1 = height;
-        boundingBox.set(d - (double)f, (d1 - (double)standingEyeHeight) + (double)cameraOffset, d2 - (double)f, d + (double)f, (d1 - (double)standingEyeHeight) + (double)cameraOffset + (double)f1, d2 + (double)f);
     }
 
     public void setRotationRoll(float f)
@@ -180,7 +163,7 @@ public class EntityPlaneNew extends Entity
     @Override
     public double getPassengerRidingHeight()
     {
-        return (plane.playerYOffset / 16.0D) - 0.2D;
+        return (planeType.playerYOffset / 16.0D) - 0.2D;
     }
 
     public void spawnParticles(String s, int i, boolean flag)
@@ -204,45 +187,53 @@ public class EntityPlaneNew extends Entity
 
     }
 
-    @Override
-    public boolean damage(Entity entity, int i)
+    public void hurtAnimation(int damage)
     {
-        if(dead)
+        boatRockDirection = -boatRockDirection;
+        boatTimeSinceHit = 10;
+        boatCurrentDamage += damage * 10;
+        if(boatCurrentDamage > 40)
         {
-            return true;
+            boatCurrentDamage = 40;
         }
-        if(entity instanceof LivingEntity){
-            if(entity instanceof Monster){
-                boatRockDirection = -boatRockDirection;
-                boatTimeSinceHit = 10;
-                boatCurrentDamage += i * 10;
-                if(boatCurrentDamage > 40)
-                {
-                    boatCurrentDamage = 40;
-                }
-                scheduleVelocityUpdate(); //setBeenAttacked
-                planeDamage += (int)i/5;
-                world.playSound(this, "planes:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-                System.out.println("PLANE DAMAGED from: " + entity + " DMG: " + (int)i/5);
-            }
-        }else{
-            boatRockDirection = -boatRockDirection;
-            boatTimeSinceHit = 10;
-            boatCurrentDamage += i * 10;
-            if(boatCurrentDamage > 40)
-            {
-                boatCurrentDamage = 40;
-            }
-            scheduleVelocityUpdate(); //setBeenAttacked
-            planeDamage += i;
-            world.playSound(this, "planes:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-            System.out.println("PLANE DAMAGED from: " + entity + " DMG: " + i);
-        }
+    }
 
-        if(planeDamage > plane.planeHealth && !world.isRemote) //oryg >600
+    public void performHurtAnimation(int damage){
+        /// broadCastEvent for hurt ....
+        hurtAnimation(damage);
+    }
+
+    @Override
+    public boolean damage(Entity entity, int amount)
+    {
+        if(health > 0) {
+            if (entity instanceof LivingEntity) {
+                if (entity instanceof Monster) {
+                    performHurtAnimation(amount);
+                    scheduleVelocityUpdate();
+                    health -= amount / 5;
+                    world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+                    System.out.println("PLANE DAMAGED from: " + entity + " DMG: " + (int) amount / 5);
+                }
+            } else {
+                performHurtAnimation(amount);
+                scheduleVelocityUpdate();
+                health -= amount;
+                world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+                System.out.println("PLANE DAMAGED from: " + entity + " DMG: " + amount);
+            }
+            if (health <= 0) {
+                destroyVehicle();
+                broadcastEventExplode();
+            }
+        }
+        return true;
+    }
+
+    public void destroyVehicle(){ //todo
+        if(!world.isRemote) //oryg >600
         {
-            markDead();
-            if(mod_Planes.planesExplode && SdkTools.minecraft.options.difficulty != 0)
+            if(mod_Vehicles.ww2Glass.gameplay.planes_explode)
             {
                 world.createExplosion(null, x, y, z, 5F * (float)Math.sqrt(velocityX * velocityX + velocityY * velocityY + velocityZ * velocityZ));
                 spawnParticles("explode", 64, true);
@@ -263,56 +254,29 @@ public class EntityPlaneNew extends Entity
                 }
 
             }
-            dropParts();
         }
-        return true;
+        if(!world.isRemote){
+            dropParts();
+            markDead();
+        }
     }
 
     public void dropParts(){
         int r8 = 2;
         float f8 = 1.5F;
-        if(plane.item_bay.itemId != Item.EGG.id && random.nextInt(r8) == 0)
-            dropItem(plane.item_bay.itemId, 1, f8);
-        if(random.nextInt(r8) == 0)
-            dropItem(plane.item_cockpit.itemId, 1, f8);
-        if(random.nextInt(r8) == 0)
-            dropItem(plane.item_propeller.itemId, 1, f8);
-        if(random.nextInt(r8) == 0)
-            dropItem(plane.item_tail.itemId, 1, f8);
-        if(random.nextInt(r8) == 0)
-            dropItem(plane.item_wings.itemId, 1, f8);
-        if(random.nextInt(r8) == 0)
-            dropItem(plane.item_wings.itemId, 1, f8);
-        if(plane.item_guns.itemId != Item.EGG.id && random.nextInt(r8) == 0)
-            dropItem(plane.item_guns.itemId, 1, f8);
-        if(plane.item_guns.itemId != Item.EGG.id && random.nextInt(r8) == 0)
-            dropItem(plane.item_guns.itemId, 1, f8);
-        switch(engineType)
-        {
-            case 1: // '\001'
-                if(random.nextInt(r8) == 0)
-                    dropItem(ww2Parts.smallEngine.id, 1, f8);
-                break;
 
-            case 2: // '\002'
-                if(random.nextInt(r8) == 0)
-                    dropItem(ww2Parts.mediumEngine.id, 1, f8);
-                break;
-
-            case 3: // '\003'
-                if(random.nextInt(r8) == 0)
-                    dropItem(ww2Parts.largeEngine.id, 1, f8);
-                break;
-
-            case 4: // '\004'
-                if(random.nextInt(r8) == 0)
-                    dropItem(ww2Parts.rotaryEngine.id, 1, f8);
-                break;
-
+        int index = 0;
+        for(String znak : WW2Utils.recipeCharList_plane){
+            int ilosc = WW2Utils.countCharInRecipeList(planeType.recipelist, znak.charAt(0));
+            for (int i = 0; i < ilosc; i++) {
+                if(String.valueOf(znak.charAt(0)).equals("E")){ /// ENGINE
+                    dropItem(new ItemStack(WW2Utils.engines[engineType-1].getItem().id,1,0), 1.5F);
+                }else{
+                    dropItem(new ItemStack(planeType.recipeItem[index].getItem().id, 1 ,planeType.recipeItem[index].getDamage()), 1.5F);
+                }
+            }
+            index++;
         }
-
-        if(plane.dyeColor != 16 && random.nextInt(r8) == 0)
-            dropItem(new ItemStack(Item.DYE, random.nextInt(6) + 1, plane.dyeColor), f8);
     }
 
     @Override
@@ -353,7 +317,7 @@ public class EntityPlaneNew extends Entity
             }
 
         }
-        for(int j = 0; j < plane.numPassengers; j++)
+        for(int j = 0; j < planeType.numPassengers; j++)
         {
             passengerSeats[j].markDead();
         }
@@ -362,41 +326,11 @@ public class EntityPlaneNew extends Entity
     }
 
     @Override
-    public void animateHurt() //performHurtAnimation
-    {
-        boatRockDirection = -boatRockDirection;
-        boatTimeSinceHit = 10;
-        boatCurrentDamage += boatCurrentDamage * 10;
-    }
-
-    @Override
     public boolean isCollidable() //canBeCollidedWith
     {
         return !dead;
     }
 
-    @Override
-    public void setPositionAndAnglesAvoidEntities(double d, double d1, double d2, float f,
-                                                  float f1, int i) //setPositionAndRotation2
-    {
-        field_9393_e = d;
-        field_9392_f = d1;
-        field_9391_g = d2;
-        field_9390_h = f;
-        field_9389_i = f1;
-        field_9394_d = i + 4;
-        velocityX = field_9388_j;
-        velocityY = field_9387_k;
-        velocityZ = field_9386_l;
-    }
-
-    @Override
-    public void setVelocityClient(double d, double d1, double d2)
-    {
-        field_9388_j = velocityX = d;
-        field_9387_k = velocityY = d1;
-        field_9386_l = velocityZ = d2;
-    }
 
     public double getSpeed()
     {
@@ -411,123 +345,73 @@ public class EntityPlaneNew extends Entity
     public void pressKey(int i)
     {
 //        mod_Planes.pressKey(i); //modloade packet
-        double d = propellerSpeed - (double)plane.takeOffSpeed;
+        double d = propellerSpeed - (double) planeType.takeOffSpeed;
         if(d < 0.0D)
         {
             d = 0.0D;
         }
-        if(planeDamage < plane.planeHealth)
+        if(health > 0)
         {
-            if(world.isRemote)
-            {
                 switch(i)
                 {
-                    case 0: // '\0'
-                        pitch -= (d * plane.lookUpModifier) / 3D;
+                    case 0: ///// jumpKey
+                        velocityPitch -= ((d * planeType.lookUpModifier) / 30D) * Math.cos((rotationRoll * 3.141593F) / 180F);
+                        velocityYaw += ((d * planeType.lookUpModifier) / 30D) * Math.sin((rotationRoll * 3.141593F) / 180F);
                         flapsPitchLeft -= 3F;
                         flapsPitchRight -= 3F;
                         break;
 
-                    case 1: // '\001'
-                        if(planeFuel > 0) {
-                            yaw -= (((double) (((plane.maxPropSpeed + (float) engineType) - plane.takeOffSpeed) * 2.0F) - d) * plane.turnLeftModifier) / 3D;
-                            flapsYaw += 3F;
-                            break;
-                        }
+                    case 10: /// '\n'
+                        velocityRoll -= (((double)(((planeType.maxPropSpeed + (float)engineType) - planeType.takeOffSpeed) * 2.0F) - d) / 30D) * planeType.turnLeftModifier;
+                        flapsPitchLeft -= 3F;
+                        flapsPitchRight += 3F;
+                        break;
 
-                    case 2: // '\002'
-                        pitch += (d * plane.lookDownModifier) / 3D;
+                    case 2: /// sneakKey
+                        velocityPitch += ((d * planeType.lookDownModifier) / 30D) * Math.cos((rotationRoll * 3.141593F) / 180F);
+                        velocityYaw -= ((d * planeType.lookDownModifier) / 30D) * Math.sin((rotationRoll * 3.141593F) / 180F);
                         flapsPitchLeft += 3F;
                         flapsPitchRight += 3F;
                         break;
 
-                    case 3: // '\003'
-                        if(planeFuel > 0) {
-                            yaw += (((double) (((plane.maxPropSpeed + (float) engineType) - plane.takeOffSpeed) * 2.0F) - d) * plane.turnRightModifier) / 3D;
-                            flapsYaw -= 3F;
-                            break;
-                        }
+                    case 11: /// '\013'
+                        velocityRoll += (((double)(((planeType.maxPropSpeed + (float)engineType) - planeType.takeOffSpeed) * 2.0F) - d) / 30D) * planeType.turnRightModifier;
+                        flapsPitchLeft += 3F;
+                        flapsPitchRight -= 3F;
+                        break;
 
-                    case 4: // '\004'
+                    case 4: /// '\004'
                         if(planeFuel > 0 || world.isRemote)
                         {
-                            propellerSpeed += 0.01D * (plane.acceleration + (double)(engineType / 2));
+                            propellerSpeed += 0.01D * (planeType.acceleration + (double)(engineType / 2));
                             planeFuel--;
                         }
                         break;
 
-                    case 5: // '\005'
-                        propellerSpeed -= 0.02D * (plane.decceleration + (double)(engineType / 4));
-                        break;
-                }
-            } else
-            {
-                switch(i)
-                {
-                    case 0: // '\0'
-                        velocityPitch -= ((d * plane.lookUpModifier) / 30D) * Math.cos((rotationRoll * 3.141593F) / 180F);
-                        velocityYaw += ((d * plane.lookUpModifier) / 30D) * Math.sin((rotationRoll * 3.141593F) / 180F);
-                        flapsPitchLeft -= 3F;
-                        flapsPitchRight -= 3F;
+                    case 5: /// '\005'
+                        propellerSpeed -= 0.02D * (planeType.decceleration + (double)(engineType / 4));
                         break;
 
-                    case 10: // '\n'
-                        velocityRoll -= (((double)(((plane.maxPropSpeed + (float)engineType) - plane.takeOffSpeed) * 2.0F) - d) / 30D) * plane.turnLeftModifier;
-                        flapsPitchLeft -= 3F;
-                        flapsPitchRight += 3F;
-                        break;
-
-                    case 2: // '\002'
-                        velocityPitch += ((d * plane.lookDownModifier) / 30D) * Math.cos((rotationRoll * 3.141593F) / 180F);
-                        velocityYaw -= ((d * plane.lookDownModifier) / 30D) * Math.sin((rotationRoll * 3.141593F) / 180F);
-                        flapsPitchLeft += 3F;
-                        flapsPitchRight += 3F;
-                        break;
-
-                    case 11: // '\013'
-                        velocityRoll += (((double)(((plane.maxPropSpeed + (float)engineType) - plane.takeOffSpeed) * 2.0F) - d) / 30D) * plane.turnRightModifier;
-                        flapsPitchLeft += 3F;
-                        flapsPitchRight -= 3F;
-                        break;
-
-                    case 4: // '\004'
-                        if(planeFuel > 0 || world.isRemote)
-                        {
-                            propellerSpeed += 0.01D * (plane.acceleration + (double)(engineType / 2));
-                            planeFuel--;
-                        }
-                        break;
-
-                    case 5: // '\005'
-                        propellerSpeed -= 0.02D * (plane.decceleration + (double)(engineType / 4));
-                        break;
-
-                    case 1: // '\001'
+                    case 1: /// leftKey
                         if(planeFuel > 0) {
-                            velocityYaw -= ((((double) (((plane.maxPropSpeed + (float) engineType) - plane.takeOffSpeed) * 2.0F) - d) * plane.turnLeftModifier) / 20D) * Math.cos((rotationRoll * 3.141593F) / 180F);
-                            velocityPitch -= ((((double) (((plane.maxPropSpeed + (float) engineType) - plane.takeOffSpeed) * 2.0F) - d) * plane.turnLeftModifier) / 20D) * Math.sin((rotationRoll * 3.141593F) / 180F);
+                            velocityYaw -= ((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - d) * planeType.turnLeftModifier) / 20D) * Math.cos((rotationRoll * 3.141593F) / 180F);
+                            velocityPitch -= ((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - d) * planeType.turnLeftModifier) / 20D) * Math.sin((rotationRoll * 3.141593F) / 180F);
                             flapsYaw += 3F;
                         }
                         break;
 
-                    case 3: // '\003'
+                    case 3: /// rightKey
                         if(planeFuel > 0) {
-                            velocityYaw += ((((double) (((plane.maxPropSpeed + (float) engineType) - plane.takeOffSpeed) * 2.0F) - d) * plane.turnRightModifier) / 20D) * Math.cos((rotationRoll * 3.141593F) / 180F);
-                            velocityPitch += ((((double) (((plane.maxPropSpeed + (float) engineType) - plane.takeOffSpeed) * 2.0F) - d) * plane.turnRightModifier) / 20D) * Math.sin((rotationRoll * 3.141593F) / 180F);
+                            velocityYaw += ((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - d) * planeType.turnRightModifier) / 20D) * Math.cos((rotationRoll * 3.141593F) / 180F);
+                            velocityPitch += ((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - d) * planeType.turnRightModifier) / 20D) * Math.sin((rotationRoll * 3.141593F) / 180F);
                             flapsYaw -= 3F;
                         }
                         break;
                 }
-            }
-            switch(i)
-            {
-                default:
-                    break;
-            }
         }
         if(i == 8)
         {
-            for(int l = 0; l < plane.numPassengers; l++)
+            for(int l = 0; l < planeType.numPassengers; l++)
             {
                 if(!(passengerSeats[l].passenger instanceof WolfEntity))
                 {
@@ -544,16 +428,17 @@ public class EntityPlaneNew extends Entity
         }
     }
 
+    public void handleControls(){
+//        if(XXX){
+//
+//        }
+    }
+
     @Override
     public void tick()
     {
         super.tick();
         fallDistance = 0.0F;
-        for(int i = 0; i < plane.numPassengers; i++)
-        {
-            passengerSeats[i].updatePlanePosition(x, y, z, yaw, pitch);
-        }
-
         if(boatTimeSinceHit > 0)
         {
             boatTimeSinceHit--;
@@ -565,91 +450,69 @@ public class EntityPlaneNew extends Entity
         prevX = x;
         prevY = y;
         prevZ = z;
-        if(SdkTools.minecraft.currentScreen == null && passenger != null && (passenger instanceof PlayerEntity)) //ModLoader.isGUIOpen(null)
+        if(SdkToolsRender.minecraft.currentScreen == null && passenger != null && (passenger instanceof PlayerEntity)) //ModLoader.isGUIOpen(null)
         {
             if(false && !world.isRemote) //if(mod_Planes.useMouseControl && !world.isRemote)
             {
 //                ModLoader.OpenGUI((EntityPlayer)passenger, new GuiPlaneController(this));
             } else
             {
-                if(Keyboard.isKeyDown(SdkTools.minecraft.options.jumpKey.code))
+                if(Keyboard.isKeyDown(SdkToolsRender.minecraft.options.jumpKey.code))
                 {
                     pressKey(0);
                 }
-                if(Keyboard.isKeyDown(SdkTools.minecraft.options.leftKey.code))
+                if(Keyboard.isKeyDown(SdkToolsRender.minecraft.options.leftKey.code))
                 {
                     pressKey(1);
                 }
-                if(Keyboard.isKeyDown(SdkTools.minecraft.options.sneakKey.code))
+                if(Keyboard.isKeyDown(SdkToolsRender.minecraft.options.sneakKey.code))
                 {
                     pressKey(2);
                 }
-                if(Keyboard.isKeyDown(SdkTools.minecraft.options.rightKey.code))
+                if(Keyboard.isKeyDown(SdkToolsRender.minecraft.options.rightKey.code))
                 {
                     pressKey(3);
                 }
-                if(Keyboard.isKeyDown(SdkTools.minecraft.options.forwardKey.code))
+                if(Keyboard.isKeyDown(SdkToolsRender.minecraft.options.forwardKey.code))
                 {
                     pressKey(4);
                 }
-                if(Keyboard.isKeyDown(SdkTools.minecraft.options.backKey.code))
+                if(Keyboard.isKeyDown(SdkToolsRender.minecraft.options.backKey.code))
                 {
                     pressKey(5);
                 }
             }
         }
-        if(shootDelay > 0)
-        {
-            shootDelay--;
-        }
-        if(bombDelay > 0)
-        {
-            bombDelay--;
-        }
-        if(flapsPitchLeft < -15F)
-        {
-            flapsPitchLeft = -15F;
-        }
-        if(flapsPitchLeft > 15F)
-        {
-            flapsPitchLeft = 15F;
-        }
-        if(flapsPitchRight < -15F)
-        {
-            flapsPitchRight = -15F;
-        }
-        if(flapsPitchRight > 15F)
-        {
-            flapsPitchRight = 15F;
-        }
-        if(flapsYaw < -15F)
-        {
-            flapsYaw = -15F;
-        }
-        if(flapsYaw > 15F)
-        {
-            flapsYaw = 15F;
-        }
-        flapsYaw *= 0.80000000000000004D;
-        flapsPitchLeft *= 0.80000000000000004D;
-        flapsPitchRight *= 0.80000000000000004D;
+
+        if(shootDelay > 0) {shootDelay--;}
+        if(bombDelay > 0) {bombDelay--;}
+        if(flapsPitchLeft < -15F) {flapsPitchLeft = -15F;}
+        if(flapsPitchLeft > 15F) {flapsPitchLeft = 15F;}
+        if(flapsPitchRight < -15F) {flapsPitchRight = -15F;}
+        if(flapsPitchRight > 15F) {flapsPitchRight = 15F;}
+        if(flapsYaw < -15F) {flapsYaw = -15F;}
+        if(flapsYaw > 15F) {flapsYaw = 15F;}
+
+        flapsYaw *= 0.8F;
+        flapsPitchLeft *= 0.8F;
+        flapsPitchRight *= 0.8F;
         if(propellerSpeed < 0.0D)
         {
             propellerSpeed = 0.0D;
         }
-        if(propellerSpeed > (double)(plane.maxPropSpeed + (float)engineType))
+        if(propellerSpeed > (double)(planeType.maxPropSpeed + (float)engineType))
         {
-            propellerSpeed = plane.maxPropSpeed + (float)engineType;
+            propellerSpeed = planeType.maxPropSpeed + (float)engineType;
         }
         if(propellerSpeed > 0.0D && propellerSpeed < 1.0D && soundPosition == 0 && planeFuel > 0)
         {
-            world.playSound(this, plane.startSound, 0.5F, 1.0F); //oryg 1.0F
-            soundPosition = plane.startSoundLength;
+            world.playSound(this, planeType.startSound, 0.5F, 1.0F); //oryg 1.0F
+            soundPosition = planeType.startSoundLength;
         }
         if(propellerSpeed > 1.0D && soundPosition == 0 && planeFuel > 0)
         {
-            world.playSound(this, plane.propSound, 0.5F, 1.0F); //oryg 1.0F
-            soundPosition = plane.propSoundLength;
+            world.playSound(this, planeType.propSound, 0.5F, 1.0F); //oryg 1.0F
+            soundPosition = planeType.propSoundLength;
         }
         if(soundPosition > 0)
         {
@@ -660,38 +523,38 @@ public class EntityPlaneNew extends Entity
         {
             j = 1;
         }
-        if(planeDamage > plane.planeHealth / 2)
+        if(health < planeType.MAX_HEALTH / 2)
         {
-            j = (10 * planeDamage) / plane.planeHealth;
+            j = (10 * (planeType.MAX_HEALTH - health)) / planeType.MAX_HEALTH; // od 0-10 cyfra na podstawie stopnia uszkodzenia.
         }
         /// P38a - zmieniłem propellerY (*-1), czyli zmieniłem znak. Chyba dla wszystkich "New" należby będzie zmienić, Nie rozumiem jak to naprawiłem ale naprawiłem.
         float mathRolRoll = -rotationRoll;
-        double d = (double)plane.propellerX / 16D; //TODO to może być kod dla Boxa + Pass + Bullets .... uwzględnia wszystkie 3 płaszczyzny
+        double d = (double) planeType.propellerX / 16D; //TODO to może być kod dla Boxa + Pass + Bullets .... uwzględnia wszystkie 3 płaszczyzny
 //        double d1 = ((double)plane.propellerY / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F) + ((double)plane.propellerZ / 16D) * -Math.sin((rotationRoll * 3.141593F) / 180F);
 //        double d2 = ((double)plane.propellerY / 16D) * -Math.sin((rotationRoll * 3.141593F) / 180F) + ((double)plane.propellerZ / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F);
-        double d1 = -((double)plane.propellerY / 16D) * Math.cos((-rotationRoll * 3.141593F) / 180F) + ((double)plane.propellerZ / 16D) * -Math.sin((-rotationRoll * 3.141593F) / 180F);
-        double d2 = ((double)plane.propellerY / 16D) * -Math.sin((-rotationRoll * 3.141593F) / 180F) + ((double)plane.propellerZ / 16D) * Math.cos((-rotationRoll * 3.141593F) / 180F);
-        double d3 = Math.cos(((double)(-yaw) / 180D) * 3.1415926535897931D);
-        double d4 = Math.sin(((double)(-yaw) / 180D) * 3.1415926535897931D);
-        double d5 = Math.cos(((double)pitch / 180D) * 3.1415926535897931D);
-        double d6 = Math.sin(((double)pitch / 180D) * 3.1415926535897931D);
+        double d1 = -((double) planeType.propellerY / 16D) * Math.cos((-rotationRoll * 3.141593F) / 180F) + ((double) planeType.propellerZ / 16D) * -Math.sin((-rotationRoll * 3.141593F) / 180F);
+        double d2 = ((double) planeType.propellerY / 16D) * -Math.sin((-rotationRoll * 3.141593F) / 180F) + ((double) planeType.propellerZ / 16D) * Math.cos((-rotationRoll * 3.141593F) / 180F);
+        double d3 = Math.cos(((double)(-yaw) / 180D) * Math.PI);
+        double d4 = Math.sin(((double)(-yaw) / 180D) * Math.PI);
+        double d5 = Math.cos(((double)pitch / 180D) * Math.PI);
+        double d6 = Math.sin(((double)pitch / 180D) * Math.PI);
         double d7 = (d * d5 - d1 * d6) * d3 + d2 * d4;
         double d8 = d * d6 + d1 * d5;
         double d9 = (d1 * d6 - d * d5) * d4 + d2 * d3;
-        plane.propellerZ = -plane.propellerZ;
+        planeType.propellerZ = -planeType.propellerZ;
         for(int k = 0; k < j; k++)
         {
             double ad = (x + random.nextDouble() * 1.5D) - 0.75D;
             double ad1 = ((y + random.nextDouble() - 0.5D)) + 0.25D;
             double ad2 = (z + random.nextDouble() - 0.5D);
-            if(planeDamage > (4 * plane.planeHealth) / 5)
+            if(health < planeType.MAX_HEALTH / 5)
             {
                 world.addParticle("largesmoke", x + d7, y + d8, z + d9, velocityX, velocityY, velocityZ);
             } else
             {
                 world.addParticle("smoke", x + d7, y + d8, z + d9, velocityX, velocityY, velocityZ);
             }
-            if(planeDamage > (4.5 * plane.planeHealth) / 5)
+            if(health < (0.5 * planeType.MAX_HEALTH) / 5)
             {
                 if(Math.random() < 0.2D) {
                     world.addParticle("flame", ad, ad1, ad2, velocityX, velocityY, velocityZ);
@@ -734,26 +597,26 @@ public class EntityPlaneNew extends Entity
         }
         if(planeFuel <= 0 && passenger != null && !world.isRemote)
         {
-            if(cargoItems[0] != null && cargoItems[0].itemId == mod_Planes.planeFuel.id)  //PALIWO
+            if(cargoItems[0] != null && cargoItems[0].itemId == ww2Parts.planeFuel.id)  //PALIWO
             {
-                planeFuel = plane.planeFuelAdd;
+                planeFuel = planeType.planeFuelAdd;
                 removeStack(0, 1);
             } else
             {
-                propellerSpeed -= 0.01D * plane.decceleration;
+                propellerSpeed -= 0.01D * planeType.decceleration;
             }
         }
         if(planeFuel > 0 && passenger != null)
         {
             planeFuel--;
         }
-        if(planeDamage > (4.5 * plane.planeHealth) / 5 && random.nextInt(30) == 0) //samoniszczenie
+        if((planeType.MAX_HEALTH-health) > (4.5 * planeType.MAX_HEALTH) / 5 && random.nextInt(30) == 0) //samoniszczenie
         {
             damage(this, 1);
         }
         if(passenger != null && (passenger instanceof LivingEntity) && !(passenger instanceof PlayerEntity))
         {
-            double d12 = (propellerSpeed + (double)engineType) - (double)plane.takeOffSpeed;
+            double d12 = (propellerSpeed + (double)engineType) - (double) planeType.takeOffSpeed;
             if(d12 < 0.0D)
             {
                 d12 = 0.0D;
@@ -767,122 +630,86 @@ public class EntityPlaneNew extends Entity
             double d24 = passenger.pitch;
             if(d23 - (double)yaw > 1.0D)
             {
-                yaw += d12 / 3D;
+                yaw += (float) (d12 / 3D);
             }
             if(d23 - (double)yaw < 1.0D)
             {
-                yaw -= d12 / 3D;
+                yaw -= (float) (d12 / 3D);
             }
             if(d24 - (double)pitch > 1.0D)
             {
-                pitch += d12 / 3D;
+                pitch += (float) (d12 / 3D);
             }
             if(d24 - (double)pitch < 1.0D)
             {
-                pitch -= d12 / 3D;
+                pitch -= (float) (d12 / 3D);
             }
         }
-        if(velocityYaw < -5F)
-        {
-            velocityYaw = -5F;
-        }
-        if(velocityYaw > 5F)
-        {
-            velocityYaw = 5F;
-        }
-        if(velocityPitch < -5F)
-        {
-            velocityPitch = -5F;
-        }
-        if(velocityPitch > 5F)
-        {
-            velocityPitch = 5F;
-        }
-        if(velocityRoll < -5F)
-        {
-            velocityRoll = -5F;
-        }
-        if(velocityRoll > 5F)
-        {
-            velocityRoll = 5F;
-        }
+        if(velocityYaw < -5F) {velocityYaw = -5F;}
+        if(velocityYaw > 5F) {velocityYaw = 5F;}
+        if(velocityPitch < -5F) {velocityPitch = -5F;}
+        if(velocityPitch > 5F) {velocityPitch = 5F;}
+        if(velocityRoll < -5F) {velocityRoll = -5F;}
+        if(velocityRoll > 5F) {velocityRoll = 5F;}
         velocityYaw *= 0.8F;
         velocityPitch *= 0.8F;
         velocityRoll *= 0.8F;
-        if(yaw > 180F)
+        if(yaw > 180F) {yaw -= 360F;}
+        if(yaw < -180F) {yaw += 360F;}
+        if(pitch > 180F) {pitch -= 360F;}
+        if(pitch < -180F) {pitch += 360F;}
+        if(rotationRoll > 180F) {rotationRoll -= 360F;}
+        if(rotationRoll < -180F) {rotationRoll += 360F;}
+        if(propellerSpeed >= (double)(planeType.maxPropSpeed + 4F) && passenger != null && (passenger instanceof PlayerEntity))
         {
-            yaw -= 360F;
+            ((PlayerEntity)passenger).increaseStat(mod_Vehicles.maxSpeed, 1);
         }
-        if(yaw < -180F)
+        if(y > (double) planeType.maxHeight && pitch < 0.0F)
         {
-            yaw += 360F;
+            pitch *= 0.8F;
         }
-        if(pitch > 180F)
+        if(y > (double) planeType.maxHeight)
         {
-            pitch -= 360F;
+            setPosition(x, planeType.maxHeight, z);
         }
-        if(pitch < -180F)
-        {
-            pitch += 360F;
-        }
-        if(rotationRoll > 180F)
-        {
-            rotationRoll -= 360F;
-        }
-        if(rotationRoll < -180F)
-        {
-            rotationRoll += 360F;
-        }
-        if(propellerSpeed >= (double)(plane.maxPropSpeed + 4F) && passenger != null && (passenger instanceof PlayerEntity))
-        {
-            ((PlayerEntity)passenger).increaseStat(mod_Planes.maxSpeed, 1);
-        }
-        if(y > (double)plane.maxHeight && pitch < 0.0F)
-        {
-            pitch *= 0.80000000000000004D;
-        }
-        if(y > (double)plane.maxHeight)
-        {
-            setPosition(x, plane.maxHeight, z);
-        }
-        if((double)planeDamage >= (double)plane.planeHealth * 0.80000000000000004D)
+        if ((double)health <= (double)planeType.MAX_HEALTH * 0.2D)
         {
             propellerSpeed -= 0.01D;
         }
         if(propellerSpeed > 0.0D && passenger == null)
         {
-            propellerSpeed -= 0.0050000000000000001D * plane.decceleration;
+            propellerSpeed -= 0.005D * planeType.decceleration;
         }
-        double d13 = getSpeed() * 0.90000000000000002D + propellerSpeed;
+        double d13 = getSpeed() * 0.9D + propellerSpeed;
         if(d13 < 0.0D)
         {
             d13 = 0.0D;
         }
-        velocityX = -((d13 / 10D) * Math.cos(((double)yaw / 180D) * 3.1415926535897931D) * Math.cos(((double)pitch / 180D) * 3.1415926535897931D));
-        velocityY = motionG - (d13 / 10D) * Math.sin(((double)pitch / 180D) * 3.1415926535897931D);
-        velocityZ = -((d13 / 10D) * Math.sin(((double)yaw / 180D) * 3.1415926535897931D) * Math.cos(((double)pitch / 180D) * 3.1415926535897931D));
+        velocityX = -((d13 / 10D) * Math.cos(((double)yaw / 180D) * Math.PI) * Math.cos(((double)pitch / 180D) * Math.PI));
+        velocityY = motionG - (d13 / 10D) * Math.sin(((double)pitch / 180D) * Math.PI);
+        velocityZ = -((d13 / 10D) * Math.sin(((double)yaw / 180D) * Math.PI) * Math.cos(((double)pitch / 180D) * Math.PI));
         if(onGround && passenger == null)
         {
             velocityX = 0.0D;
             velocityY = 0.0D;
             velocityZ = 0.0D;
-            if (!plane.sloped) {
-                pitch *= 0.80000000000000004D;
+            if (!planeType.sloped) {
+                pitch *= 0.8F;
             }
-            propellerSpeed *= 0.80000000000000004D;
+            propellerSpeed *= 0.8D;
         }
         if(onGround)
         {
             motionG = 0.0D;
-            rotationRoll *= 0.80000000000000004D;
+            rotationRoll *= 0.8F;
         }
         if((onGround || hasCollided) && Math.sqrt(velocityX * velocityX + velocityY * velocityY + velocityZ * velocityZ) > EXPLOSION_MIN && (pitch > 30F || rotationRoll > 30F || rotationRoll < -30F || horizontalCollision))
         {
-            damage(null, plane.planeHealth);
+            damage(null, planeType.MAX_HEALTH);
         }
         if(!world.isRemote)
         {
-            motionG += propellerSpeed / 100D - 0.024500000000000001D;
+            motionG += propellerSpeed / 100D - 0.0245D;
         }
         if(motionG > 0.0D)
         {
@@ -894,14 +721,14 @@ public class EntityPlaneNew extends Entity
         pitch += velocityPitch;
         rotationRoll += velocityRoll;
         setRotation(yaw, pitch);
-        List list = world.getEntities(this, boundingBox.expand(0.20000000298023224D, 0.0D, 0.20000000298023224D));
+        List list = world.getEntities(this, boundingBox.expand(0.2D, 0.0D, 0.2D));
         if(list != null && list.size() > 0)
         {
             for(int j1 = 0; j1 < list.size(); j1++)
             {
                 Entity entity = (Entity)list.get(j1);
                 boolean flag = true;
-                for(int l1 = 0; l1 < plane.numPassengers; l1++)
+                for(int l1 = 0; l1 < planeType.numPassengers; l1++)
                 {
                     if(entity == passengerSeats[l1] || passengerSeats[l1].passenger != null && entity == passengerSeats[l1].passenger)
                     {
@@ -933,9 +760,9 @@ public class EntityPlaneNew extends Entity
         {
             passenger = null;
         }
-        if(passenger == null && propellerSpeed == 0 && plane.sloped)
+        if(passenger == null && propellerSpeed == 0 && planeType.sloped)
         {
-            if(pitch > plane.slopedPitch)
+            if(pitch > planeType.slopedPitch)
                 pitch = pitch - 1F;
         }
         prevMotionX = velocityX;
@@ -958,7 +785,7 @@ public class EntityPlaneNew extends Entity
         {
             return;
         }
-        for(int i = 0; i < plane.numPassengers; i++)
+        for(int i = 0; i < planeType.numPassengers; i++)
         {
             if(entity == passengerSeats[i] || passengerSeats[i].passenger != null && entity == passengerSeats[i].passenger)
             {
@@ -976,30 +803,30 @@ public class EntityPlaneNew extends Entity
         {
             return;
         }
-        if(passenger == SdkTools.minecraft.player || (passenger instanceof WolfEntity))
+        if(passenger == SdkToolsRender.minecraft.player || (passenger instanceof WolfEntity))
         {
-            double d = plane.playerXOffset/16.0D; //0.0D
+            double d = planeType.playerXOffset/16.0D; //0.0D
             double d1 = (getPassengerRidingHeight() + passenger.getStandingEyeHeight()) * Math.cos((rotationRoll * 3.141593F) / 180F);
             double d2 = -(getPassengerRidingHeight() + passenger.getStandingEyeHeight()) * Math.sin((rotationRoll * 3.141593F) / 180F);
-            double d3 = Math.cos(((double)(-yaw) / 180D) * 3.1415926535897931D);
-            double d4 = Math.sin(((double)(-yaw) / 180D) * 3.1415926535897931D);
-            double d5 = Math.cos(((double)pitch / 180D) * 3.1415926535897931D);
-            double d6 = Math.sin(((double)pitch / 180D) * 3.1415926535897931D);
-            double d7 = Math.cos(((double)yaw * 3.1415926535897931D) / 180D) * 0.40000000000000002D * d5;
-            double d8 = Math.sin(((double)yaw * 3.1415926535897931D) / 180D) * 0.40000000000000002D * d5;
+            double d3 = Math.cos(((double)(-yaw) / 180D) * Math.PI);
+            double d4 = Math.sin(((double)(-yaw) / 180D) * Math.PI);
+            double d5 = Math.cos(((double)pitch / 180D) * Math.PI);
+            double d6 = Math.sin(((double)pitch / 180D) * Math.PI);
+            double d7 = Math.cos(((double)yaw * Math.PI) / 180D) * 0.4D * d5;
+            double d8 = Math.sin(((double)yaw * Math.PI) / 180D) * 0.4D * d5;
             double d9 = (d * d5 - d1 * d6) * d3 + d2 * d4;
             double d10 = d * d6 + d1 * d5;
             double d11 = (d1 * d6 - d * d5) * d4 + d2 * d3;
             passenger.setPosition(x + d9 + d7, y + d10, z + d11 + d8);
-            if(mod_Planes.useMouseControl && !world.isRemote)
-            {
-                passenger.prevYaw = passenger.yaw;
-                passenger.prevPitch = passenger.pitch;
-                passenger.setRotation(yaw + 90F, pitch);
-
-//                ((LivingEntity)passenger).bodyYaw = yaw + 90F; ///eskperymentuje z krokodylem
-//                ((LivingEntity)passenger).lastBodyYaw = yaw + 90F;
-            }
+//            if(mod_Planes.useMouseControl && !world.isRemote)
+//            {
+//                passenger.prevYaw = passenger.yaw;
+//                passenger.prevPitch = passenger.pitch;
+//                passenger.setRotation(yaw + 90F, pitch);
+//
+////                ((LivingEntity)passenger).bodyYaw = yaw + 90F; ///eskperymentuje z krokodylem
+////                ((LivingEntity)passenger).lastBodyYaw = yaw + 90F;
+//            }
             return;
         } else
         {
@@ -1025,18 +852,18 @@ public class EntityPlaneNew extends Entity
         nbttagcompound.putFloat("RotationYaw", yaw);
         nbttagcompound.putInt("EngineType", engineType);
         nbttagcompound.put("Items", nbttaglist);
-        nbttagcompound.putString("Type", plane.name);
-        nbttagcompound.putInt("PlaneDmg", planeDamage);
+        nbttagcompound.putString("Type", planeType.name);
+        nbttagcompound.putInt("Health", health);
     }
 
     @Override
     protected void readNbt(NbtCompound nbttagcompound)
     {
-        plane = mod_Planes.getPlaneTypeNew(nbttagcompound.getString("Type"));
-        standingEyeHeight = plane.standingOko;
-        setBoundingBoxSpacing(plane.planeWidth, plane.planeHeight);
+        planeType = mod_Vehicles.getPlaneTypeNew(nbttagcompound.getString("Type"));
+        setBoundingBoxSpacing(planeType.planeWidth, planeType.planeHeight);
+        standingEyeHeight = height/2.0F;
         setPosition(x, y, z);
-        inventorySize = plane.numCargoSlots + plane.numBulletSlots + plane.numBombSlots + plane.numRocketSlots + 1;
+        inventorySize = planeType.numCargoSlots + planeType.numBulletSlots + planeType.numBombSlots + planeType.numRocketSlots + 1;
         NbtList nbttaglist = nbttagcompound.getList("Items");
         cargoItems = new ItemStack[size()];
         for(int i = 0; i < nbttaglist.size(); i++)
@@ -1048,7 +875,7 @@ public class EntityPlaneNew extends Entity
                 cargoItems[k] = new ItemStack(nbttagcompound1);
             }
         }
-        planeDamage = nbttagcompound.getInt("PlaneDmg");
+        health = nbttagcompound.getInt("Health");
         yaw = nbttagcompound.getFloat("RotationYaw");
         engineType = nbttagcompound.getInt("EngineType");
         if(engineType < 1)
@@ -1059,10 +886,10 @@ public class EntityPlaneNew extends Entity
         {
             engineType = 4;
         }
-        passengerSeats = new EntityPassengerSeat[plane.numPassengers];
-        for(int j = 0; j < plane.numPassengers; j++)
+        passengerSeats = new EntityPassengerSeat[planeType.numPassengers];
+        for(int j = 0; j < planeType.numPassengers; j++)
         {
-            passengerSeats[j] = new EntityPassengerSeat(world, plane.seatsX[j], plane.seatsY[j], plane.seatsZ[j], this);
+            passengerSeats[j] = new EntityPassengerSeat(world, j, planeType.seatsX[j], planeType.seatsY[j], planeType.seatsZ[j], this);
             world.spawnEntity(passengerSeats[j]);
         }
 
@@ -1112,7 +939,7 @@ public class EntityPlaneNew extends Entity
     @Override
     public String getName()
     {
-        return plane.longName;
+        return planeType.longName;
     }
 
     @Override
@@ -1136,28 +963,19 @@ public class EntityPlaneNew extends Entity
         }
         if(itemstack != null && itemstack.itemId == 263 && i == 0 && passenger != null && (passenger instanceof PlayerEntity))
         {
-            ((PlayerEntity)passenger).increaseStat(mod_Planes.startPlane, 1);
+            ((PlayerEntity)passenger).increaseStat(mod_Vehicles.startPlane, 1);
         }
     }
 
     @Override
     public boolean interact(PlayerEntity entityplayer)
     {
-        if(entityplayer.getHand() != null && entityplayer.getHand().itemId == ItemCasingListener.itemWrenchGold.id)
+        if(entityplayer.getHand() != null && entityplayer.getHand().itemId == ww2Parts.planeBlowTorch.id)
         {
-            System.out.println("MAX: " + plane.planeHealth);
-            System.out.println("DMG: " + planeDamage);
-            System.out.println("TYPE: " + plane.name);
-            entityplayer.swingHand();
-            damage(this, 1000); ///DEBUG
-            return true;
-        }
-        if(entityplayer.getHand() != null && entityplayer.getHand().itemId == mod_Planes.planeBlowTorch.id)
-        {
-            if(planeDamage < plane.planeHealth && planeDamage > 0)
+            if(health > 0 && health < planeType.MAX_HEALTH)
             {
-                world.playSound(this, "planes:blowtorch", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-                planeDamage = Math.max(planeDamage - 12, 0);
+                world.playSound(this, "ww2:blowtorch", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+                health = Math.min(health + 10, planeType.MAX_HEALTH);
                 entityplayer.swingHand();
                 entityplayer.getHand().damage(1, entityplayer);
                 if(entityplayer.getHand().getDamage() <= 0)
@@ -1178,17 +996,17 @@ public class EntityPlaneNew extends Entity
                 int i = 0;
                 do
                 {
-                    if(i >= plane.numPassengers)
+                    if(i >= planeType.numPassengers)
                     {
                         break;
                     }
                     if(passengerSeats[i].passenger == null)
                     {
                         entityplayer.setVehicle(passengerSeats[i]);
-                        if(mod_Planes.useMouseControl && !world.isRemote)
-                        {
-//                            ModLoader.OpenGUI((EntityPlayer)passenger, new GuiPlaneController(this));
-                        }
+//                        if(mod_Planes.useMouseControl && !world.isRemote)
+//                        {
+////                            ModLoader.OpenGUI((EntityPlayer)passenger, new GuiPlaneController(this));
+//                        }
                         List list1 = world.collectEntitiesByClass(WolfEntity.class, Box.createCached(x, y, z, x + 1.0D, y + 1.0D, z + 1.0D).expand(16D, 4D, 16D));
                         Iterator iterator1 = list1.iterator();
                         do
@@ -1202,7 +1020,7 @@ public class EntityPlaneNew extends Entity
                             if(entitywolf1.isTamed() && entityplayer.name.equals(entitywolf1.getOwnerName()))
                             {
                                 int k = 0;
-                                while(k < plane.numPassengers)
+                                while(k < planeType.numPassengers)
                                 {
                                     if(passengerSeats[k].passenger == null)
                                     {
@@ -1219,10 +1037,10 @@ public class EntityPlaneNew extends Entity
             } else
             {
                 entityplayer.setVehicle(this);
-                if(mod_Planes.useMouseControl && !world.isRemote)
-                {
-//                    ModLoader.OpenGUI((EntityPlayer)passenger, new GuiPlaneController(this));
-                }
+//                if(mod_Planes.useMouseControl && !world.isRemote)
+//                {
+////                    ModLoader.OpenGUI((EntityPlayer)passenger, new GuiPlaneController(this));
+//                }
                 List list = world.collectEntitiesByClass(WolfEntity.class, Box.createCached(x, y, z, x + 1.0D, y + 1.0D, z + 1.0D).expand(16D, 4D, 16D));
                 Iterator iterator = list.iterator();
                 do
@@ -1236,7 +1054,7 @@ public class EntityPlaneNew extends Entity
                     if(entitywolf.isTamed() && entityplayer.name.equals(entitywolf.getOwnerName()))
                     {
                         int j = 0;
-                        while(j < plane.numPassengers)
+                        while(j < planeType.numPassengers)
                         {
                             if(passengerSeats[j].passenger == null)
                             {
@@ -1274,8 +1092,200 @@ public class EntityPlaneNew extends Entity
 
     public int getBurnTimeRemainingScaled(int i)
     {
-        return (planeFuel * i) / plane.planeFuelAdd;
+        return (planeFuel * i) / planeType.planeFuelAdd;
     }
+
+
+
+//    @Override
+    public void fireKey(PlayerEntity entityplayer) {
+        if(!world.isRemote && shootDelay <= 0 && planeType.hasGuns && mod_Vehicles.ww2Glass.gameplay.bullets_enabled)
+        {
+            int j = 0;
+            for(int i1 = planeType.numCargoSlots + planeType.numRocketSlots + 1; i1 < planeType.numCargoSlots + planeType.numRocketSlots + planeType.numBulletSlots + 1; i1++)
+            {
+                if(cargoItems[i1] != null && cargoItems[i1].itemId == ww2Parts.bullet.id)  //AMMO CHANGE
+                {
+                    j = i1;
+                }
+            }
+
+            if(j != 0)
+            { //TODO spojrz tu
+                double d1 = (double) planeType.barrelX / 16D;
+                double d3 = -((double) planeType.barrelY / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F) + ((double) planeType.barrelZ / 16D) * -Math.sin((rotationRoll * 3.141593F) / 180F);
+                double d5 = ((double) planeType.barrelY / 16D) * Math.sin((rotationRoll * 3.141593F) / 180F) + ((double) planeType.barrelZ / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F);
+                double d7 = Math.cos(((double)(-yaw) / 180D) * Math.PI);
+                double d9 = Math.sin(((double)(-yaw) / 180D) * Math.PI);
+                double d11 = Math.cos(((double)pitch / 180D) * Math.PI);
+                double d13 = Math.sin(((double)pitch / 180D) * Math.PI);
+                double d15 = (d1 * d11 - d3 * d13) * d7 + d5 * d9;
+                double d17 = d1 * d13 + d3 * d11;
+                double d19 = (d3 * d13 - d1 * d11) * d9 + d5 * d7;
+                d1 -= 3D;
+                double d21 = (d1 * d11 - d3 * d13) * d7 + d5 * d9 + random.nextGaussian() / 100D;
+                double d22 = d1 * d13 + d3 * d11 + random.nextGaussian() / 100D;
+                double d23 = (d3 * d13 - d1 * d11) * d9 + d5 * d7 + random.nextGaussian() / 100D;
+
+                int a;
+                if(planeType.barrelZ < 0){
+                    a = 0;
+                }else{
+                    a = 1;
+                }
+
+                ((SdkItemGun)gunAircraft.getItem()).onItemRightClickEntity(gunAircraft, world, this, planeType.barrelX / 16F, (float)d17, planeType.barrelZ / 16F, 90F, 0.0F, a);
+
+                shootDelay = planeType.planeShootDelay;
+                planeType.barrelZ = -planeType.barrelZ;
+                removeStack(j, 1);
+            }
+        }
+    }
+
+//    @Override
+    public void bombKey(PlayerEntity entityplayer) {
+        if(world.isRemote || bombDelay > 0 || !planeType.hasBombs || !mod_Vehicles.ww2Glass.gameplay.bombs_enabled)
+        {
+            return;
+        }
+        int k = 0;
+        byte byte0 = 0;
+        for(int j1 = planeType.numCargoSlots + planeType.numRocketSlots + planeType.numBulletSlots + 1; j1 < planeType.numCargoSlots + planeType.numRocketSlots + planeType.numBulletSlots + planeType.numBombSlots + 1; j1++)
+        {
+            if(cargoItems[j1] != null && cargoItems[j1].itemId == ww2Parts.smallBomb.id)
+            {
+                k = j1;
+            }
+            if(cargoItems[j1] != null && cargoItems[j1].itemId == ww2Parts.largeBomb.id)
+            {
+                k = j1;
+                byte0 = 1;
+            }
+            if(cargoItems[j1] != null && cargoItems[j1].itemId == ww2Parts.napalm.id)
+            {
+                k = j1;
+                byte0 = 2;
+            }
+            if(cargoItems[j1] != null && cargoItems[j1].itemId == ww2Parts.panzerBomb.id)
+            {
+                k = j1;
+                byte0 = 3;
+            }
+        }
+
+        if(k == 0)
+        {
+            return;
+        }
+        double d2 = (double) planeType.bombXOffset / 16D;
+        double d4 = -((double) planeType.bombYOffset / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F) + ((double) planeType.bombZOffset / 16D) * -Math.sin((rotationRoll * 3.141593F) / 180F);
+        double d6 = ((double) planeType.bombYOffset / 16D) * Math.sin((rotationRoll * 3.141593F) / 180F) + ((double) planeType.bombZOffset / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F);
+        double d8 = Math.cos(((double)(-yaw) / 180D) * Math.PI);
+        double d10 = Math.sin(((double)(-yaw) / 180D) * Math.PI);
+        double d12 = Math.cos(((double)pitch / 180D) * Math.PI);
+        double d14 = Math.sin(((double)(-pitch) / 180D) * Math.PI);
+        double d16 = (d2 * d12 - d4 * d14) * d8 + d6 * d10;
+        double d18 = d2 * d14 + d4 * d12;
+        double d20 = (d4 * d14 - d2 * d12) * d10 + d6 * d8;
+        if(byte0 == 2 && (passenger instanceof PlayerEntity))
+        {
+            ((PlayerEntity)passenger).increaseStat(mod_Vehicles.dropNapalm, 1);
+        }
+        world.spawnEntity(new EntityBomb(world, x + d16, y + d18, z + d20, velocityX, velocityY, velocityZ, byte0)); //bomba
+        world.playSound(this, planeType.bombSound, 1.0F, 1.0F);
+        removeStack(k, 1);
+        bombDelay = planeType.planeBombDelay;
+    }
+
+//    @Override
+    public void inventoryKey(Minecraft minecraft, PlayerEntity entityplayer) {
+//        if(!world.isRemote) {
+//            if (SdkTools.minecraft.currentScreen instanceof GuiPlane) {
+//                SdkTools.minecraft.setScreen(null);
+//            } else if (passenger.vehicle instanceof EntityPlaneNew) {
+//                SdkTools.minecraft.setScreen(new GuiPlaneNew(((PlayerEntity)passenger).inventory, (EntityPlaneNew)passenger.vehicle));
+//            }
+//        }
+    }
+//
+//    @Override
+    public void exitKey(PlayerEntity entityplayer) {
+        for(int l = 0; l < planeType.numPassengers; l++)
+        {
+            if(!(passengerSeats[l].passenger instanceof WolfEntity))
+            {
+                continue;
+            }
+            WolfEntity entitywolf = (WolfEntity)passengerSeats[l].passenger;
+            if(entitywolf.isTamed() && ((PlayerEntity)passenger).name != null && entitywolf.getOwnerName() != null && ((PlayerEntity)passenger).name == entitywolf.getOwnerName())
+            {
+                entitywolf.setVehicle(passengerSeats[l]);
+            }
+        }
+
+        passenger.setVehicle(this);
+    }
+
+//    @Override
+    public void rocketKey(PlayerEntity entityplayer) {
+        if(!world.isRemote && shootDelay <= 0 && planeType.hasGuns && mod_Vehicles.ww2Glass.gameplay.bullets_enabled)
+        {
+            int c = 0;
+            byte byte1 = 0;
+            for(int p1 = 1; p1 < planeType.numRocketSlots + 1; p1++)
+            {
+                if(cargoItems[p1] != null && cargoItems[p1].itemId == ww2Parts.rocketAircraft.id)
+                {
+                    c = p1;
+                }
+                if(cargoItems[p1] != null && cargoItems[p1].itemId == ww2Parts.rocketAircraftPanzer.id)
+                {
+                    c = p1;
+                    byte1 = 1;
+                }
+            }
+
+            if(c != 0)
+            {
+                double e1 = (double) planeType.barrelX / 16D;
+                double e3 = -((double) planeType.barrelY / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F) + ((double) planeType.barrelZ / 16D) * -Math.sin((rotationRoll * 3.141593F) / 180F);
+                double e11 = Math.cos(((double)pitch / 180D) * Math.PI);
+                double e13 = Math.sin(((double)pitch / 180D) * Math.PI);
+                double e17 = e1 * e13 + e3 * e11;
+
+                int a;
+                if(planeType.barrelZ < 0){
+                    a = 0;
+                }else{
+                    a = 1;
+                }
+
+                if(byte1 == 0)
+                {
+                    ((SdkItemGun)gunRocketAircraft.getItem()).onItemRightClickEntity(gunRocketAircraft, world, this, planeType.barrelX / 16F, (float)e17, planeType.barrelZ / 16F, 90F, 0.0F, a);
+                }
+                if(byte1 == 1)
+                {
+                    ((SdkItemGun)gunRocketAircraftPanzer.getItem()).onItemRightClickEntity(gunRocketAircraft, world, this, planeType.barrelX / 16F, (float)e17, planeType.barrelZ / 16F, 90F, 0.0F, a);
+                }
+                shootDelay = 10; //itemek ma za duzy
+                planeType.barrelZ = -planeType.barrelZ;
+                removeStack(c, 1);
+            }
+        }
+    }
+
+//    @Override
+    public void reloadKey(PlayerEntity entityplayer) {
+
+    }
+
+//    @Override
+    public int getPercentHealth() {
+        return 0;
+    }
+//    public RotatedAxes axes;
 
     Minecraft minecraft = Minecraft.class.cast(FabricLoader.getInstance().getGameInstance());
     public int boatCurrentDamage;
@@ -1295,7 +1305,7 @@ public class EntityPlaneNew extends Entity
     private double COLLISION_MIN;
     public static double speed;
     private float length;
-    private int planeDamage;
+    public int health;
     public float flapsYaw;
     public float flapsPitchLeft;
     public float flapsPitchRight;
@@ -1316,185 +1326,19 @@ public class EntityPlaneNew extends Entity
     public float velocityYaw;
     public float velocityPitch;
     public float velocityRoll;
-    public PlaneTypeNew plane;
+    public PlaneTypeNew planeType;
     public Entity lastCollidedEntity;
     public double prevMotionX;
     public double prevMotionY;
     public double prevMotionZ;
 
-    @Override
-    public void fireKey(PlayerEntity entityplayer) {
-        if(!world.isRemote && shootDelay <= 0 && plane.hasGuns && mod_Planes.bulletsEnabled)
-        {
-            int j = 0;
-            for(int i1 = plane.numCargoSlots + plane.numRocketSlots + 1; i1 < plane.numCargoSlots + plane.numRocketSlots + plane.numBulletSlots + 1; i1++)
-            {
-                if(cargoItems[i1] != null && cargoItems[i1].itemId == mod_Planes.bullet.id)  //AMMO CHANGE
-                {
-                    j = i1;
-                }
-            }
 
-            if(j != 0)
-            { //TODO spojrz tu
-                double d1 = (double)plane.barrelX / 16D;
-                double d3 = -((double)plane.barrelY / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F) + ((double)plane.barrelZ / 16D) * -Math.sin((rotationRoll * 3.141593F) / 180F);
-                double d5 = ((double)plane.barrelY / 16D) * Math.sin((rotationRoll * 3.141593F) / 180F) + ((double)plane.barrelZ / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F);
-                double d7 = Math.cos(((double)(-yaw) / 180D) * 3.1415926535897931D);
-                double d9 = Math.sin(((double)(-yaw) / 180D) * 3.1415926535897931D);
-                double d11 = Math.cos(((double)pitch / 180D) * 3.1415926535897931D);
-                double d13 = Math.sin(((double)pitch / 180D) * 3.1415926535897931D);
-                double d15 = (d1 * d11 - d3 * d13) * d7 + d5 * d9;
-                double d17 = d1 * d13 + d3 * d11;
-                double d19 = (d3 * d13 - d1 * d11) * d9 + d5 * d7;
-                d1 -= 3D;
-                double d21 = (d1 * d11 - d3 * d13) * d7 + d5 * d9 + random.nextGaussian() / 100D;
-                double d22 = d1 * d13 + d3 * d11 + random.nextGaussian() / 100D;
-                double d23 = (d3 * d13 - d1 * d11) * d9 + d5 * d7 + random.nextGaussian() / 100D;
-
-                ((SdkItemGun)gunAircraft.getItem()).onItemRightClickEntity(gunAircraft, world, this, plane.barrelX / 16F, (float)d17, plane.barrelZ / 16F, 90F, 0.0F);
-
-                shootDelay = plane.planeShootDelay;
-                plane.barrelZ = -plane.barrelZ;
-                removeStack(j, 1);
-            }
-        }
-    }
-
-    @Override
-    public void bombKey(PlayerEntity entityplayer) {
-        if(world.isRemote || bombDelay > 0 || !plane.hasBombs || !mod_Planes.bombsEnabled)
-        {
-            return;
-        }
-        int k = 0;
-        byte byte0 = 0;
-        for(int j1 = plane.numCargoSlots + plane.numRocketSlots + plane.numBulletSlots + 1; j1 < plane.numCargoSlots + plane.numRocketSlots + plane.numBulletSlots + plane.numBombSlots + 1; j1++)
-        {
-            if(cargoItems[j1] != null && cargoItems[j1].itemId == mod_Planes.smallBomb.id)
-            {
-                k = j1;
-            }
-            if(cargoItems[j1] != null && cargoItems[j1].itemId == mod_Planes.largeBomb.id)
-            {
-                k = j1;
-                byte0 = 1;
-            }
-            if(cargoItems[j1] != null && cargoItems[j1].itemId == mod_Planes.napalm.id)
-            {
-                k = j1;
-                byte0 = 2;
-            }
-            if(cargoItems[j1] != null && cargoItems[j1].itemId == mod_Planes.panzerBomb.id)
-            {
-                k = j1;
-                byte0 = 3;
-            }
-        }
-
-        if(k == 0)
-        {
-            return;
-        }
-        double d2 = (double)plane.bombXOffset / 16D;
-        double d4 = -((double)plane.bombYOffset / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F) + ((double)plane.bombZOffset / 16D) * -Math.sin((rotationRoll * 3.141593F) / 180F);
-        double d6 = ((double)plane.bombYOffset / 16D) * Math.sin((rotationRoll * 3.141593F) / 180F) + ((double)plane.bombZOffset / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F);
-        double d8 = Math.cos(((double)(-yaw) / 180D) * 3.1415926535897931D);
-        double d10 = Math.sin(((double)(-yaw) / 180D) * 3.1415926535897931D);
-        double d12 = Math.cos(((double)pitch / 180D) * 3.1415926535897931D);
-        double d14 = Math.sin(((double)(-pitch) / 180D) * 3.1415926535897931D);
-        double d16 = (d2 * d12 - d4 * d14) * d8 + d6 * d10;
-        double d18 = d2 * d14 + d4 * d12;
-        double d20 = (d4 * d14 - d2 * d12) * d10 + d6 * d8;
-        if(byte0 == 2 && (passenger instanceof PlayerEntity))
-        {
-            ((PlayerEntity)passenger).increaseStat(mod_Planes.dropNapalm, 1);
-        }
-        world.spawnEntity(new EntityBomb(world, x + d16, y + d18, z + d20, velocityX, velocityY, velocityZ, byte0)); //bomba
-        world.playSound(this, plane.bombSound, 1.0F, 1.0F);
-        removeStack(k, 1);
-        bombDelay = plane.planeBombDelay;
-    }
-
-    @Override
-    public void inventoryKey(Minecraft minecraft, PlayerEntity entityplayer) {
-        if(!world.isRemote) {
-            if (SdkTools.minecraft.currentScreen instanceof GuiPlane) {
-                SdkTools.minecraft.setScreen(null);
-            } else if (passenger.vehicle instanceof EntityPlaneNew) {
-                SdkTools.minecraft.setScreen(new GuiPlaneNew(((PlayerEntity)passenger).inventory, (EntityPlaneNew)passenger.vehicle));
-            }
-        }
-    }
-
-    @Override
-    public void exitKey(PlayerEntity entityplayer) {
-        for(int l = 0; l < plane.numPassengers; l++)
-        {
-            if(!(passengerSeats[l].passenger instanceof WolfEntity))
-            {
-                continue;
-            }
-            WolfEntity entitywolf = (WolfEntity)passengerSeats[l].passenger;
-            if(entitywolf.isTamed() && ((PlayerEntity)passenger).name != null && entitywolf.getOwnerName() != null && ((PlayerEntity)passenger).name == entitywolf.getOwnerName())
-            {
-                entitywolf.setVehicle(passengerSeats[l]);
-            }
-        }
-
-        passenger.setVehicle(this);
-    }
-
-    @Override
-    public void rocketKey(PlayerEntity entityplayer) {
-        if(!world.isRemote && shootDelay <= 0 && plane.hasGuns && mod_Planes.bulletsEnabled)
-        {
-            int c = 0;
-            byte byte1 = 0;
-            for(int p1 = 1; p1 < plane.numRocketSlots + 1; p1++)
-            {
-                if(cargoItems[p1] != null && cargoItems[p1].itemId == mod_Planes.rocketAircraft.id)
-                {
-                    c = p1;
-                }
-                if(cargoItems[p1] != null && cargoItems[p1].itemId == mod_Planes.rocketAircraftPanzer.id)
-                {
-                    c = p1;
-                    byte1 = 1;
-                }
-            }
-
-            if(c != 0)
-            {
-                double e1 = (double)plane.barrelX / 16D;
-                double e3 = -((double)plane.barrelY / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F) + ((double)plane.barrelZ / 16D) * -Math.sin((rotationRoll * 3.141593F) / 180F);
-                double e11 = Math.cos(((double)pitch / 180D) * 3.1415926535897931D);
-                double e13 = Math.sin(((double)pitch / 180D) * 3.1415926535897931D);
-                double e17 = e1 * e13 + e3 * e11;
-                if(byte1 == 0)
-                {
-                    ((SdkItemGun)gunRocketAircraft.getItem()).onItemRightClickEntity(gunRocketAircraft, world, this, plane.barrelX / 16F, (float)e17, plane.barrelZ / 16F, 90F, 0.0F);
-                }
-                if(byte1 == 1)
-                {
-                    ((SdkItemGun)gunRocketAircraftPanzer.getItem()).onItemRightClickEntity(gunRocketAircraft, world, this, plane.barrelX / 16F, (float)e17, plane.barrelZ / 16F, 90F, 0.0F);
-                }
-                shootDelay = 10; //itemek ma za duzy
-                plane.barrelZ = -plane.barrelZ;
-                removeStack(c, 1);
-            }
-        }
-    }
-
-    @Override
-    public void reloadKey(PlayerEntity entityplayer) {
+    /// BroadCastedEvents
+    public void broadcastEventExplode(){
 
     }
 
-    @Override
-    public int getPercentHealth() {
-        return 0;
-    }
-//    public RotatedAxes axes;
+
+
 }
 

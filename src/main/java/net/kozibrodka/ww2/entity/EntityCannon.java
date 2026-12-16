@@ -270,7 +270,7 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
         float f8 = 1.5F;
 
         int index = 0;
-        for(String znak : WW2Utils.recipeCharList){
+        for(String znak : WW2Utils.recipeCharList_vehicle){
             int ilosc = WW2Utils.countCharInRecipeList(cannonType.recipelist, znak.charAt(0));
             for (int i = 0; i < ilosc; i++) { /// BEZ WYKLUCZENIA SILNIKA...
                 dropItem(new ItemStack(cannonType.recipeItem[index].getItem().id, 1 ,cannonType.recipeItem[index].getDamage()), 1.5F);

@@ -145,14 +145,14 @@ tasks.withType(JavaCompile).configureEach {
 	// Minecraft 1.18 (1.18-pre2) upwards uses Java 17.
 	// Loom also requires J17.
 	it.options.release = 17
-	exclude("net/kozibrodka/ww2/entity/EntityPlaneNew.java")
-	exclude("net/kozibrodka/ww2/model/ModelPlaneNew.java")
-	exclude("net/kozibrodka/ww2/item/ItemPlaneNew.java")
-	exclude("net/kozibrodka/ww2/render/RenderPlaneNew.java")
-	exclude("net/kozibrodka/ww2/properties/PlaneTypeNew.java")
-	exclude("net/kozibrodka/ww2/properties/Plane_properties.java")
-	exclude("net/kozibrodka/ww2/properties_plane/Properties_Fokker.java")
-	exclude("net/kozibrodka/ww2/model_plane/ModelFokker_125.java")
+//	exclude("net/kozibrodka/ww2/entity/EntityPlaneNew.java")
+//	exclude("net/kozibrodka/ww2/model/ModelPlaneNew.java")
+//	exclude("net/kozibrodka/ww2/item/ItemPlaneNew.java")
+//	exclude("net/kozibrodka/ww2/render/RenderPlaneNew.java")
+//	exclude("net/kozibrodka/ww2/properties/PlaneTypeNew.java")
+//	exclude("net/kozibrodka/ww2/properties/Plane_properties.java")
+//	exclude("net/kozibrodka/ww2/properties_plane/Properties_Fokker.java")
+//	exclude("net/kozibrodka/ww2/model_plane/ModelFokker_125.java")
 }
 
 java {

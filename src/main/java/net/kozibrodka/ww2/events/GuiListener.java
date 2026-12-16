@@ -3,6 +3,7 @@ package net.kozibrodka.ww2.events;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.kozibrodka.ww2.entity.EntityVehicle;
+import net.kozibrodka.ww2.gui.GuiPlaneCrafting;
 import net.kozibrodka.ww2.gui.GuiVehicle;
 import net.kozibrodka.ww2.gui.GuiVehicleCrafting;
 import net.mine_diver.unsafeevents.listener.EventListener;
@@ -28,6 +29,7 @@ public class GuiListener {
 
         event.register(MOD_ID.id("openVehicle"), new GuiHandler((GuiHandler.ScreenFactoryNoMessage) this::openVehicle, () -> null));
         event.register(MOD_ID.id("openCraftingVehicle"), new GuiHandler((GuiHandler.ScreenFactoryNoMessage) this::openCraftingVehicle, () -> null));
+        event.register(MOD_ID.id("openCraftingPlane"), new GuiHandler((GuiHandler.ScreenFactoryNoMessage) this::openCraftingPlane, () -> null));
     }
 
     @Environment(EnvType.CLIENT)
@@ -38,6 +40,11 @@ public class GuiListener {
     @Environment(EnvType.CLIENT)
     public Screen openCraftingVehicle(PlayerEntity player, Inventory inventoryBase) {
         return new GuiVehicleCrafting(player.inventory, player.world, craftingX, craftingY, craftingZ);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Screen openCraftingPlane(PlayerEntity player, Inventory inventoryBase) {
+        return new GuiPlaneCrafting(player.inventory, player.world, craftingX, craftingY, craftingZ);
     }
 
     public static int craftingX;

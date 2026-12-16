@@ -3,6 +3,7 @@ package net.kozibrodka.ww2.model;
 import net.kozibrodka.tmt.TURBO_MODEL_125.ModelBase;
 import net.kozibrodka.tmt.TURBO_MODEL_125.ModelRendererTurbo;
 import net.kozibrodka.ww2.entity.EntityPlaneNew;
+import net.kozibrodka.ww2.properties.ContentEnum;
 
 import java.util.HashMap;
 
@@ -37,14 +38,15 @@ public class ModelPlaneNew extends ModelBase {
 
     public void render(float f, float f1, float f2, float f3, float f4, float f5, EntityPlaneNew plane) { //float f5, EntityPlaneNew plane, float f
         float angle = plane.angle;
+        boolean oldClassic = plane.planeType.contentE == ContentEnum.CLASSIC;
 
         int i;
         for (i = 0; i < this.propellerModels.length; ++i) {
             int numParts = this.propellerModels[i].length;
 
             for (int j = 0; j < numParts; ++j) {
-                if(plane.plane.oldClassic){
-                    propellerModels[i][j].setPosition(plane.plane.propellerX, plane.plane.propellerY, plane.plane.propellerZ * (i % 2 != 0 ? -1 : 1));
+                if(oldClassic){
+                    propellerModels[i][j].setPosition(plane.planeType.propellerX, plane.planeType.propellerY, plane.planeType.propellerZ * (i % 2 != 0 ? -1 : 1));
                 }
                 this.propellerModels[i][j].rotateAngleX = angle + (float) j * 2.0F * (float) Math.PI / (float) numParts;
                 this.propellerModels[i][j].render(f5);
@@ -73,7 +75,7 @@ public class ModelPlaneNew extends ModelBase {
         }
 
         for (var16 = 0; var16 < this.yawFlapModel.length; ++var16) {
-            if(plane.plane.oldClassic){
+            if(oldClassic){
                 this.yawFlapModel[var16].rotateAngleY = plane.flapsYaw * (float) Math.PI / 180.0F;
             }else{
                 this.yawFlapModel[var16].rotateAngleY = -plane.flapsYaw * (float) Math.PI / 180.0F;
@@ -82,7 +84,7 @@ public class ModelPlaneNew extends ModelBase {
         }
 
         for (var16 = 0; var16 < this.pitchFlapLeftModel.length; ++var16) {
-            if(plane.plane.oldClassic){
+            if(oldClassic){
                 this.pitchFlapLeftModel[var16].rotateAngleZ = plane.flapsPitchLeft * (float) Math.PI / 180.0F;
             }else{
                 this.pitchFlapLeftModel[var16].rotateAngleZ = -plane.flapsPitchLeft * (float) Math.PI / 180.0F;
@@ -91,7 +93,7 @@ public class ModelPlaneNew extends ModelBase {
         }
 
         for (var16 = 0; var16 < this.pitchFlapRightModel.length; ++var16) {
-            if(plane.plane.oldClassic){
+            if(oldClassic){
                 this.pitchFlapRightModel[var16].rotateAngleZ = plane.flapsPitchRight * (float) Math.PI / 180.0F;
             }else{
                 this.pitchFlapRightModel[var16].rotateAngleZ = -plane.flapsPitchRight * (float) Math.PI / 180.0F;

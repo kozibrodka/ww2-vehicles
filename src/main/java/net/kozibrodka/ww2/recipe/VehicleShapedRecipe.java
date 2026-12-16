@@ -8,8 +8,8 @@ import java.util.List;
 //import net.modificationstation.stationapi.api.recipe.StationRecipe;
 
 public class VehicleShapedRecipe implements VehicleRecipeTemplate { /// StationRecipe interface
-    private int width;
-    private int height;
+    private final int width;
+    private final int height;
     public ItemStack[] ingredients;
     private ItemStack output;
     public final int outputId;

@@ -16,8 +16,14 @@ public class PlaneTypeNew {
         przedmiot = klasa.przedmiot;
         texture = klasa.texture;
         modelNew = klasa.modelNew;
-        maxPropSpeed = klasa.maxPropSpeed;
-        takeOffSpeed = klasa.takeOffSpeed;
+        planeWidth = klasa.planeWidth;
+        planeHeight = klasa.planeHeight;
+        sloped = klasa.sloped;
+        slopedPitch = klasa.slopedPitch;
+        contentE = klasa.contentE;
+        nationE = klasa.nationE;
+        MAX_HEALTH = klasa.MAX_HEALTH;
+
         barrelX = klasa.barrelX;
         barrelY = klasa.barrelY;
         barrelZ = klasa.barrelZ;
@@ -31,11 +37,15 @@ public class PlaneTypeNew {
         hasBombs = klasa.hasBombs;
         planeShootDelay = klasa.planeShootDelay;
         planeBombDelay = klasa.planeBombDelay;
+
         numCargoSlots = klasa.numCargoSlots;
         numBulletSlots = klasa.numBulletSlots;
         numBombSlots = klasa.numBombSlots;
         numRocketSlots = klasa.numRocketSlots;
-        planeHealth = klasa.planeHealth;
+        planeFuelAdd = klasa.planeFuelAdd;
+
+        maxPropSpeed = klasa.maxPropSpeed;
+        takeOffSpeed = klasa.takeOffSpeed;
         turnLeftModifier = klasa.turnLeftModifier;
         turnRightModifier = klasa.turnRightModifier;
         lookUpModifier = klasa.lookUpModifier;
@@ -43,15 +53,18 @@ public class PlaneTypeNew {
         acceleration = klasa.acceleration;
         decceleration = klasa.decceleration;
         maxHeight = klasa.maxHeight;
+
         startSound = klasa.startSound;
         startSoundLength = klasa.startSoundLength;
         propSound = klasa.propSound;
         propSoundLength = klasa.propSoundLength;
         shootSound = klasa.shootSound;
         bombSound = klasa.bombSound;
+
         playerYOffset = klasa.playerYOffset;
         playerZOffset = klasa.playerZOffset;
         playerXOffset = klasa.playerXOffset;
+
         numPassengers = klasa.numPassengers;
         seatsX = klasa.seatsX;
         seatsY = klasa.seatsY;
@@ -62,23 +75,15 @@ public class PlaneTypeNew {
             seatsY[passengerL] = klasa.seatsX[klasa.passengerL];
             seatsZ[passengerL] = klasa.seatsX[klasa.passengerL];
         }
-        item_propeller = klasa.item_propeller;
-        item_cockpit = klasa.item_cockpit;
-        item_wings = klasa.item_wings;
-        item_guns = klasa.item_guns;
-        item_bay = klasa.item_bay;
-        item_tail = klasa.item_tail;
-        dyeColor = klasa.dyeColor;
-        itemlist1 = klasa.itemlist1;
-        itemlist2 = klasa.itemlist2;
-        itemlist3 = klasa.itemlist3;
-        planeFuelAdd = klasa.planeFuelAdd;
-        sloped = klasa.sloped;
-        slopedPitch = klasa.slopedPitch;
-        planeWidth = klasa.planeWidth;
-        planeHeight = klasa.planeHeight;
-        standingOko = klasa.standingOko;
-        oldClassic = klasa.oldClassic;
+
+        renderXoffset = klasa.renderXoffset;
+        renderYoffset = klasa.renderYoffset;
+        renderZoffset = klasa.renderZoffset;
+
+        recipeItem = klasa.recipeItem;
+        recipelist = klasa.recipelist;
+
+
         types.add(this);
     }
 
@@ -99,7 +104,7 @@ public class PlaneTypeNew {
     public String longName;
     public String name;
     public String texture;
-    public int planeHealth;
+    public int MAX_HEALTH;
     public int planeShootDelay;
     public int planeBombDelay;
     public double lookDownModifier;
@@ -126,24 +131,21 @@ public class PlaneTypeNew {
     public int seatsX[];
     public int seatsY[];
     public int seatsZ[];
-    public ItemStack item_bay;
-    public int dyeColor;
     public boolean sloped;
     public int slopedPitch;
-    public ItemStack item_tail;
-    public ItemStack item_cockpit;
-    public ItemStack item_propeller;
-    public ItemStack item_wings;
-    public ItemStack item_guns;
-    public String itemlist1;
-    public String itemlist2;
-    public String itemlist3;
+
     public ModelPlaneNew modelNew;
-    public boolean oldClassic;
-    public static List types = new ArrayList();
+    public static List<PlaneTypeNew> types = new ArrayList<>();
     public Item przedmiot;
     public int planeFuelAdd;
     public float planeWidth;
     public float planeHeight;
-    public float standingOko;
+    public ContentEnum contentE;
+    public NationEnum nationE;
+    public float renderXoffset;
+    public float renderYoffset;
+    public float renderZoffset;
+
+    public ItemStack[] recipeItem;
+    public String[] recipelist;
 }

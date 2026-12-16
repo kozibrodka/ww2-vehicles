@@ -1,27 +1,33 @@
 package net.kozibrodka.ww2.events;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.glasslauncher.mods.gcapi3.api.ConfigRoot;
+import net.kozibrodka.ww2.block.BlockPlaneWorkbench;
 import net.kozibrodka.ww2.glasscfg.VehiclesCFG;
 import net.kozibrodka.ww2.item.*;
 import net.kozibrodka.ww2.properties.*;
-import net.kozibrodka.ww2.properties_cannon.Properties_Bofors;
-import net.kozibrodka.ww2.properties_cannon.Properties_Flakvierling;
-import net.kozibrodka.ww2.properties_cannon.Properties_Pak40;
-import net.kozibrodka.ww2.properties_car.PropertiesClassic_Jeep;
-import net.kozibrodka.ww2.properties_car.PropertiesClassic_Kubelwagen;
-import net.kozibrodka.ww2.properties_tank.PropertiesClassic_Panzer;
-import net.kozibrodka.ww2.properties_tank.PropertiesClassic_Sherman;
+import net.kozibrodka.ww2.properties.cannon.Properties_Bofors;
+import net.kozibrodka.ww2.properties.cannon.Properties_Flakvierling;
+import net.kozibrodka.ww2.properties.cannon.Properties_Pak40;
+import net.kozibrodka.ww2.properties.car.PropertiesClassic_Jeep;
+import net.kozibrodka.ww2.properties.car.PropertiesClassic_Kubelwagen;
+import net.kozibrodka.ww2.properties.plane.Properties_Fokker;
+import net.kozibrodka.ww2.properties.tank.PropertiesClassic_Panzer;
+import net.kozibrodka.ww2.properties.tank.PropertiesClassic_Sherman;
 import net.kozibrodka.ww2.properties_unused.*;
-import net.kozibrodka.ww2.recipe.BlockVehicleWorkbench;
+import net.kozibrodka.ww2.block.BlockVehicleWorkbench;
+import net.kozibrodka.ww2.recipe.PlaneRecipeRegistry;
 import net.kozibrodka.ww2.recipe.VehicleRecipeRegistry;
 import net.mine_diver.unsafeevents.listener.EventListener;
+import net.mine_diver.unsafeevents.listener.ListenerPriority;
+import net.minecraft.achievement.Achievement;
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
+import net.modificationstation.stationapi.api.event.achievement.AchievementRegisterEvent;
 import net.modificationstation.stationapi.api.event.recipe.RecipeRegisterEvent;
 import net.modificationstation.stationapi.api.event.registry.BlockRegistryEvent;
 import net.modificationstation.stationapi.api.event.registry.ItemRegistryEvent;
 import net.modificationstation.stationapi.api.mod.entrypoint.Entrypoint;
-import net.modificationstation.stationapi.api.template.item.TemplateItem;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.Namespace;
 import net.modificationstation.stationapi.api.util.Null;
@@ -38,6 +44,7 @@ public class mod_Vehicles {
     public static  Namespace MOD_ID = Null.get();
 
     public static Block vehicleWorkbench;
+    public static Block planeWorkbench;
     public static Item wrenchGoldDebug;
 
     /// Itemsy Pojazdów
@@ -90,7 +97,7 @@ public class mod_Vehicles {
         new CannonType(new Properties_Bofors());
         new CannonType(new Properties_Flakvierling());
         //plane
-//        new PlaneTypeNew(new Properties_Fokker());
+        new PlaneTypeNew(new Properties_Fokker());
 
         /// OLD
         if(true) {
@@ -111,6 +118,7 @@ public class mod_Vehicles {
         }
 
         /// UPDATE! - dodajemy Itemy, ale ukrywamy w AMI + nie dodajemy recipes.
+        /// Chyba że jedynie te itemyVehicles będą znikać - aby nie było spawnienia z ukrytych itemów dziwnych pojazdów?..?..?
 
         for (int i = 0; i < TankType.types.size(); i++) {
             TankType tankType = (TankType) TankType.types.get(i);
@@ -134,32 +142,34 @@ public class mod_Vehicles {
 
             cannonMapping.put(cannonType.name, cannonType);
             cannonType.przedmiot = new ItemCannon(Identifier.of(MOD_ID, cannonType.name), cannonType.name).setTranslationKey(MOD_ID, cannonType.name).setMaxCount(1);
-            System.out.println(cannonType.przedmiot);
         }
 
-//        for (int i = 0; i < PlaneTypeNew.types.size(); i++) {
-//            PlaneTypeNew planetypenew = (PlaneTypeNew) PlaneTypeNew.types.get(i);
-//            System.out.println("mod_WW2 added plane : " + planetypenew.name);
-//
-//            planeMappingNew.put(planetypenew.name, planetypenew);
-//            planetypenew.przedmiot = new ItemPlaneNew(Identifier.of(MOD_ID, planetypenew.name), planetypenew.name).setTranslationKey(MOD_ID, planetypenew.name).setMaxCount(1);
-//        }
+        for (int i = 0; i < PlaneTypeNew.types.size(); i++) {
+            PlaneTypeNew planetypenew = (PlaneTypeNew) PlaneTypeNew.types.get(i);
+            System.out.println("mod_WW2 added plane : " + planetypenew.name);
 
-//        if(vehiclesGlass.testMP) { //TODO funkcjonalność klucza w klasie ITemu, nie pojazdu. - nie zaimpolementowane w pełni
+            planeMappingNew.put(planetypenew.name, planetypenew);
+            planetypenew.przedmiot = new ItemPlaneNew(Identifier.of(MOD_ID, planetypenew.name), planetypenew.name).setTranslationKey(MOD_ID, planetypenew.name).setMaxCount(1);
+        }
+
+        if(FabricLoader.getInstance().isDevelopmentEnvironment()) { //TODO funkcjonalność klucza w klasie ITemu, nie pojazdu. - nie zaimpolementowane w pełni
             wrenchGoldDebug = new GoldWrenchDev(Identifier.of(MOD_ID, "wrenchGoldDebug")).setTranslationKey(MOD_ID, "wrenchGoldDebug");
-//        }
+        }
 
     }
 
     @EventListener
     public void registerBlocks(BlockRegistryEvent samolotAddEvent) {
         vehicleWorkbench = new BlockVehicleWorkbench(Identifier.of(MOD_ID, "vehicleWorkbench")).setTranslationKey(MOD_ID, "vehicleWorkbench").setHardness(5F).setResistance(10F).setSoundGroup(Block.METAL_SOUND_GROUP);
+        planeWorkbench = new BlockPlaneWorkbench(Identifier.of(MOD_ID, "planeWorkbench")).setTranslationKey(MOD_ID, "planeWorkbench").setHardness(5F).setResistance(10F).setSoundGroup(Block.METAL_SOUND_GROUP);
+
     }
 
 
     @EventListener
     public void registerRecipes(RecipeRegisterEvent event){
         VehicleRecipeRegistry.getInstance().initVehicleRecipe();
+        PlaneRecipeRegistry.getInstance().initPlaneRecipe();
         /// Plane Registry....
     }
 
@@ -170,11 +180,26 @@ public class mod_Vehicles {
         return (TruckType) truckMapping.get(s);
     }
     public static CannonType getCannonType(String s) {return (CannonType) cannonMapping.get(s);}
-//    public static PlaneTypeNew getPlaneTypeNew(String s) {return (PlaneTypeNew) planeMappingNew.get(s);} //todo Rename all "new" later also "machineproperties to plane"
+    public static PlaneTypeNew getPlaneTypeNew(String s) {return (PlaneTypeNew) planeMappingNew.get(s);} //todo Rename all "new" later also "machineproperties to plane"
 
     private static final Map<String, TankType> tankMapping = new HashMap<>();
     private static final Map<String, TruckType> truckMapping = new HashMap<>();
     private static final Map<String, CannonType> cannonMapping = new HashMap<>();
-//    private static final Map<String, PlaneTypeNew> planeMappingNew = new HashMap<>();
+    private static final Map<String, PlaneTypeNew> planeMappingNew = new HashMap<>();
+
+    public static Achievement craftPlane;
+    public static Achievement startPlane;
+    public static Achievement shootGhast;
+    public static Achievement maxSpeed;
+    public static Achievement dropNapalm;
+
+    @EventListener(priority = ListenerPriority.HIGH) //highest
+    public void registerAchievements(AchievementRegisterEvent event) { ///  TemplateAchievement ?????
+//        craftPlane = new Achievement(230, MOD_ID.id("craftPlane").toString(), -5, 4, ww2Parts.woodenPropeller, Achievements.ACQUIRE_IRON).addStat();
+//        startPlane = new Achievement(231, MOD_ID.id("startPlane").toString(), -7, 4, ww2Parts.smallEngine, craftPlane).addStat();
+//        shootGhast = new Achievement(232, MOD_ID.id("shootGhast").toString(), -9, 4, ww2Parts.bullet, startPlane).addStat();
+//        maxSpeed = new Achievement(233, MOD_ID.id("maxSpeed").toString(), -7, 2, ww2Parts.metalPropeller, startPlane).addStat();
+//        dropNapalm = new Achievement(234, MOD_ID.id("dropNapalm").toString(), -7, 6, ww2Parts.napalm, startPlane).addStat();
+    }
 
 }

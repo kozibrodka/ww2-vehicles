@@ -27,9 +27,9 @@ public class RenderTruck extends EntityRenderer {
         ///
         this.bindTexture("/assets/ww2/stationapi/textures/mob/truck/" + vehicle.automobile.texture);
         ModelTruck modVehicle = vehicle.automobile.model;
-        if(modVehicle != null) {
+//        if(modVehicle != null) {
             modVehicle.render(0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F, vehicle);
-        }
+//        }
         GL11.glPopMatrix();
     }
 

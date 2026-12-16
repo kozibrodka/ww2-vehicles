@@ -18,4 +18,9 @@ public class LoadLogic {
     public boolean tankNation(NationEnum nationEnum){
         return true; ///LOGIC not implemented
     }
+
+
+    public static boolean check_plane(ContentEnum contentEnum, NationEnum nationEnum){
+        return true;
+    }
 }

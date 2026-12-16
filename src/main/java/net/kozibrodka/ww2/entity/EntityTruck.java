@@ -60,7 +60,7 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
     }
 
     public EntityTruck(World world, double d, double d1, double d2,
-                       PlayerEntity entityplayer, int i, TruckType vehicletype)
+                       PlayerEntity entityplayer, int engineTier, TruckType vehicletype)
     {
         this(world);
         automobile = vehicletype;
@@ -76,15 +76,7 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         prevZ = d2;
         cargoItems = new ItemStack[inventorySize];
         health = automobile.MAX_HEALTH;
-        engineType = i;
-        if(engineType < 1)
-        {
-            engineType = 1;
-        }
-        if(engineType > 4)
-        {
-            engineType = 4;
-        }
+        engineType = WW2Utils.verifyEngineTier(engineTier, VehEnum.TRUCK);
     }
 
     public void addPassengerSeats()
@@ -638,7 +630,7 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         float f8 = 1.5F;
 
         int index = 0;
-        for(String znak : WW2Utils.recipeCharList){
+        for(String znak : WW2Utils.recipeCharList_vehicle){
             int ilosc = WW2Utils.countCharInRecipeList(automobile.recipelist, znak.charAt(0));
             for (int i = 0; i < ilosc; i++) {
                 if(String.valueOf(znak.charAt(0)).equals("A")){ /// SILNIK

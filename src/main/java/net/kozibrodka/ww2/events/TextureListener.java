@@ -1,10 +1,13 @@
 package net.kozibrodka.ww2.events;
 
 import net.kozibrodka.ww2.entity.*;
-import net.kozibrodka.ww2.entityBullet.SdkEntityAAShell;
-import net.kozibrodka.ww2.entityBullet.SdkEntityTankShell;
-import net.kozibrodka.ww2.entityBullet.TankBulletMachineGun;
+import net.kozibrodka.ww2.entity.old.EntityAAShell_OLD;
+import net.kozibrodka.ww2.entity.old.EntityShell_OLD;
+import net.kozibrodka.ww2.entityBullet.*;
 import net.kozibrodka.ww2.render.*;
+import net.kozibrodka.ww2.render.bullet.RenderBomb;
+import net.kozibrodka.ww2.render.bullet.SdkRenderBulletAircraft;
+import net.kozibrodka.ww2.render.bullet.SdkRenderBulletRocket;
 import net.mine_diver.unsafeevents.listener.EventListener;
 import net.modificationstation.stationapi.api.client.event.render.entity.EntityRendererRegisterEvent;
 import net.modificationstation.stationapi.api.client.event.texture.TextureRegisterEvent;
@@ -30,11 +33,27 @@ public class TextureListener {
         ww2Parts.itemGunMachineGun.setTexture(Identifier.of(MOD_ID, "item/PlaneGun"));
         ww2Parts.aaShell.setTexture(Identifier.of(MOD_ID, "item/AAShell"));
 
+        ww2Parts.bullet.setTexture(Identifier.of(MOD_ID, "item/Bullet"));
+        ww2Parts.aaShell.setTexture(Identifier.of(MOD_ID, "item/AAShell"));
+        ww2Parts.rocketAircraft.setTexture(Identifier.of(MOD_ID, "item/RocketAir"));
+        ww2Parts.rocketAircraftPanzer.setTexture(Identifier.of(MOD_ID, "item/RocketAirP"));
+        ww2Parts.smallBomb.setTexture(Identifier.of(MOD_ID, "item/Bomb"));
+        ww2Parts.panzerBomb.setTexture(Identifier.of(MOD_ID, "item/PanzerBomb"));
+        ww2Parts.largeBomb.setTexture(Identifier.of(MOD_ID, "item/BigBomb"));
+        ww2Parts.napalm.setTexture(Identifier.of(MOD_ID, "item/Napalm"));
+        ww2Parts.planeFuel.setTexture(Identifier.of(MOD_ID, "item/FuelCanPlane"));
+        ww2Parts.planeBlowTorch.setTexture(Identifier.of(MOD_ID, "item/blowtorchPlane"));
+        ww2Parts.itemGunAircraft.setTexture(Identifier.of(MOD_ID, "item/PlaneGun"));
+        ww2Parts.itemGunAircraftRocket.setTexture(Identifier.of(MOD_ID, "item/PlaneGun"));
+        ww2Parts.itemGunAircraftRocketPanzer.setTexture(Identifier.of(MOD_ID, "item/PlaneGun"));
+
         mod_Vehicles.wrenchGoldDebug.setTexture(Identifier.of(MOD_ID, "item/itemWrenchGold"));
 
         veh_work_top = registerBlockTexture("block/VehicleWorkbenchTop");
         veh_work_bottom = registerBlockTexture("block/WorkSide");
         veh_work_side = registerBlockTexture("block/WorkBot");
+        plane_work_top = registerBlockTexture("block/PlaneWorkbenchTop");
+
 
 
 
@@ -95,7 +114,7 @@ public class TextureListener {
     }
 
     @EventListener
-    public static void registerEntityRenderers(EntityRendererRegisterEvent event) {
+    public static void registerEntityRenderers(EntityRendererRegisterEvent event) { /// może zawierać outdated klasy
         event.renderers.put(EntityShell_OLD.class, new RenderShell_OLD());
         event.renderers.put(SdkEntityTankShell.class, new RenderShell()); //todo, rendery powinny być dla podKlas HE, AP ... itd..
         event.renderers.put(EntityAAShell_OLD.class, new RenderAAShell());
@@ -104,6 +123,12 @@ public class TextureListener {
         event.renderers.put(EntityTank.class, new RenderTank());
         event.renderers.put(EntityTruck.class, new RenderTruck());
         event.renderers.put(EntityCannon.class, new RenderCannon());
+
+        event.renderers.put(EntityPlaneNew.class, new RenderPlaneNew());
+        event.renderers.put(EntityBomb.class, new RenderBomb());
+        event.renderers.put(SdkEntityBulletAircraft.class, new SdkRenderBulletAircraft());
+        event.renderers.put(SdkEntityBulletAircraftRocket.class, new SdkRenderBulletRocket());
+        event.renderers.put(SdkEntityBulletAircraftRocketPanzer.class, new SdkRenderBulletRocket());
 
         /// HIDE TO SHOW PASSSEAT DEBUG MODEL
         if(mod_Vehicles.ww2Glass.dev_donfig.debugPassSeats) {
@@ -132,4 +157,5 @@ public class TextureListener {
     public static int veh_work_top;
     public static int veh_work_bottom;
     public static int veh_work_side;
+    public static int plane_work_top;
 }

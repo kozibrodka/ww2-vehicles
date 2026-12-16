@@ -1,5 +1,6 @@
 package net.kozibrodka.ww2.utils;
 
+import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.minecraft.item.ItemStack;
 
 public class WW2Utils {
@@ -28,7 +29,18 @@ public class WW2Utils {
         return totalCount;
     }
 
+    public static int verifyEngineTier(int cyfra, VehEnum vehicleE){
+        if(vehicleE == VehEnum.PLANE){
+            if(cyfra < 1) {return 1;} else
+                return Math.min(cyfra, 4);
+        }else{
+            if(cyfra < 1) {return 1;} else
+                return Math.min(cyfra, 3);
+        }
+    }
 
-    public static String[] recipeCharList = new String[]{"Q", "W", "E", "A", "S", "D", "X", "C"};
+
+    public static String[] recipeCharList_vehicle = new String[]{"Q", "W", "E", "A", "S", "D", "X", "C"};
+    public static String[] recipeCharList_plane = new String[]{"S", "W", "M", "T", "B", "C", "E", "P"};
     public static ItemStack[] engines = new ItemStack[4];
 }

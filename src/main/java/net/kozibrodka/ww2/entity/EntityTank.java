@@ -57,7 +57,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     public EntityTank(World world, double d, double d1, double d2)
     {
         this(world);
-        setPosition(d, d1 + (double)standingEyeHeight, d2);
+        setPosition(d, d1 + (double)standingEyeHeight, d2); //TODO chuj wie czy w serwerowym konstruktorze tak ma byc?
         velocityX = 0.0D;
         velocityY = 0.0D;
         velocityZ = 0.0D;
@@ -67,12 +67,13 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     }
 
     public EntityTank(World world, double d, double d1, double d2,
-                      PlayerEntity entityplayer, int i, TankType vehicletype)
+                      PlayerEntity entityplayer, int engineTier, TankType vehicletype)
     {
         this(world);
         automobile = vehicletype;
         setDataFromTank(automobile);
-        standingEyeHeight = automobile.standingOko;
+//        standingEyeHeight = automobile.standingOko;
+        standingEyeHeight = automobile.autoHeight/2;
         setBoundingBoxSpacing(automobile.autoWidth, automobile.autoHeight);
         setPosition(d, d1 + (double)standingEyeHeight, d2);
         velocityX = 0.0D;
@@ -83,15 +84,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         prevZ = d2;
         cargoItems = new ItemStack[inventorySize];
         health = automobile.MAX_HEALTH;
-        engineType = i;
-        if(engineType < 1)
-        {
-            engineType = 1;
-        }
-        if(engineType > 4)
-        {
-            engineType = 4;
-        }
+        engineType = WW2Utils.verifyEngineTier(engineTier, VehEnum.TANK);
     }
 
     public boolean shouldCollide(Entity otherEntity){
@@ -616,7 +609,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         float f8 = 1.5F;
 
         int index = 0;
-        for(String znak : WW2Utils.recipeCharList){
+        for(String znak : WW2Utils.recipeCharList_vehicle){
             int ilosc = WW2Utils.countCharInRecipeList(automobile.recipelist, znak.charAt(0));
             for (int i = 0; i < ilosc; i++) {
                 if(String.valueOf(znak.charAt(0)).equals("A")){ /// SILNIK
@@ -631,7 +624,9 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
 
     @Override
     public void dropVehicleItemAndDissapear(){
-        dropItem(new ItemStack(automobile.przedmiot,1,engineType), 1.5F);
+        if(automobile.przedmiot != null) {
+            dropItem(new ItemStack(automobile.przedmiot, 1, engineType), 1.5F);
+        }
         markDead();
     }
 
@@ -641,6 +636,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         if(velocityX >= 0.0D && velocityZ >= 0.0D)
         {
             d = Math.atan(Math.abs(velocityZ / velocityX)) * 57.295779513082323D + 180D;
+//            d = Math.toDegrees(Math.atan(Math.abs(velocityZ / velocityX))) + 180.0D; //todo czytelniejszy zapis
         } else
         if(velocityX >= 0.0D && velocityZ <= 0.0D)
         {
@@ -753,11 +749,11 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         return (float)(lastTurnSpeed * automobile.TURN_SPEED_RENDER_MULT);
     }    //?
 
-    @Override
-    public float getEyeHeight()
-    {
-        return 0.7F;
-    }
+//    @Override
+//    public float getEyeHeight()
+//    {
+//        return 0.0F; ///0.7
+//    }
 
     @Override
     public void writeNbt(NbtCompound nbttagcompound)

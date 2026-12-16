@@ -12,7 +12,19 @@ item.@.old_T34.name=T-34-85
 item.@.old_Hummel.name=Hummel
 item.@.old_Flakpanzer4.name=Flakpanzer IV
 item.@.TigerI.name=Panzerkampfwagen VI Tiger - Version E
+
+item.@.BF109.name=BF109
+item.@.Biplane.name=Biplane
+item.@.Camel.name=Sopwith Camel
+item.@.Fokker.name=Fokker Dr.1
+item.@.Mustang.name=P-51 Mustang
+item.@.Spitfire.name=Spitfire
+item.@.TwoSeaterBiplane.name=Two Seater Biplane
+item.@.Lancaster.name=Lancaster
+
+tile.@.planeWorkbench.name=Plane Workbench
 tile.@.vehicleWorkbench.name=Vehicle Workbench
+
 item.@.vehicleFuel.name=Petroleum
 item.@.tankShell.name=AP Shell
 item.@.tankShellHE.name=HE Shell
@@ -20,7 +32,19 @@ item.@.tankBullet.name=Tank Bullet
 item.@.aaShellTank.name=AA Vehicle Shell
 item.@.vehicleBlowTorch.name=Vehicle Blowtorch
 item.@.itemGunMachineGun.name=mg_tank
-
+item.@.itemGunAircraft.name=gun_aircraft
+item.@.itemGunAircraftRocket.name=gun_rocket_he
+item.@.itemGunAircraftRocketPanzer.name=gun_rocket_ap
+item.@.smallBomb.name=Small Bomb
+item.@.largeBomb.name=Large Bomb
+item.@.napalm.name=Napalm
+item.@.panzerBomb.name=AP Bomb
+item.@.bullet.name=Plane Bullet
+item.@.rocketAircraft.name=AP Rocket
+item.@.rocketAircraftPanzer.name=HE Rocket
+item.@.aaShell.name=AA Shell
+item.@.planeFuel.name=Aviation Fuel
+item.@.planeBlowTorch.name=Plane Blowtorch
 
 item.@.biplaneWing.name=Biplane Wing
 item.@.woodenTail.name=Wooden Tail

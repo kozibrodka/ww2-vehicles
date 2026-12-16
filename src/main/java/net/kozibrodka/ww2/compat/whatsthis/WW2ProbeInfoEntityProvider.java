@@ -18,6 +18,10 @@ public class WW2ProbeInfoEntityProvider implements IProbeInfoEntityProvider {
         if(entity instanceof EntityVehicle vehicle){
             iProbeInfo.text(TextStyleClass.ERROR + "EngineType: " + vehicle.engineType);
             iProbeInfo.text(TextStyleClass.NAME + " " + vehicle.getName());
+            iProbeInfo.progress(vehicle.getPercentHealth(), 100,
+                    iProbeInfo.defaultProgressStyle().backgroundColor(100).filledColor(20)
+                    .suffix(" %")
+                    .prefix("Cooking "));
         }
     }
 }
