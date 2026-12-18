@@ -35,17 +35,21 @@ public class Properties_Fokker extends Plane_properties {
         bombXOffset = 0;
         bombYOffset = 16;
         bombZOffset = 0;
+
         propellerX = -29;
-        propellerY = 0;
-        propellerZ = 0;
+        propellerY = 0; // najbliżej -0.275F , po dzieleniu przez 16. -4
+        propellerZ = 0; //og 0
+
+        //todo tablice, init w PlaneTYpe żeby tutaj nie musiec tworzyć 3x. tutaj samo wypełnienie danych.
+
         hasGuns = true;
-        hasBombs = false;
+        hasBombs = true; /// og false
         planeShootDelay = 4;
         planeBombDelay = 999;
 
         numCargoSlots = 0;
         numBulletSlots = 5;
-        numBombSlots = 0;
+        numBombSlots = 4; /// og 0
         numRocketSlots = 2;
         planeFuelAdd = 1000;
 
@@ -67,8 +71,8 @@ public class Properties_Fokker extends Plane_properties {
         bombSound = "ww2:bomb";
 
 //        playerYOffset = -0.3D;
-        playerYOffset = -2.0D;
         playerXOffset = 0.0D;
+        playerYOffset = -6.0D; // og 2,  dodałem 4 bo - .275F
         playerZOffset = 0.0D;
 
         numPassengers = 0;
@@ -87,7 +91,8 @@ public class Properties_Fokker extends Plane_properties {
         }
 
         renderXoffset = 0F;
-        renderYoffset = 0F;
+//        renderYoffset = -0.09F;
+        renderYoffset = -0.275F; //TODO -0.275F przesunięcie (przy wysokości 1.8 i wcześniejszym eyeHeight == 0.625)
         renderZoffset = 0F;
 
         recipelist[0] = "SSWMS";

@@ -208,6 +208,6 @@ public class SdkEntityBulletAircraftRocketPanzer extends SdkEntityBullet {
 
     @Override
     public Identifier getHandlerIdentifier() {
-        return null; //todo
+        return Identifier.of(mod_Vehicles.MOD_ID, "SdkEntityBulletAircraftRocketPanzer");
     }
 }

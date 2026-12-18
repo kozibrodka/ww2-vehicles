@@ -15,6 +15,7 @@ public class SlotBullets extends Slot {
     @Override
     public boolean canInsert(ItemStack itemstack) //todo, for planes albo dodać tu bomby albo dać innego slota.
     {
+        System.out.println("slotbullet id " + id);
         int id = itemstack.getItem().id;
         return id == ww2Parts.tankBullet.id;
     }

@@ -120,6 +120,23 @@ public class ww2Parts {
         WW2Utils.engines[1] = new ItemStack(mediumEngine);
         WW2Utils.engines[2] = new ItemStack(largeEngine);
         WW2Utils.engines[3] = new ItemStack(rotaryEngine);
+
+        WW2Utils.PLANE_BOMB_LIST.add(smallBomb.id);
+        WW2Utils.PLANE_BOMB_LIST.add(largeBomb.id);
+        WW2Utils.PLANE_BOMB_LIST.add(panzerBomb.id);
+        WW2Utils.PLANE_BOMB_LIST.add(napalm.id);
+        WW2Utils.PLANE_ROCKET_LIST.add(rocketAircraft.id);
+        WW2Utils.PLANE_ROCKET_LIST.add(rocketAircraftPanzer.id);
+        WW2Utils.PLANE_BULLET_LIST.add(bullet.id);
+
+        WW2Utils.TANK_SHELL_LIST.add(tankShell.id);
+        WW2Utils.TANK_SHELL_LIST.add(tankShellHE.id);
+        WW2Utils.TANK_SHELL_LIST.add(aaShellTank.id);
+        WW2Utils.TANK_BULLET_LIST.add(tankBullet.id);
+
+        WW2Utils.CANNON_SHELL_LIST.add(tankShell.id);
+        WW2Utils.CANNON_SHELL_LIST.add(tankShellHE.id);
+        WW2Utils.CANNON_SHELL_LIST.add(aaShell.id);
     }
 
     public static Item biplaneWing;

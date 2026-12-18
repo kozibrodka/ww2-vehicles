@@ -1,6 +1,11 @@
 plik todo stworzony przed integracją PLANES. do wypełniania na bieżąco.
  * remove standingOKOfrom Props.!
  * podFoldery w src zamiast model_plane -> model/plane
+ * //todo zaczac piatek:
+    - propellers [] - będzie od razu działac ładnie na przyszłość.
+
+ gpt odnośnie ustawienia part aktualnie:
+ https://www.google.com/search?q=kodowanie+java+mc+beta+1.7.3+stationAPI.%0A%0Aczy+ustawienie+zmiennej+na+Final+ma+jakiekolwiek+konsekwencje%3F&hl=pl&sxsrf=APpeQnsi9P4quRRrY_LznFhdglMLosKtTQ%3A1783353749355&aep=22&cs=1&oq=&vsrid=CJH6_qG06vnxqgEQARgBIhCKNY8iyTzIp4zkt_llQoTcMoIBIgJyZCgoQnQKLmxmZS1kdW1teTpiNzhmMGJlMy04ZmI3LTRhNTUtYmQ2Yi0wNjkxZjliYjY3ZWMSQgpAL2Jucy9yZC9ib3JnL3JkL2Jucy9sZW5zLWZyb250ZW5kLWFwaS9wcm9kLmxlbnMtZnJvbnRlbmQtYXBpLzIxMVoECgJyZDjYp_bUxtuYA1AAaglpbWFnZS9wbmc&gsessionid=59w3fpZegksZCozEd8LySI242A9rYmMziQ98fG_6bdN2emAeUAHaBw&lns_mode=cvst&vit=img&mtid=mmoka6-jCbaRwPAPl9XvgQc&mstk=AUtExfBZRRCa9Sihper6ZYq44wxO2fU_2yc_AGFtxuITlg4-WdRC2JhXC4g0K-r7bQGMB0t8iWA-rXK1HwJAxb12EZ9l_1iYsPPi_i4Y6jiGB83YuaLhZJDhbzotYa1FJeT2dKnQ2zQ1cvHq7jZkluuU-XpWqwdVL7eaHoPzlbDq5m33lK3OoLMcp0wdf8LO4vctg7sywEYd_uVcmQblZx5z63aM8UrDRal-UP6nS-GVY35MBj02tUoH9cZtr4HfriTNTxyhSCNcSz0QNQ&csuir=1&elids=CJH6_qG06vnxqgEQARgBIhCKNY8iyTzIp4zkt_llQoTcMoIBIgJyZCgoQnQKLmxmZS1kdW1teTpiNzhmMGJlMy04ZmI3LTRhNTUtYmQ2Yi0wNjkxZjliYjY3ZWMSQgpAL2Jucy9yZC9ib3JnL3JkL2Jucy9sZW5zLWZyb250ZW5kLWFwaS9wcm9kLmxlbnMtZnJvbnRlbmQtYXBpLzIxMVoECgJyZDjYp_bUxtuYA1AAaglpbWFnZS9wbmc&udm=50
 
 
 plan: release jako merry Xmas/Happy new year - ile się uda tyle będzie.

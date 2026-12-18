@@ -15,7 +15,7 @@ public class SdkItemGunAircraftRocketPanzer extends SdkItemGun
     public SdkItemGunAircraftRocketPanzer(Identifier i)
     {
         super(i);
-        firingSound = "planes:rocket";
+        firingSound = "ww2:rocket";
         requiredBullet = Item.MAP;
         numBullets = 1;
         damage = 50;
@@ -29,6 +29,7 @@ public class SdkItemGunAircraftRocketPanzer extends SdkItemGun
     @Override
     public SdkEntityBullet getBulletEntity(World world, Entity entity, float f, float f1, float f2, float f3, float f4)
     {
+        System.out.println("lets goo rocket");
         return new SdkEntityBulletAircraftRocketPanzer(world, entity, this, f, f1, f2, f3, f4);
     }
 

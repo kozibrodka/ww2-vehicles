@@ -13,7 +13,7 @@ public class SdkItemGunAircraft extends SdkItemGun {
 
     public SdkItemGunAircraft(Identifier i) {
         super(i);
-        firingSound = "planes:bullet";
+        firingSound = "ww2:bullet";
         requiredBullet = Item.MAP;
         numBullets = 1;
         damage = 10;

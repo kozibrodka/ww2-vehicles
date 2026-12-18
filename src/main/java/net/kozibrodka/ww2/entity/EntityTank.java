@@ -57,7 +57,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     public EntityTank(World world, double d, double d1, double d2)
     {
         this(world);
-        setPosition(d, d1 + (double)standingEyeHeight, d2); //TODO chuj wie czy w serwerowym konstruktorze tak ma byc?
+        setPosition(d, d1 + (double)standingEyeHeight, d2); //TODO chuj wie czy w serwerowym konstruktorze tak ma byc?, czy na serwie będzie wiadomo pozycje przy nowej logice standingEye??
         velocityX = 0.0D;
         velocityY = 0.0D;
         velocityZ = 0.0D;
@@ -73,7 +73,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         automobile = vehicletype;
         setDataFromTank(automobile);
 //        standingEyeHeight = automobile.standingOko;
-        standingEyeHeight = automobile.autoHeight/2;
+        standingEyeHeight = automobile.autoHeight/2F;
         setBoundingBoxSpacing(automobile.autoWidth, automobile.autoHeight);
         setPosition(d, d1 + (double)standingEyeHeight, d2);
         velocityX = 0.0D;
@@ -97,7 +97,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
 
     @Override
     public void onCollision(Entity otherEntity) {
-        if (shouldCollide(otherEntity)) {
+        if (shouldCollide(otherEntity)) { /// wykluczenia
             double var2 = otherEntity.x - this.x;
             double var4 = otherEntity.z - this.z;
             double var6 = MathHelper.absMax(var2, var4);
@@ -759,11 +759,8 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     public void writeNbt(NbtCompound nbttagcompound)
     {
         super.writeNbt(nbttagcompound);
-        nbttagcompound.putInt("Health", health);
         nbttagcompound.putFloat("GunYaw", gunYaw);
         nbttagcompound.putFloat("GunPitch", gunPitch);
-        nbttagcompound.putInt("Engine", engineType);
-        nbttagcompound.putInt("Fuel", vehicleFuel);
         nbttagcompound.putString("Type", automobile.name);
         nbttagcompound.putInt("Shell", currentShell.ordinal());
     }
@@ -773,16 +770,15 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     {
         automobile = mod_Vehicles.getTankType(nbttagcompound.getString("Type"));
         setDataFromTank(automobile);
-        standingEyeHeight = automobile.standingOko;
+        standingEyeHeight = automobile.autoHeight/2F;
         setBoundingBoxSpacing(automobile.autoWidth, automobile.autoHeight);
         setPosition(x, y, z);
         super.readNbt(nbttagcompound);
-        health = nbttagcompound.getInt("Health");
         gunYaw = nbttagcompound.getFloat("GunYaw");
         gunPitch = nbttagcompound.getFloat("GunPitch");
-        vehicleFuel = nbttagcompound.getInt("Fuel");
-        engineType = nbttagcompound.getInt("Engine");
         currentShell = ShellType.values()[nbttagcompound.getInt("Shell")];
+
+        health = 250;
     }
 
     @Override
@@ -926,7 +922,8 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
 //                SdkEntityBulletMachineGun okurwa = new SdkEntityBulletMachineGun(world, this, ((SdkItemGun)automobile.gunMachineGun.getItem()), (float)(automobile.barrelX / 16D), (float)(automobile.barrelY / 16D), (float)(automobile.barrelZ / 16D), 90F, 0.0F);
 //                world.spawnEntity(okurwa); ///jest Git tyle, że bez dźwięku...
                 ///
-                ((SdkItemGun)automobile.gunMachineGun.getItem()).onItemRightClickEntity(gunMachineGun, world, this, (float)(automobile.barrelX / 16D), (float)(automobile.barrelY / 16D), (float)(automobile.barrelZ / 16D), 90F, 0.0F, 0); //machine gun
+//                ((SdkItemGun)automobile.gunMachineGun.getItem()).onItemRightClickEntity(gunMachineGun, world, this, (float)(automobile.barrelX / 16D), (float)(automobile.barrelY / 16D), (float)(automobile.barrelZ / 16D), 90F, 0.0F, 0); //machine gun
+                ((SdkItemGun)gunMachineGun.getItem()).onItemRightClickEntity(gunMachineGun, world, this, (float)(automobile.barrelX / 16D), (float)(automobile.barrelY / 16D), (float)(automobile.barrelZ / 16D), 90F, 0.0F, 0); //machine gun
                 removeStack(j, 1);
                 shootDelay = automobile.vehicleShootDelay;
             }else{
@@ -1002,9 +999,6 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     public RotatedAxes axes;
     public int engineType;
     public float wheelsAngle;
-//    public ItemStack[] cargoItems;
-//    public int inventorySize;
-//    public int vehicleFuel;
     private int shellDelay;
     private int shootDelay;
     public ItemStack gunMachineGun;
@@ -1212,7 +1206,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         NULL(0, ""),
         AP(ww2Parts.tankShell.id, "§9AP"),
         HE(ww2Parts.tankShellHE.id, "§6HE"),
-        OBS(ww2Parts.aaShellTank.id, "§5OB");
+        OBS(ww2Parts.aaShellTank.id, "§5OB"); //todo is AA from cannon
 
         final int ammoID;
         final String hudName;

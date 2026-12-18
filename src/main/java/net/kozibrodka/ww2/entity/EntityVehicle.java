@@ -5,11 +5,10 @@ import net.fabricmc.api.Environment;
 import net.kozibrodka.sdk_api.utils.SdkVehicle;
 import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.gui.InventoryVehicle;
-import net.kozibrodka.ww2.properties.CannonType;
-import net.kozibrodka.ww2.properties.TankType;
-import net.kozibrodka.ww2.properties.TruckType;
-import net.kozibrodka.ww2.properties.VehicleData;
+import net.kozibrodka.ww2.properties.*;
+import net.kozibrodka.ww2.utils.WW2Utils;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -33,7 +32,6 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
     /// Universal Data
     public int health; //todo nie uzywam jeszcze
     public int engineType;
-    public int engineMax = 3;
 
     /// Gui stuff
     public VehicleData guiData;
@@ -49,7 +47,7 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
 
     /// INIT DATA ------------------------------------------------------------------------------------------------------------------------------
     public void setDataFromTruck(TruckType truckType){
-        guiData = new VehicleData(truckType.longName, truckType.numCargoSlots, truckType.numBulletSlots, truckType.numShellSlots, truckType.vehicleFuelAdd);
+        guiData = new VehicleData(truckType.longName, truckType.numCargoSlots, truckType.numBulletSlots, truckType.numShellSlots, truckType.vehicleFuelAdd, VehEnum.TRUCK);
         slots_FirstBullet = guiData.numCargoSlots + 1;
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
@@ -57,7 +55,7 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
     }
 
     public void setDataFromTank(TankType tankType){
-        guiData = new VehicleData(tankType.longName, tankType.numCargoSlots, tankType.numBulletSlots, tankType.numShellSlots, tankType.vehicleFuelAdd);
+        guiData = new VehicleData(tankType.longName, tankType.numCargoSlots, tankType.numBulletSlots, tankType.numShellSlots, tankType.vehicleFuelAdd, VehEnum.TANK);
         slots_FirstBullet = guiData.numCargoSlots + 1;
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
@@ -65,7 +63,15 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
     }
 
     public void setDataFromCannon(CannonType cannonType){
-        guiData = new VehicleData(cannonType.longName, cannonType.numCargoSlots, cannonType.numBulletSlots, cannonType.numShellSlots, true);
+        guiData = new VehicleData(cannonType.longName, cannonType.numCargoSlots, cannonType.numBulletSlots, cannonType.numShellSlots, 1, VehEnum.CANNON);
+        slots_FirstBullet = guiData.numCargoSlots + 1;
+        slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
+        slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
+        inventorySize = slots_Last;
+    }
+
+    public void setDataFromPlane(PlaneTypeNew planeType){
+        guiData = new VehicleData(planeType.longName, Math.max(planeType.numCargoSlots, planeType.numRocketSlots), planeType.numBulletSlots, planeType.numBombSlots, planeType.planeFuelAdd, VehEnum.PLANE, planeType.numRocketSlots > 0);
         slots_FirstBullet = guiData.numCargoSlots + 1;
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
@@ -159,6 +165,61 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
     public boolean canPlayerUse(PlayerEntity entityplayer)
     {
         return entityplayer.getSquaredDistance(x, y, z) <= 64D;
+    }
+
+    public void dropCargoItems(){
+        if (!world.isRemote) {
+            for (int i = 0; i < size(); i++) {
+                ItemStack stack = getStack(i);
+                if (stack == null) {
+                    continue;
+                }
+
+                float offsetX = random.nextFloat() * 0.8F + 0.1F; //TODO w przyszłości Kod dostosowany do wielkości Pojazdu, tak samo w dropParts.
+                float offsetY = random.nextFloat() * 0.8F + 0.1F;
+                float offsetZ = random.nextFloat() * 0.8F + 0.1F;
+
+                while (stack.count > 0) {
+                    int dropCount = Math.min(random.nextInt(21) + 10, stack.count);
+
+                    // Zamiast ręcznego odejmowania i new ItemStack(), metoda split() , dzieli stos i zachowuje ewentualne dane NBT ze StationAPI
+                    ItemStack dropStack = stack.split(dropCount);
+
+                    ItemEntity itemEntity = new ItemEntity(world, x + offsetX, y + offsetY, z + offsetZ, dropStack);
+                    float spread = 0.05F;
+                    itemEntity.velocityX = (float) random.nextGaussian() * spread;
+                    itemEntity.velocityY = (float) random.nextGaussian() * spread + 0.2F;
+                    itemEntity.velocityZ = (float) random.nextGaussian() * spread;
+
+                    world.spawnEntity(itemEntity);
+                }
+            }
+        }
+    }
+
+    public void dropParts(String[] recipelist, ItemStack[] recipeItem){
+        int r8 = 2;
+        float f8 = 1.5F;
+
+        String engineString = "A";
+        String[] recipeCharList = WW2Utils.recipeCharList_vehicle;
+        if(getTypeE() == VehEnum.PLANE){
+            engineString = "E";
+            recipeCharList = WW2Utils.recipeCharList_plane;
+        }
+
+        int index = 0;
+        for(String znak : recipeCharList){
+            int ilosc = WW2Utils.countCharInRecipeList(recipelist, znak.charAt(0));
+            for (int i = 0; i < ilosc; i++) {
+                if(String.valueOf(znak.charAt(0)).equals(engineString)){ /// ENGINE exception
+                    dropItem(new ItemStack(WW2Utils.engines[engineType-1].getItem().id,1,0), 1.5F);
+                }else{
+                    dropItem(new ItemStack(recipeItem[index].getItem().id, 1, recipeItem[index].getDamage()), 1.5F);
+                }
+            }
+            index++;
+        }
     }
 
     /// CLIENT INTERPOLATION ------------------------------------------------------------------------------------------------------------------------------
@@ -286,6 +347,10 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
                 cargoItems[k] = new ItemStack(nbttagcompound1);
             }
         }
+
+        health = nbt.getInt("Health");
+        vehicleFuel = nbt.getInt("Fuel");
+        engineType = nbt.getInt("Engine");
     }
 
     @Override
@@ -302,6 +367,10 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
             }
         }
         nbt.put("Items", nbttaglist);
+
+        nbt.putInt("Health", health);
+        nbt.putInt("Engine", engineType);
+        nbt.putInt("Fuel", vehicleFuel);
     }
 
 

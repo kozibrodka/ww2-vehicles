@@ -643,6 +643,14 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         }
     }
 
+    @Override
+    public void dropVehicleItemAndDissapear(){
+        if(automobile.przedmiot != null) {
+            dropItem(new ItemStack(automobile.przedmiot, 1, engineType), 1.5F);
+        }
+        markDead();
+    }
+
     public double getMotionYaw()
     {
         double d;
@@ -772,9 +780,6 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
     public void writeNbt(NbtCompound nbttagcompound)
     {
         super.writeNbt(nbttagcompound);
-        nbttagcompound.putInt("Health", health);
-        nbttagcompound.putInt("Engine", engineType);
-        nbttagcompound.putInt("Fuel", vehicleFuel);
         nbttagcompound.putString("Type", automobile.name);
 
     }
@@ -788,9 +793,8 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         setBoundingBoxSpacing(automobile.autoWidth, automobile.autoHeight);
         setPosition(x, y, z);
         super.readNbt(nbttagcompound);
-        health = nbttagcompound.getInt("Health");
-        vehicleFuel = nbttagcompound.getInt("Fuel");
-        engineType = nbttagcompound.getInt("Engine");
+
+        health = 250;
     }
 
     @Override
@@ -799,12 +803,15 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         double dY = automobile.playerYOffset / 16.0 + passenger.standingEyeHeight;
         double dZ = automobile.playerZOffset / 16.0;
 
-        double cosP = Math.cos(Math.toRadians(pitch));
-        double sinP = Math.sin(Math.toRadians(pitch)) * 0.50D; /// sztuczne wytłumienie przesunięcia przód-tył, ponieważ PlayerEntity nie ma rotacji, przez co przy prawidłowym goemetrycznym ustawieniu, wygląda jakby był przesunięty za mocno
-        double cosY = Math.cos(Math.toRadians(-yaw));
-        double sinY = Math.sin(Math.toRadians(-yaw));
+        double radPitch = Math.toRadians(pitch);
+        double radYaw = Math.toRadians(-yaw);
 
-        // lokalny X (siedzenie po pitchu + lean 0.4 do przodu po pitchu), przed obrotem yaw
+        double cosP = Math.cos(radPitch);
+        double sinP = Math.sin(radPitch) * 0.50D; /// sztuczne wytłumienie przesunięcia przód-tył, ponieważ PlayerEntity nie ma rotacji, przez co przy prawidłowym goemetrycznym ustawieniu, wygląda jakby był przesunięty za mocno
+        double cosY = Math.cos(radYaw);
+        double sinY = Math.sin(radYaw);
+
+        // lokalny X (siedzenie po pitchu + lean 0.4 do przodu po pitchu), przed obrotem yaw. To też jest "sztuczna" modyfikacja
         double localX = dX * cosP - dY * sinP + 0.4 * cosP;
 
         passenger.setPosition(

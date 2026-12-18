@@ -16,7 +16,7 @@ public class SdkRenderBulletRocket extends EntityRenderer {
     public void renderArrow(SdkEntityBullet sdkentitybullet, double d, double d1, double d2,
                             float f, float f1)
     {
-        bindTexture("/assets/planes/stationapi/textures/mob/itemRockets.png");
+        bindTexture("/assets/ww2/stationapi/textures/mob/bullet/itemRockets.png");
         GL11.glPushMatrix();
         GL11.glTranslatef((float)d, (float)d1, (float)d2);
         GL11.glRotatef((sdkentitybullet.prevYaw + (sdkentitybullet.yaw - sdkentitybullet.prevYaw) * f1) - 90F, 0.0F, 1.0F, 0.0F);

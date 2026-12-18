@@ -27,7 +27,7 @@ public class RenderBomb extends EntityRenderer
         float f2 = 0.75F;
         GL11.glScalef(f2, f2, f2);
         GL11.glScalef(1.0F / f2, 1.0F / f2, 1.0F / f2);
-        bindTexture("/assets/planes/stationapi/textures/mob/bullet.png");
+        bindTexture("/assets/ww2/stationapi/textures/mob/bullet/bullet.png");
         GL11.glScalef(-1F, -1F, 1.0F);
         ModelBomb modelbomb = (ModelBomb)modelBomb;
         modelbomb.render(0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F, entitybomb);

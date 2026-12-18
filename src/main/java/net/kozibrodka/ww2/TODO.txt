@@ -60,6 +60,7 @@ Pierwszy mały update:
 - Guns update - to większy
 - Machine Guns - jeszcze większy
 - Skiny - Fokker jako przykład.
+- Gui - Przycisk na Cargo - może bez implementacji całości nowego?? ciężko powiedzieć.... bo coś takiego można dopiero zaimplementować z gotowym systemem turretów ala pass seat guns.
 
 ---------------------------------------
 

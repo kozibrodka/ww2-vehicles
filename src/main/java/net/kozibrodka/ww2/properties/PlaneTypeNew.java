@@ -30,9 +30,11 @@ public class PlaneTypeNew {
         bombXOffset = klasa.bombXOffset;
         bombYOffset = klasa.bombYOffset;
         bombZOffset = klasa.bombZOffset;
+
         propellerX = klasa.propellerX;
         propellerY = klasa.propellerY;
         propellerZ = klasa.propellerZ;
+
         hasGuns = klasa.hasGuns;
         hasBombs = klasa.hasBombs;
         planeShootDelay = klasa.planeShootDelay;

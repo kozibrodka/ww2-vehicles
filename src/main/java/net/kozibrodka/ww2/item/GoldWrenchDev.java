@@ -1,5 +1,6 @@
 package net.kozibrodka.ww2.item;
 
+import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.entity.EntityVehicle;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -14,13 +15,18 @@ import net.modificationstation.stationapi.api.util.Util;
 public class GoldWrenchDev extends TemplateItem implements UseOnEntityFirst {
     public GoldWrenchDev(Identifier identifier) {
         super(identifier);
+        setMaxCount(1);
     }
 
     @Override
     public boolean onUseOnEntityFirst(ItemStack itemStack, PlayerEntity playerEntity, World world, Entity entity) {
         if(entity instanceof EntityVehicle vehicle){
             if(playerEntity.isSneaking()){
-                vehicle.engineType = (vehicle.engineType % vehicle.engineMax) + 1;
+                int engineMax = 3;
+                if(vehicle.guiData.vehicleE == VehEnum.PLANE){
+                    engineMax = 4;
+                }
+                vehicle.engineType = (vehicle.engineType % engineMax) + 1;
             }else{
                 System.out.println("TYPE: " + vehicle.guiData.longName);
                 System.out.println("ENGINE: " + vehicle.engineType);
@@ -40,7 +46,9 @@ public class GoldWrenchDev extends TemplateItem implements UseOnEntityFirst {
                 vehicle.dropVehicleItemAndDissapear();
                 return true;
             }else{
-                vehicle.damage(null, 500);
+
+//                vehicle.damage(null, 500);
+                vehicle.damage(null, 100);
 //                player.swingHand(); //?
                 return true;
             }

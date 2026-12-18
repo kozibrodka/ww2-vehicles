@@ -279,6 +279,14 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
         }
     }
 
+    @Override
+    public void dropVehicleItemAndDissapear(){
+        if(cannonType.przedmiot != null) {
+            dropItem(new ItemStack(cannonType.przedmiot, 1, engineType), 1.5F);
+        }
+        markDead();
+    }
+
     public void spawnParticles(String s, int i, boolean flag)
     {
         for(int j = 0; j < i; j++)
@@ -332,7 +340,6 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
     protected void writeNbt(NbtCompound nbttagcompound) {
         super.writeNbt(nbttagcompound);
         nbttagcompound.putString("Type", cannonType.name);
-        nbttagcompound.putInt("Health", health);
         nbttagcompound.putFloat("GunYaw", gunYaw);
         nbttagcompound.putFloat("GunPitch", gunPitch);
     }
@@ -344,10 +351,11 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
         setBoundingBoxSpacing(cannonType.artWidth, cannonType.artHeight);
         setPosition(x, y, z);
         super.readNbt(nbttagcompound);
-        health = nbttagcompound.getInt("Health");
         gunYaw = nbttagcompound.getFloat("GunYaw");
         gunPitch = nbttagcompound.getFloat("GunPitch");
         barrelRecoil = new float[cannonType.numBarrels];
+
+        health = 250;
     }
 
     public void fireCannon(){

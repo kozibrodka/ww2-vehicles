@@ -1,5 +1,6 @@
 package net.kozibrodka.ww2.gui;
 
+import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.entity.EntityVehicle;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.entity.player.PlayerInventory;
@@ -21,7 +22,11 @@ public class GuiVehicle extends HandledScreen
         textRenderer.draw("Inventory", 8, (backgroundHeight - 96) + 2, 0x404040);
         if(vehicle.guiData.numCargoSlots > 0)
         {
-            textRenderer.draw("Cargo:", 36, 22, 0x404040);
+            String nameC = "Cargo:";
+            if(vehicle.guiData.vehicleE == VehEnum.PLANE && vehicle.guiData.hasRockets){
+                nameC = "Rockets:";
+            }
+            textRenderer.draw(nameC, 36, 22, 0x404040);
         }
         if(vehicle.guiData.numBulletSlots > 0)
         {
@@ -29,7 +34,11 @@ public class GuiVehicle extends HandledScreen
         }
         if(vehicle.guiData.numShellSlots > 0)
         {
-            textRenderer.draw("Shells:", 36, 58, 0x404040);
+            String nameS = "Shells:";
+            if(vehicle.guiData.vehicleE == VehEnum.PLANE){
+                nameS = "Bombs:";
+            }
+            textRenderer.draw(nameS, 36, 58, 0x404040);
         }
     }
 
@@ -61,12 +70,12 @@ public class GuiVehicle extends HandledScreen
         {
             drawTexture(j + 79 + 18 * k1, k + 53, 190, 0, 18, 18); ///zasłanianie nieistniejących shellSlots
         }
-        if(vehicle.guiData.isCannon){
+        if(vehicle.guiData.vehicleE == VehEnum.CANNON){
             drawTexture(j + 79 + 18 * -4, k + 52, 190, 0, 18, 18); ///zasłanianie paliwa
             drawTexture(j + 79 + 18 * -4, k + 35, 190, 0, 18, 18); ///zasłanianie ognia
         }
 
     }
 
-    private EntityVehicle vehicle;
+    private final EntityVehicle vehicle;
 }

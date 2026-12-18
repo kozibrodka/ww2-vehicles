@@ -2,6 +2,7 @@ package net.kozibrodka.ww2.gui;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.entity.EntityVehicle;
 import net.minecraft.entity.player.PlayerEntity;
@@ -16,25 +17,29 @@ public class InventoryVehicle extends ScreenHandler
     public InventoryVehicle(Inventory iinventory, EntityVehicle entityvehicle)
     {
         vehicle = entityvehicle;
-        if(!vehicle.guiData.isCannon) {
-            addSlot(new Slot(entityvehicle, 0, 8, 53)); /// nie dodaje slota na paliwo dla Cannons
+        if(vehicle.guiData.vehicleE != VehEnum.CANNON) {
+//            addSlot(new Slot(entityvehicle, 0, 8, 53)); /// nie dodaje slota na paliwo dla Cannons
+            addSlot(new SlotVehicle(entityvehicle, 0, 8, 53, vehicle.getTypeE(), SlotEnum.FUEL)); /// nie dodaje slota na paliwo dla Cannons
         }
         int i = 1;
         for(int j = 0; j < vehicle.guiData.numCargoSlots; j++)
         {
-            addSlot(new Slot(entityvehicle, i, 80 + j * 18, 18)); /// dodawanie SLOTÓW cargo
+//            addSlot(new Slot(entityvehicle, i, 80 + j * 18, 18)); /// dodawanie SLOTÓW cargo
+            addSlot(new SlotVehicle(entityvehicle, i, 80 + j * 18, 18, vehicle.getTypeE(), SlotEnum.CARGO)); /// dodawanie slotów cargo
             i++;
         }
 
         for(int k = 0; k < vehicle.guiData.numBulletSlots; k++)
         {
-            addSlot(new SlotBullets(entityvehicle, i, 80 + k * 18, 36));
+//            addSlot(new SlotBullets(entityvehicle, i, 80 + k * 18, 36)); /// dodawanie slotów bullets
+            addSlot(new SlotVehicle(entityvehicle, i, 80 + k * 18, 36, vehicle.getTypeE(), SlotEnum.BULLET)); /// dodawanie slotów bullets
             i++;
         }
 
         for(int l = 0; l < vehicle.guiData.numShellSlots; l++)
         {
-            addSlot(new SlotShells(entityvehicle, i, 80 + l * 18, 54));
+//            addSlot(new SlotShells(entityvehicle, i, 80 + l * 18, 54)); /// dodawanie slotów bombs
+            addSlot(new SlotVehicle(entityvehicle, i, 80 + l * 18, 54, vehicle.getTypeE(), SlotEnum.BOMB)); /// dodawanie slotów bombs
             i++;
         }
 
@@ -60,8 +65,11 @@ public class InventoryVehicle extends ScreenHandler
         return vehicle.canPlayerUse(entityplayer);
     }
 
-    private EntityVehicle vehicle;
-//
+    private final EntityVehicle vehicle;
+
+    /// Tutaj kwestia - Pojazd sychronizuje te dane sam z siebie bo addFuel - zawarte w vehicleType.
+    /// samo FUel jest dataTrackerze - bo klient musi wiedzieć czy może ograć głos silnika.
+
 //    private int animalFuel;
 ////    private int fuelDuration;
 //

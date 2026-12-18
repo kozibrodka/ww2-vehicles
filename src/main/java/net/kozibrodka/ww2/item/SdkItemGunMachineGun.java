@@ -39,6 +39,7 @@ public class SdkItemGunMachineGun extends SdkItemGun {
 
     @Override
     public SdkEntityBullet getBulletEntity(World world, Entity entity, float f, float f1, float f2, float f3, float f4) {
+        System.out.println("daje kile");
         return new TankBulletMachineGun(world, entity, this, f, f1, f2, f3, f4);
     }
 
