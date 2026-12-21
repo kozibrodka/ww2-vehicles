@@ -27,7 +27,6 @@ import java.util.Objects;
 public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpawnDataProvider
 {
 
-
     public EntityVehicle mother;
     public SeatEnum seatTypeE;
 
@@ -38,17 +37,11 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
     public double playerYOffset;
     public boolean receivedP = false;
 
-    //TODO prawdopodobnie klasa Interface PassSeats potrzebna?
-    // TODO ENUM TYPE dla Typu MAtki - aby zostawić jendą klase PassSeat. (Enum.CAR/TANK/PLANE)
-
     public EntityPassengerSeat(World world)
     {
         super(world);
         blocksSameBlockSpawning = true;
-//        setBoundingBoxSpacing(0.8F, 1.0F);
         setBoundingBoxSpacing(0.7F, 0.7F);
-//        standingEyeHeight = height / 2.0F - 0.17F;
-//        standingEyeHeight = 0;
         standingEyeHeight = height/2.0F;
         velocityX = 0.0D;
         velocityY = 0.0D;

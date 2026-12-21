@@ -2,6 +2,7 @@ package net.kozibrodka.ww2.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.loader.api.FabricLoader;
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.entity.bullet.BombEnum;
 import net.kozibrodka.ww2.entity.bullet.RocketEnum;
@@ -37,7 +38,7 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
 
     public EntityPlaneNew(World world)
     {
-        super(world);
+        super(world); //TODO wyczyść zbędne
         boatRockDirection = 1;
         blocksSameBlockSpawning = true;  //prevententityfromspawn
         ignoreFrustumCull = true; //ignoreFrustumCheck
@@ -80,9 +81,7 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         prevY = d1;
         prevZ = d2;
         engineType = WW2Utils.verifyEngineTier(engineTier, VehEnum.PLANE);
-
         cargoItems = new ItemStack[inventorySize];
-//        cargoItems[0] = new ItemStack(ww2Parts.planeFuel, 64, 0); ///DEBUG
         health = planeType.MAX_HEALTH;
     }
 
@@ -148,7 +147,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
                 world.addParticle(s, d, d1, d2, d3, d4, d5);
             }
         }
-
     }
 
     public void hurtAnimation(int damage)
@@ -534,28 +532,10 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         rotationRoll += velocityRoll;
         setRotation(yaw, pitch);
 
-        /// Co to kurwa jest??? //TODO
-        List list = world.getEntities(this, boundingBox.expand(0.2D, 0.0D, 0.2D));
-        if(list != null && !list.isEmpty())
-        {
-            for (Object o : list) {
-                Entity entity = (Entity) o;
-                boolean flag = true;
-                for (int l1 = 0; l1 < planeType.numPassengers; l1++) {
-                    if (entity == seats[l1] || seats[l1].passenger != null && entity == seats[l1].passenger) {
-                        flag = false;
-                    }
-                }
+        /// Handling Collision
+        updateEntityCollisionList();
 
-                if (flag && entity != passenger && entity.isPushable() && (entity instanceof EntityPlaneNew)) {
-                    entity.onCollision(this);
-                }
-                if (entity != passenger && entity.isPushable()) {
-                    handleCollision(entity);
-                }
-            }
-        }
-
+        /// Jakiś ala RAMMING SYSTEM dla Plane ---
         if(passenger != null && getPrevSpeed() - getSpeed() > COLLISION_MIN)
         {
             if(lastCollidedEntity != null && !(lastCollidedEntity instanceof ItemEntity))
@@ -578,6 +558,12 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         prevMotionX = velocityX;
         prevMotionY = velocityY;
         prevMotionZ = velocityZ;
+
+        if(!spawnedSeats){ /// Pass-Seat Spawn
+            spawnedSeats = true;
+            this.seats = new EntityPassengerSeat[planeType.numPassengers];
+            addPassengerSeats();
+        }
 
         if(mod_Vehicles.ww2Glass.dev_donfig.debugCarPitch){
             devDebugTick();
@@ -669,31 +655,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         }
     }
 
-    public void handleCollision(Entity entity)
-    {
-        if(entity.passenger != this && entity.vehicle != this)
-        {
-            lastCollidedEntity = entity;
-        }
-    }
-
-    @Override
-    public void onCollision(Entity entity)
-    {
-        if(entity.passenger == this || entity.vehicle == this)
-        {
-            return;
-        }
-        for(int i = 0; i < planeType.numPassengers; i++)
-        {
-            if(entity == seats[i] || seats[i].passenger != null && entity == seats[i].passenger)
-            {
-                return;
-            }
-        }
-
-        super.onCollision(entity);
-    }
 
     @Override
     public double getPassengerRidingHeight()
@@ -722,7 +683,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     protected void writeNbt(NbtCompound nbttagcompound)
     {
         super.writeNbt(nbttagcompound);
-
         nbttagcompound.putFloat("RotationYaw", yaw);
         nbttagcompound.putString("Type", planeType.name);
     }
@@ -749,57 +709,37 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     @Override
     public boolean interact(PlayerEntity entityplayer)
     {
-        if(world.isRemote){
-            if(!(passenger != null && passenger != entityplayer))
-            {
-                SdkItemCustomUseDelay.doNotUseThisTick = world.getTime();
-            }
-            return true;
-        }
-
         /// BlowTorch w interaction do wyjanbania do klasy Itema //todo
-        if(entityplayer.getHand() != null && entityplayer.getHand().itemId == ww2Parts.planeBlowTorch.id)
-        {
-            if(health > 0 && health < planeType.MAX_HEALTH)
-            {
-                world.playSound(this, "ww2:blowtorch", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-                health = Math.min(health + 10, planeType.MAX_HEALTH);
-                entityplayer.swingHand();
-                entityplayer.getHand().damage(1, entityplayer);
-                if(entityplayer.getHand().getDamage() <= 0)
-                {
-                    entityplayer.inventory.main[entityplayer.inventory.selectedSlot] = null;
+        if(FabricLoader.getInstance().isDevelopmentEnvironment()) {
+            if (entityplayer.getHand() != null && entityplayer.getHand().itemId == ww2Parts.planeBlowTorch.id) {
+                if (health > 0 && health < planeType.MAX_HEALTH) {
+                    world.playSound(this, "ww2:blowtorch", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+                    health = Math.min(health + 10, planeType.MAX_HEALTH);
+                    entityplayer.swingHand();
+                    entityplayer.getHand().damage(1, entityplayer);
+                    if (entityplayer.getHand().getDamage() <= 0) {
+                        entityplayer.inventory.main[entityplayer.inventory.selectedSlot] = null;
+                    }
                 }
-            }
-            return true;
-        }
-
-        if(passenger != null && passenger != entityplayer)
-        {
-            return true;
-        }
-        if(passenger == null)
-        {
-            SdkItemCustomUseDelay.doNotUseThisTick = world.getTime();
-            if(currentBombE.ordinal() == 0){
-                currentBombE = getFirstAmmo(currentBombE);
-                broadcastEventAmmoChange(currentBombE, currentBombE.ordinal());
-                //TODO funkcja uniwersalna - checkAmmoOnWejściedoPojazdu - i przenieś potem interacta do Vehicle.
-            }
-            if(currentRocketE.ordinal() == 0){
-                currentRocketE = getFirstAmmo(currentRocketE);
-                broadcastEventAmmoChange(currentRocketE, currentRocketE.ordinal());
-                //TODO funkcja uniwersalna - checkAmmoOnWejściedoPojazdu - i przenieś potem interacta do Vehicle.
-            }
-            entityplayer.setVehicle(this);
-            occupySeatsWithPupils(entityplayer);
-            if(SdkEnvTool.isEnvServ()) {
-                PacketHelper.sendToAllTracking(this, new PassengerEnterPacket(this.id, entityplayer.name));
+                return true;
             }
         }
-        return true;
+        return super.interact(entityplayer);
     }
 
+    @Override
+    public void checkAmmoBeforeBeingMounted() {
+        if(currentBombE.ordinal() == 0){
+            currentBombE = getFirstAmmo(currentBombE);
+            broadcastEventAmmoChange(currentBombE, currentBombE.ordinal());
+        }
+        if(currentRocketE.ordinal() == 0){
+            currentRocketE = getFirstAmmo(currentRocketE);
+            broadcastEventAmmoChange(currentRocketE, currentRocketE.ordinal());
+        }
+    }
+
+    @Override
     public void occupySeatsWithPupils(PlayerEntity player){
         Box searchBox = Box.createCached(x, y, z, x, y, z).expand(16.0D, 4.0D, 16.0D);
         List<WolfEntity> wolves = world.collectEntitiesByClass(WolfEntity.class, searchBox);
@@ -826,19 +766,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
             }
         }
     }
-
-    @Override
-    public boolean canPlayerUse(PlayerEntity entityplayer)
-    {
-        if(dead)
-        {
-            return false;
-        } else
-        {
-            return entityplayer.getSquaredDistance(this) <= 64D;
-        }
-    }
-
 
     public void fireKey() {
         if(shootDelay <= 0 && planeType.hasGuns && mod_Vehicles.ww2Glass.gameplay.bullets_enabled)
@@ -880,14 +807,14 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
 
     @Override
     public void exitKey(PlayerEntity entityplayer) {
-        passenger.setVehicle(null);
+        passenger.setVehicle(null); //TODO przenieś do Vehicle
         broadcastEventExit();
         exitWithPupils(entityplayer);
     }
 
     @Override
     public void bombKey() {
-        if(bombDelay > 0 || !planeType.hasBombs || !mod_Vehicles.ww2Glass.gameplay.bombs_enabled) {return;}
+        if(bombDelay > 0 || !planeType.hasBombs || !mod_Vehicles.ww2Glass.gameplay.bombs_enabled || currentBombE == BombEnum.NULL) {return;}
 
         int ammoStackIndex = getStackIndexFromBombSlots(getAmmoID(currentBombE));
         if(ammoStackIndex == 0) {return;}
@@ -903,44 +830,27 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         bombDelay = planeType.planeBombDelay;
     }
 
-
     @Override
     public void rocketKey() {
-        if(rocketDelay <= 0 && planeType.hasRockets && mod_Vehicles.ww2Glass.gameplay.bullets_enabled)
-        {
+        if(rocketDelay > 0 || !planeType.hasRockets || !mod_Vehicles.ww2Glass.gameplay.bullets_enabled || currentRocketE == RocketEnum.NULL) {return;}
+
             for(int a = 0; a < planeType.numBarrels; a++)
             {
-//                int ammoStackIndex = getStackIndexFromCargoSlots(ww2Parts.bullet.id);
-                int ammoStackIndex = 0;
-                boolean isAP = false;
-                for(int p1 = 1; p1 < slots_FirstBullet; p1++) /// Na razie tylko - gówno kod stary.
-                {
-                    if(cargoItems[p1] != null && cargoItems[p1].itemId == ww2Parts.rocketAircraft.id)
-                    {
-                        ammoStackIndex = p1;
-                    }
-                    if(cargoItems[p1] != null && cargoItems[p1].itemId == ww2Parts.rocketAircraftPanzer.id)
-                    {
-                        ammoStackIndex = p1;
-                        isAP = true;
-                    }
-                }
+                int ammoStackIndex = getStackIndexFromBombSlots(getAmmoID(currentRocketE));
+                if(ammoStackIndex == 0) {return;}
 
-                if(ammoStackIndex != 0){
-                    Vec3d ved3d = getModelPointRoll(-planeType.barrelX[a], planeType.barrelY[a], -planeType.barrelZ[a]);
-                    if(isAP){
-                        ((SdkItemGun)gunRocketAircraftPanzer.getItem()).onItemRightClickEntity(gunAircraft, world, this, (float) ved3d.x, (float) ved3d.y,(float) ved3d.z, 90F, 0.0F, a);
-                    }else{
-                        ((SdkItemGun)gunRocketAircraft.getItem()).onItemRightClickEntity(gunAircraft, world, this, (float) ved3d.x, (float) ved3d.y,(float) ved3d.z, 90F, 0.0F, a);
-                    }
-                    rocketDelay = planeType.planeRocketDelay;
-                    removeStack(ammoStackIndex, 1);
-                    if(planeType.alternatingFire){
-                        planeType.barrelZ[a] = -planeType.barrelZ[a];
-                    }
+                Vec3d ved3d = getModelPointRoll(-planeType.barrelX[a], planeType.barrelY[a], -planeType.barrelZ[a]);
+                if(currentRocketE == RocketEnum.AP){
+                    ((SdkItemGun)gunRocketAircraftPanzer.getItem()).onItemRightClickEntity(gunAircraft, world, this, (float) ved3d.x, (float) ved3d.y,(float) ved3d.z, 90F, 0.0F, a);
+                }else{
+                    ((SdkItemGun)gunRocketAircraft.getItem()).onItemRightClickEntity(gunAircraft, world, this, (float) ved3d.x, (float) ved3d.y,(float) ved3d.z, 90F, 0.0F, a);
+                }
+                rocketDelay = planeType.planeRocketDelay;
+                removeStack(ammoStackIndex, 1);
+                if(planeType.alternatingFire){
+                    planeType.barrelZ[a] = -planeType.barrelZ[a];
                 }
             }
-        }
     }
     /// todo wartosci
     @Override
@@ -951,17 +861,10 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     public float getDmgReduce() {return 0;}
     @Override
     public float getDmgBroken() {return 0;}
-
     @Override
-    public String getAmmoName() {
-        return currentRocketE.hudName;
-    }
-
+    public String getAmmoName() {return currentRocketE.hudName;}
     @Override
-    public String getBombName() {
-        return currentBombE.hudName;
-    }
-
+    public String getBombName() {return currentBombE.hudName;}
     @Override
     public boolean canPassengerUseGun() {return false;}
     @Override
@@ -1017,9 +920,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     }
 
 
-
-
-
 //    public RotatedAxes axes;
 
     public int boatCurrentDamage;
@@ -1051,13 +951,13 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     public ItemStack gunAircraft;
     public ItemStack gunRocketAircraft;
     public ItemStack gunRocketAircraftPanzer;
+    public boolean spawnedSeats;
     public EntityPassengerSeat seats[];
     private double motionG;
     public float velocityYaw;
     public float velocityPitch;
     public float velocityRoll;
     public PlaneTypeNew planeType;
-    public Entity lastCollidedEntity;
     public double prevMotionX;
     public double prevMotionY;
     public double prevMotionZ;

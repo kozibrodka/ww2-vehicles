@@ -3,12 +3,14 @@ package net.kozibrodka.ww2.properties.plane;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.kozibrodka.sdk_api.utils.SdkEnvTool;
+import net.kozibrodka.ww2.entity.SeatEnum;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.model.plane.ModelClassic_DevFokker;
 import net.kozibrodka.ww2.model.plane.ModelFokker_125;
 import net.kozibrodka.ww2.properties.ContentEnum;
 import net.kozibrodka.ww2.properties.NationEnum;
+import net.kozibrodka.ww2.properties.PassengerSeatData;
 import net.kozibrodka.ww2.properties.Plane_properties;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -32,6 +34,11 @@ public class PropertiesClassic_DevFokker extends Plane_properties {
         slopedPitch = 0;
         contentE = ContentEnum.CLASSIC;
         nationE = NationEnum.DEV;
+
+        numPassengers = 2;
+        passengerSeats = new PassengerSeatData[numPassengers];
+        passengerSeats[0] = new PassengerSeatData(0,200, 37, 200, SeatEnum.PLANE); /// Przód(x), Prawo(z) = wartość na plus
+        passengerSeats[1] = new PassengerSeatData(1,-200, 37, 200, SeatEnum.PLANE);
 
         planeShootDelay = 4;
         planeRocketDelay = 8;
@@ -98,8 +105,6 @@ public class PropertiesClassic_DevFokker extends Plane_properties {
         playerXOffset = -37; /// Przód(x), Prawo(z) = wartość na plus 6
         playerYOffset = -62; // og 2,  dodałem 4 bo - .275F
         playerZOffset = 0;
-
-        numPassengers = 0;
 
         renderXoffset = 0F;
 //        renderYoffset = -0.09F;

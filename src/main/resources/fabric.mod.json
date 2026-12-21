@@ -27,7 +27,8 @@
       "net.kozibrodka.ww2.events.PacketListener"
     ],
     "stationapi:event_bus_client": [
-      "net.kozibrodka.ww2.events.TextureListener"
+      "net.kozibrodka.ww2.events.TextureListener",
+      "net.kozibrodka.ww2.events.json.init.UnbakedModelListener"
     ],
     "stationapi:event_bus_server": [
 

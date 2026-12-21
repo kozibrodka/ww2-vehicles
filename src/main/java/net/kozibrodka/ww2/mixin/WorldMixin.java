@@ -3,6 +3,7 @@ package net.kozibrodka.ww2.mixin;
 import net.kozibrodka.ww2.entity.EntityPassengerSeat;
 import net.kozibrodka.ww2.entity.EntityTruck;
 import net.kozibrodka.ww2.entity.EntityTank;
+import net.kozibrodka.ww2.entity.EntityVehicle;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
@@ -72,27 +73,38 @@ public class WorldMixin{
 
     @Unique
     public boolean shouldConsider(Entity movingEntity, Entity objectEntity){
-        /// Alpha version of this code, rewrite later
-        if(movingEntity instanceof EntityTruck){
-            if(objectEntity instanceof EntityPassengerSeat passSeat && passSeat.mother == movingEntity){
-                return false;
-            }
-            if(objectEntity instanceof ItemEntity){
-                return false;
-            }
-            if(objectEntity instanceof LivingEntity livin && livin.vehicle instanceof EntityPassengerSeat passSeat2 && passSeat2.mother == movingEntity){
-                return false;
-            }
-            if(objectEntity == movingEntity.passenger){
-                return false;
-            }
-        }
-        if(movingEntity instanceof EntityTank){
-            if(objectEntity == movingEntity.passenger || objectEntity instanceof ItemEntity){
-                return false;
-            }
+        /// Beta Version of code - optymize later?
+        if(movingEntity instanceof EntityVehicle sdkVehicle){
+            if(objectEntity instanceof ItemEntity){return false;} /// Itemy
+            if(objectEntity == sdkVehicle.passenger){return false;} /// Własny Pasażer
+            if(objectEntity instanceof EntityPassengerSeat seat && seat.mother == sdkVehicle){return false;} /// Własny PassSeat
+            if(objectEntity.vehicle instanceof EntityPassengerSeat seat && seat.mother == sdkVehicle){return false;} /// Pasażer Własnego PassSeata
+//            if(objectEntity == sdkVehicle.passenger.passenger){return false;} /// Pasażer Własnego Pasażera - to daje nulla
+            /// nie biorę pod uwagę np. Ptaka siedzącego na głowie Entity który siedzi na passSeat...
         }
         return true;
+
+//        /// Alpha version of this code, rewrite later
+//        if(movingEntity instanceof EntityTruck){
+//            if(objectEntity instanceof EntityPassengerSeat passSeat && passSeat.mother == movingEntity){
+//                return false;
+//            }
+//            if(objectEntity instanceof ItemEntity){
+//                return false;
+//            }
+//            if(objectEntity instanceof LivingEntity livin && livin.vehicle instanceof EntityPassengerSeat passSeat2 && passSeat2.mother == movingEntity){
+//                return false;
+//            }
+//            if(objectEntity == movingEntity.passenger){
+//                return false;
+//            }
+//        }
+//        if(movingEntity instanceof EntityTank){
+//            if(objectEntity == movingEntity.passenger || objectEntity instanceof ItemEntity){
+//                return false;
+//            }
+//        }
+//        return true;
     }
 
 

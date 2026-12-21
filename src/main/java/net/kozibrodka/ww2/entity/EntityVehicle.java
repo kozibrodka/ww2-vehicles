@@ -2,26 +2,33 @@ package net.kozibrodka.ww2.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.kozibrodka.sdk_api.utils.SdkEnvTool;
+import net.kozibrodka.sdk_api.utils.SdkItemCustomUseDelay;
 import net.kozibrodka.sdk_api.utils.SdkVehicle;
 import net.kozibrodka.sdk_api.utils.VehEnum;
+import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.gui.InventoryVehicle;
+import net.kozibrodka.ww2.network.PassengerEnterPacket;
 import net.kozibrodka.ww2.properties.*;
 import net.kozibrodka.ww2.utils.WW2Utils;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.gui.screen.container.GuiHelper;
+import net.modificationstation.stationapi.api.network.packet.PacketHelper;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.Namespace;
 import net.modificationstation.stationapi.api.util.math.Vec3d;
 
+import java.util.List;
 
-//TODO ta klasa może implementować SDKVehicle... - wtedy Pass seat będzie miało łatwiej. - stopniowo zwiększać udział tej klasy.
 public abstract class EntityVehicle extends Entity implements Inventory, SdkVehicle {
 
     public EntityVehicle(World world) {
@@ -35,6 +42,8 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public int engineType;
     /// Common Data
     public float rotationRoll;
+    public Entity lastCollidedEntity;
+    public int numberOfSeats = 0;
     /// Gui stuff
     public VehicleData guiData;
     public int vehicleFuel;
@@ -47,13 +56,14 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public int slots_FirstShell;
     public int slots_Last;
 
-    /// INIT DATA ------------------------------------------------------------------------------------------------------------------------------
+    /// INIT DATA ----------------------------------------------------------------------------------------------------------------------------------------------------------------
     public void setDataFromTruck(TruckType truckType){
         guiData = new VehicleData(truckType.longName, truckType.numCargoSlots, truckType.numBulletSlots, truckType.numShellSlots, truckType.vehicleFuelAdd, VehEnum.TRUCK);
         slots_FirstBullet = guiData.numCargoSlots + 1;
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
+        numberOfSeats = truckType.numPassengers;
     }
 
     public void setDataFromTank(TankType tankType){
@@ -78,8 +88,9 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
+        numberOfSeats = planeType.numPassengers;
     }
-    /// INVENTORY ------------------------------------------------------------------------------------------------------------------------------
+    /// INVENTORY ----------------------------------------------------------------------------------------------------------------------------------------------------------------
     public int getBurnTimeRemainingScaled(int i)
     {
         return (vehicleFuel * i) / guiData.vehicleFuelAdd;
@@ -102,44 +113,84 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         return cargoItems[i];
     }
 
+//    @Override
+//    public ItemStack removeStack(int i, int j)
+//    {
+//        if(cargoItems[i] != null)
+//        {
+//            if(cargoItems[i].count <= j)
+//            {
+//                ItemStack itemstack = cargoItems[i];
+//                cargoItems[i] = null;
+//                System.out.println("usuwam Stack");
+//                checkAmmoPresence();
+//                return itemstack;
+//            }
+//            ItemStack itemstack1 = cargoItems[i].split(j);
+//            if(cargoItems[i].count == 0)
+//            {
+//                cargoItems[i] = null;
+//            }
+//            return itemstack1;
+//        } else
+//        {
+//            return null;
+//        }
+//    }
+//
+//    @Override
+//    public void setStack(int i, ItemStack itemstack)
+//    {
+//        cargoItems[i] = itemstack;
+//        if(itemstack != null && itemstack.count > getMaxCountPerStack())
+//        {
+//            itemstack.count = getMaxCountPerStack();
+//        }
+//        if(itemstack != null && itemstack.itemId == 263 && i == 0 && passenger != null && (passenger instanceof PlayerEntity))
+//        { /// cargo slots paliwko za 1wszym razem, 263 to pewnie węgiel.
+////            ((PlayerBase)passenger).increaseStat(mod_Planes.startPlane, 1); //TODO: achievementsy - overrite setStack dla poszczególnych, daj super() i dodaj kod achievementa
+//        }
+//        if(itemstack != null && !world.isRemote){
+//            checkAmmoPresence();
+//        }
+//    }
+
+/// wyczyszczone do testu najpierw - żeby nie było faila jakiegoś.
     @Override
-    public ItemStack removeStack(int i, int j)
-    {
-        if(cargoItems[i] != null)
-        {
-            if(cargoItems[i].count <= j)
-            {
-                ItemStack itemstack = cargoItems[i];
-                cargoItems[i] = null;
-                System.out.println("usuwam Stack");
-                checkAmmoPresence();
-                return itemstack;
-            }
-            ItemStack itemstack1 = cargoItems[i].split(j);
-            if(cargoItems[i].count == 0)
-            {
-                cargoItems[i] = null;
-            }
-            return itemstack1;
-        } else
-        {
+    public ItemStack removeStack(int slot, int amount) {
+        ItemStack currentStack = cargoItems[slot];
+        if (currentStack == null) {
             return null;
         }
+
+        if (currentStack.count <= amount) {
+            cargoItems[slot] = null;
+            System.out.println("usuwam Stack");
+            checkAmmoPresence();
+            return currentStack;
+        }
+
+        return currentStack.split(amount);
     }
 
     @Override
-    public void setStack(int i, ItemStack itemstack)
-    {
-        cargoItems[i] = itemstack;
-        if(itemstack != null && itemstack.count > getMaxCountPerStack())
-        {
-            itemstack.count = getMaxCountPerStack();
+    public void setStack(int slot, ItemStack stack) {
+        cargoItems[slot] = stack;
+        if (stack == null) {
+            return;
         }
-        if(itemstack != null && itemstack.itemId == 263 && i == 0 && passenger != null && (passenger instanceof PlayerEntity))
-        { /// cargo slots paliwko za 1wszym razem, 263 to pewnie węgiel.
-//            ((PlayerBase)passenger).increaseStat(mod_Planes.startPlane, 1); //TODO: achievementsy - overrite setStack dla poszczególnych, daj super() i dodaj kod achievementa
+
+        if (stack.count > getMaxCountPerStack()) {
+            stack.count = getMaxCountPerStack();
         }
-        if(itemstack != null && !world.isRemote){
+
+        if (slot == 0 && stack.itemId == 263 && passenger instanceof PlayerEntity player) {
+            /// cargo slots paliwko za 1wszym razem, 263 to pewnie węgiel.
+            // TODO: achievementsy - override setStack dla poszczególnych, daj super() i dodaj kod achievementa
+            // player.increaseStat(mod_Planes.startPlane, 1);
+        }
+
+        if (!world.isRemote) {
             checkAmmoPresence();
         }
     }
@@ -164,7 +215,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     @Override
     public boolean canPlayerUse(PlayerEntity entityplayer)
     {
-        return entityplayer.getSquaredDistance(x, y, z) <= 64D;
+        return !dead && entityplayer.getSquaredDistance(x, y, z) <= 64D;
     }
 
     public int getStackIndexFromCargoSlots(int searchedItemID){ /// CARGO or ROCKETS
@@ -231,7 +282,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     }
 
     public void dropParts(String[] recipelist, ItemStack[] recipeItem){
-        int r8 = 2;
+        int r8 = 2; //todo drop Luck ?
         float f8 = 1.5F;
 
         String engineString = "A";
@@ -255,8 +306,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         }
     }
 
-
-    /// CLIENT INTERPOLATION ------------------------------------------------------------------------------------------------------------------------------
+    /// CLIENT INTERPOLATION ----------------------------------------------------------------------------------------------------------------------------------------------------------------
     @Environment(EnvType.CLIENT)
     protected int clientInterpolationSteps;
     @Environment(EnvType.CLIENT)
@@ -297,7 +347,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         clientVelocityY = y;
         clientVelocityZ = z;
     }
-    /// SDK INTERFACE ------------------------------------------------------------------------------------------------------------------------------
+    /// SDK INTERFACE ----------------------------------------------------------------------------------------------------------------------------------------------------------------
     boolean clientFORWARD = false;
     boolean clientBACK = false;
     boolean clientLEFT = false;
@@ -347,39 +397,29 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
     @Override
     public void bombKey() {}
-
     @Override
     public void rocketKey() {}
-
     @Override
     public int getPercentHealth() {return 0;}
-
     @Override
     public float getArmorFactor() {return 0;}
-
     @Override
     public float getDmgReduce() {return 0;}
-
     @Override
     public float getDmgBroken() {return 0;}
-
     @Override
     public String getAmmoName() {return "";}
-
     @Override
     public String getBombName() {return "";}
-
     @Override
     public boolean canPassengerUseGun() {return false;}
-
     @Override
     public VehEnum getTypeE() {
         return null;
     }
 
-    /// NBT DATA  ------------------------------------------------------------------------------------------------------------------------------
-    @Override
-    protected void initDataTracker() {}
+    /// NBT DATA  ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
     @Override
     protected void readNbt(NbtCompound nbt) { //TODO więcej uniwersalnych można wpisać do NBt: vehicleFuel, health, engineType.
         NbtList nbttaglist = nbt.getList("Items");
@@ -393,7 +433,6 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
                 cargoItems[k] = new ItemStack(nbttagcompound1);
             }
         }
-
         health = nbt.getInt("Health");
         vehicleFuel = nbt.getInt("Fuel");
         engineType = nbt.getInt("Engine");
@@ -413,18 +452,48 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
             }
         }
         nbt.put("Items", nbttaglist);
-
         nbt.putInt("Health", health);
         nbt.putInt("Engine", engineType);
         nbt.putInt("Fuel", vehicleFuel);
     }
 
-
-    /// OTHER ------------------------------------------------------------------------------------------------------------------------------
+    /// INTERACT ,  HEAL  ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
     public abstract void dropVehicleItemAndDissapear();
 
-    /// ENUM AMMO LOGIC -------------------------------------------------------------------------------------------------------------------------------
+    public void occupySeatsWithPupils(PlayerEntity player) {}
+
+    public void checkAmmoBeforeBeingMounted() { /// for Ammo checks
+    }
+
+    @Override
+    public boolean interact(PlayerEntity entityplayer)
+    {
+        if(world.isRemote){
+            if(!(passenger != null && passenger != entityplayer))
+            {
+                SdkItemCustomUseDelay.doNotUseThisTick = world.getTime();
+            }
+            return true;
+        }
+        if(passenger != null && passenger != entityplayer)
+        {
+            return true;
+        }
+        if(passenger == null)
+        {
+            SdkItemCustomUseDelay.doNotUseThisTick = world.getTime();
+            checkAmmoBeforeBeingMounted();
+            entityplayer.setVehicle(this);
+            occupySeatsWithPupils(entityplayer);
+            if(SdkEnvTool.isEnvServ()) {
+                PacketHelper.sendToAllTracking(this, new PassengerEnterPacket(this.id, entityplayer.name));
+            }
+        }
+        return true;
+    }
+
+    /// ENUM AMMO LOGIC -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
     public abstract void checkAmmoPresence();
 
@@ -514,7 +583,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         return type;
     }
 
-    /// TRIGONOMETRY -------------------------------------------------------------------------------------------------------------------------------
+    /// TRIGONOMETRY -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
     /// Pola pomocnicze do cache'owania trygonometrii
     private double cachedYaw, cachedPitch, cachedRoll;
@@ -584,4 +653,78 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
         return new Vec3d(worldX, worldY, worldZ);
     }
+
+    /// COLLISIONS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    public void updateEntityCollisionList(){ /// Handling Collisions
+        List list = world.getEntities(this, boundingBox.expand(0.2D, 0.0D, 0.2D));
+        if(list != null && !list.isEmpty()) {
+            for (Object o : list) {
+                Entity entity = (Entity) o;
+                if (entity != passenger && entity.isPushable()) {
+                    handleCollision(entity);
+                }
+            }
+        }
+    }
+
+    /// Co robię z entity którego wykryłem w pętli world.getEntities(this, myBox+);
+    public void handleCollision(Entity otherEntity){
+        // this.passenger, this - nigdy nie wchodzą jako otherEntity.
+
+        if(otherEntity instanceof EntityPassengerSeat seat && seat.mother == this || otherEntity.vehicle instanceof EntityPassengerSeat seat2 && seat2.mother == this){
+            return; /// wstępne wykluczenie własnych seats oraz ich pasażerów.
+        }
+        lastCollidedEntity = otherEntity; // do wyliczeń Kraksy (nagłe zmniejszenie prędkości, potrącenie lub kolizja)
+
+        if(otherEntity instanceof LivingEntity){
+            return; /// Tutaj zapogiegam odpalania onCollision w otherEntity (ono odpali onCollision u siebie i przesunie mnie)
+        }
+        otherEntity.onCollision(this);
+    }
+
+    @Override
+    public void onCollision(Entity otherEntity) {
+        if (!shouldCollideWith(otherEntity)) {return;} /// wykluczenia ogólne
+        double deltaX = otherEntity.x - this.x;
+        double deltaZ = otherEntity.z - this.z;
+        double maxAxisDistance = MathHelper.absMax(deltaX, deltaZ);
+
+        if (maxAxisDistance >= 0.01D) {
+            double sqrtDistance = MathHelper.sqrt(maxAxisDistance); // Normalizacja wektora względem pierwiastka z maksymalnej osi (specyfika fizyki MC Beta)
+            double pushX = deltaX / sqrtDistance;
+            double pushZ = deltaZ / sqrtDistance;
+
+            double distanceMultiplier = 1.0D / sqrtDistance; // Skalowanie siły odpychania (im bliżej środków bytów, tym mocniejsze odbicie, max 1.0)
+            if (distanceMultiplier > 1.0D) {
+                distanceMultiplier = 1.0D;
+            }
+            pushX *= distanceMultiplier;
+            pushZ *= distanceMultiplier;
+
+            pushX *= 0.05F; // Bazowa siła odpychania i opór pojazdu
+            pushZ *= 0.05F;
+            pushX *= 1.0F - this.pushSpeedReduction;
+            pushZ *= 1.0F - this.pushSpeedReduction;
+
+            if (!(otherEntity instanceof LivingEntity)) { /// Lista kto NIE może przesuwać Pojazdu. np. Gracz nie przesunie Pojazdu
+                this.addVelocity(-pushX, 0.0F, -pushZ);
+            }
+            if (!(otherEntity instanceof SdkVehicle sdkVehicle && sdkVehicle.getTypeE() == VehEnum.TANK)) { /// Lista czego pojazd nie przesunie. czołg niepopychalny.
+                otherEntity.addVelocity(pushX, 0.0F, pushZ);
+            }
+            /// NA TEN MOMENT BRAK LIST - possible future add
+        }
+    }
+
+    public boolean shouldCollideWith(Entity otherEntity){
+        if(otherEntity.vehicle == this || otherEntity instanceof EntityPassengerSeat || otherEntity.vehicle instanceof EntityPassengerSeat){
+            return false; /// Aktualnie CAŁKOWITE wykluczenie passSeats (być może będą potrzebne zmiany po wprowadzeniu collisionBoxes - na wzór handleCollision dokładniejszego sprawdzania)
+        }else{
+            return true;
+        }
+    }
+
+    /// PASSENGER SEATS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 }

@@ -4,6 +4,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.glasslauncher.mods.gcapi3.api.ConfigRoot;
 import net.kozibrodka.ww2.block.BlockPlaneWorkbench;
 import net.kozibrodka.ww2.events.glasscfg.VehiclesCFG;
+import net.kozibrodka.ww2.events.json.ItemModelRegistry;
 import net.kozibrodka.ww2.item.*;
 import net.kozibrodka.ww2.properties.*;
 import net.kozibrodka.ww2.properties.cannon.Properties_Bofors;
@@ -157,9 +158,13 @@ public class mod_Vehicles {
             planeMappingNew.put(planetypenew.name, planetypenew);
             if(planetypenew.nationE != NationEnum.DEV || DEV_ENV) {
                 planetypenew.przedmiot = new ItemPlaneNew(Identifier.of(MOD_ID, planetypenew.name), planetypenew.name).setTranslationKey(MOD_ID, planetypenew.name).setMaxCount(1);
+                ItemModelRegistry.registerJsonVehicleIcons(Identifier.of(MOD_ID, planetypenew.name), Identifier.of(MOD_ID, "item/icon/plane/"+planetypenew.name));
             }
             /// GENERATOR ITEMÓW JSON ++++ haha.
         }
+
+//        ItemModelRegistry.registerJsonVehicleIcons(Identifier.of(mod_Vehicles.MOD_ID, "DevFokker"), Identifier.of(mod_Vehicles.MOD_ID, "item/icon/plane/Fokker"));
+
 
         if(DEV_ENV) { //TODO funkcjonalność klucza w klasie ITemu, nie pojazdu. - nie zaimpolementowane w pełni
             wrenchGoldDebug = new GoldWrenchDev(Identifier.of(MOD_ID, "wrenchGoldDebug")).setTranslationKey(MOD_ID, "wrenchGoldDebug");

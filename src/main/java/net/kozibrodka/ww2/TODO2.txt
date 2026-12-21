@@ -1,12 +1,13 @@
 plik todo stworzony przed integracją PLANES. do wypełniania na bieżąco.
  * remove standingOKOfrom Props.! - done dla planes jedynie
 
-//todo next:
-* rockets dokończ logike
-* passSeats plane dokończ
-* przenieś do Vehicle - interract i rozbij na metody. -> daj leczenie tylko w Dev Enviroment na razie może?
-* może kolizje udało by się przenieść? - imo po premierze?
-*** AUTO-GEN Json Files for Icons!
+* przenieś do Vehicle - "interract" i rozbij na metody. -> daj leczenie tylko w Dev Enviroment na razie może? - done dla samolotu
+* może kolizje udało by się przenieść? - done dla plane
+* AUTO-GEN Json Files for Icons! - done for planes, need names change in future.
+
+** przenieś pupils Logic + passSeats do VehicleClass //todo next task
+** PLANE - osobny klawisz na reload Rocketsów bo syf się zrobił. + DEBUG rockets bo nie działa
+** landVehicle potem? - wpierw wyczyszczenie klas Car/Tank/Cannon pewnie...
 
 
  *  /// DOCELOWO ZREZYGNOWAĆ Z .onItemRightClickEntity (dla MG vehicles) - dać system jak w czołgu ale przekazuj EnumBulletType (AP,HE) i na tej podstawie konstruktor entity ustawia odpowiednie propsy.

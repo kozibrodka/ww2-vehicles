@@ -266,6 +266,7 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         return true;
     }
 
+    @Override
     public void occupySeatsWithPupils(PlayerEntity player){
         List list = world.collectEntitiesByClass(WolfEntity.class, Box.createCached(x, y, z, x + 1.0D, y + 1.0D, z + 1.0D).expand(16D, 4D, 16D));
         Iterator iterator = list.iterator();
@@ -467,9 +468,8 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
                     handleCollision(entity);
                 }
             }
-
         }
-        /// Collision with living - Ramming
+        /// Collision with living - Ramming     - hmmm ITEMY też można by "przekopywać"????
         if(passenger != null && lastCollidedEntity instanceof LivingEntity){
             /// todo, przy określonej wielkości entity jakieś konsekwencje dla samochodu (dmg, spowolnienie)? DMG przy Crash - maksymalnie tyle samo co w zwykłej na ten moment - lekko dziwny system.
             //TODO:  Podbicie Gracza jest pobugowane, czasami wywala w kosmos, czasami za lekko - z tym zawsze były problemy (żyrafa for example)
