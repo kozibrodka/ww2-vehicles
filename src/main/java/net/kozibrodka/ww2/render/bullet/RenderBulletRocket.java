@@ -7,9 +7,9 @@ import net.minecraft.entity.Entity;
 import org.lwjgl.opengl.GL11;
 
 
-public class SdkRenderBulletRocket extends EntityRenderer {
+public class RenderBulletRocket extends EntityRenderer {
 
-    public SdkRenderBulletRocket()
+    public RenderBulletRocket()
     {
     }
 

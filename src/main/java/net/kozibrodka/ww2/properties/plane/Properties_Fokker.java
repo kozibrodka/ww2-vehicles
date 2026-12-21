@@ -16,7 +16,7 @@ public class Properties_Fokker extends Plane_properties {
     {
         longName = "Fokker Dr.1";
         name = "Fokker";
-        texture = "Fokker";
+        texture = "Fokker"; //Fokker
         if(SdkEnvTool.isEnvClient()) {
             modelNew = new ModelFokker_125();
         }
@@ -29,27 +29,39 @@ public class Properties_Fokker extends Plane_properties {
         contentE = ContentEnum.CLASSIC;
         nationE = NationEnum.GERMANY;
 
-        barrelX = -48;
-        barrelY = -9;
-        barrelZ = 3;
+//        barrelX = -48;
+//        barrelY = -9;
+//        barrelZ = 3;
+        alternatingFire = true;
+        numBarrels = 1;
+        barrelX = new double[numBarrels];
+        barrelY = new double[numBarrels];
+        barrelZ = new double[numBarrels];
+        barrelX[0] = -300  /100.0D;
+        barrelY[0] = -56   /100.0D;
+        barrelZ[0] = 19    /100.0D;
+
         bombXOffset = 0;
         bombYOffset = 16;
         bombZOffset = 0;
 
-        propellerX = -29;
-        propellerY = 0; // najbliżej -0.275F , po dzieleniu przez 16. -4
-        propellerZ = 0; //og 0
+        numPropellers = 1; /// modelNew.propellerModels.length;
+        propellerX = new int[numPropellers];
+        propellerY = new int[numPropellers];
+        propellerZ = new int[numPropellers];
+        propellerX[0] = -29;  /// - wypycha w przód, + w tył. (classic_plane)
+        propellerY[0] = 0;
+        propellerZ[0] = 0;
 
-        //todo tablice, init w PlaneTYpe żeby tutaj nie musiec tworzyć 3x. tutaj samo wypełnienie danych.
+        //todo kwestia przesunięcia o renderOffset - raczej w kodzie jedynie dla Propellera - bo logika modelu Stara.
+        /// poza tym ustawić ręcznie wartośći od nowa - bo i tak są niedokładne bo nie robiłem Debuga z zatrzymaniem kul...
 
-        hasGuns = true;
-        hasBombs = true; /// og false
         planeShootDelay = 4;
-        planeBombDelay = 999;
+        planeBombDelay = 999; //999 ? po co?
 
         numCargoSlots = 0;
         numBulletSlots = 5;
-        numBombSlots = 4; /// og 0
+        numBombSlots = 0;
         numRocketSlots = 2;
         planeFuelAdd = 1000;
 
@@ -71,27 +83,13 @@ public class Properties_Fokker extends Plane_properties {
         bombSound = "ww2:bomb";
 
 //        playerYOffset = -0.3D;
-        playerXOffset = 0.0D;
-        playerYOffset = -6.0D; // og 2,  dodałem 4 bo - .275F
-        playerZOffset = 0.0D;
+        playerXOffset = 0;
+        playerYOffset = 10; // og 2,  dodałem 4 bo - .275F ///-6
+        playerZOffset = 0;
 
         numPassengers = 0;
-        if(numPassengers > 0)
-        {
-            seatsX = new int[numPassengers];
-            seatsY = new int[numPassengers];
-            seatsZ = new int[numPassengers];
-        }
-        passengerL = 0;
-        if(passengerL > 0)
-        {
-            seatsX[passengerL] = 0;
-            seatsY[passengerL] = 0;
-            seatsZ[passengerL] = 0;
-        }
 
         renderXoffset = 0F;
-//        renderYoffset = -0.09F;
         renderYoffset = -0.275F; //TODO -0.275F przesunięcie (przy wysokości 1.8 i wcześniejszym eyeHeight == 0.625)
         renderZoffset = 0F;
 

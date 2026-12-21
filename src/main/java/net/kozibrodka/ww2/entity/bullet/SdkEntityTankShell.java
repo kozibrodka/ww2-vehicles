@@ -1,4 +1,4 @@
-package net.kozibrodka.ww2.entityBullet;
+package net.kozibrodka.ww2.entity.bullet;
 
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.entity.EntityCannon;
@@ -11,7 +11,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.ClientWorld;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.network.packet.MessagePacket;
-import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
 
 import java.util.Arrays;
 
@@ -55,7 +54,7 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
         clientShootSound = tankType.cannonShootSound;
         clientExploSound = "random.explode";
         standingEyeHeight = 0.0F;
-        if(shellEnum == EntityTank.ShellType.HE){ //todo logika od dupy strony sie zrobila...
+        if(shellEnum == EntityTank.ShellType.HE){ //todo logika od dupy strony sie zrobila... - to jest poprawne podejście.
             exploPower = 4.0F;
             penetration = 0.0F;
         }else if(shellEnum == EntityTank.ShellType.AP){

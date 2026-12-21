@@ -85,8 +85,8 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         {
             if(world != null)
             {
-                PassengerSeatData passData = automobile.passengerSeats[i];
-                seats[i] = new EntityPassengerSeat(world, passData.number, -passData.offSetX, passData.offSetY, -passData.offSetZ, this);
+//                seats[i] = new EntityPassengerSeat(world, passData.number, passData.offSetX, passData.offSetY, passData.offSetZ, this, SeatEnum.LAND_VEHICLE); //todo add to data
+                seats[i] = new EntityPassengerSeat(world,this, automobile.passengerSeats[i]); //todo add to data
                 world.spawnEntity(seats[i]);
             }
         }
@@ -575,6 +575,8 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         if(SdkEnvTool.isEnvClient()){
             tickEffects(); /// Particles + Driving Sound
         }
+        /// test dla pass Seats
+        calculateTrigonometry();
     }
 
     public void tickEffects(){
@@ -649,6 +651,26 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
             dropItem(new ItemStack(automobile.przedmiot, 1, engineType), 1.5F);
         }
         markDead();
+    }
+
+    @Override
+    public void checkAmmoPresence() {
+
+    }
+
+    @Override
+    public int getAmmoID(Enum<?> type) {
+        return 0;
+    }
+
+    @Override
+    public void broadcastEventReload(Enum<?> type) {
+
+    }
+
+    @Override
+    public void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal) {
+
     }
 
     public double getMotionYaw()

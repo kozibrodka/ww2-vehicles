@@ -8,7 +8,8 @@ public enum NationEnum {
     GERMANY,
     FRANCE,
     JAPAN,
-    NONE;
+    NONE,
+    DEV;
 
 
     NationEnum(){

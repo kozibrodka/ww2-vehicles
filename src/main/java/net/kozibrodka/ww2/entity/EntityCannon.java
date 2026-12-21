@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
-import net.kozibrodka.ww2.entityBullet.ShellFactory;
+import net.kozibrodka.ww2.entity.bullet.ShellFactory;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.network.PassengerEnterPacket;
@@ -656,6 +656,21 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
     @Override
     public void checkAmmoPresence(){
         checkIfRemoved(currentShell);
+    }
+
+    @Override
+    public int getAmmoID(Enum<?> type) {
+        return 0;
+    }
+
+    @Override
+    public void broadcastEventReload(Enum<?> type) {
+
+    }
+
+    @Override
+    public void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal) {
+
     }
 
     public void checkIfRemoved(ArtShellType type){

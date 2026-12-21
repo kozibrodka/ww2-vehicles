@@ -1,6 +1,6 @@
-package net.kozibrodka.ww2.item;
+package net.kozibrodka.ww2.item.gun;
 
-import net.kozibrodka.ww2.entityBullet.SdkEntityBulletAircraft;
+import net.kozibrodka.ww2.entity.bullet.SdkEntityBulletAircraft;
 import net.kozibrodka.sdk_api.utils.SdkEntityBullet;
 import net.kozibrodka.sdk_api.utils.SdkEntityCasing;
 import net.kozibrodka.sdk_api.utils.SdkItemGun;
@@ -24,6 +24,8 @@ public class SdkItemGunAircraft extends SdkItemGun {
         soundRangeFactor = 4F;
         penetration = 3;
     }
+
+    //todo anty udage + hud
 
     @Override
     public SdkEntityBullet getBulletEntity(World world, Entity entity, float f, float f1, float f2, float f3, float f4) {

@@ -30,7 +30,7 @@ public class TruckType {
           numBulletSlots = klasa.numBulletSlots;
           numShellSlots = klasa.numShellSlots;
 
-          playerXOffset = -klasa.playerXOffset;  /// Przód(x), Prawo(y) = wartość na plus
+          playerXOffset = -klasa.playerXOffset;  /// Przód(x), Prawo(z) = wartość na plus
           playerYOffset = klasa.playerYOffset;
           playerZOffset = -klasa.playerZOffset;
           autoWidth = klasa.autoWidth;

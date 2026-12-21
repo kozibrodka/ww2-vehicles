@@ -6,21 +6,24 @@ import net.kozibrodka.ww2.properties.NationEnum;
 
 public class LoadLogic {
 
-    public boolean check_tank(ContentEnum contentEnum, NationEnum nationEnum){
-        return tankContent(contentEnum) && tankNation(nationEnum);
+    public boolean check_tank(ContentEnum contentE, NationEnum nationE){
+        return tankContent(contentE) && tankNation(nationE);
     }
 
-    public boolean tankContent(ContentEnum contentEnum){
-        return contentEnum == ContentEnum.CLASSIC && mod_Vehicles.ww2Glass.content.register_classic_tanks ||
-                contentEnum == ContentEnum.OLD && mod_Vehicles.ww2Glass.content.register_old_tanks;
+    public boolean tankContent(ContentEnum contentE){
+        return contentE == ContentEnum.CLASSIC && mod_Vehicles.ww2Glass.content.register_classic_tanks ||
+                contentE == ContentEnum.OLD && mod_Vehicles.ww2Glass.content.register_old_tanks;
     }
 
-    public boolean tankNation(NationEnum nationEnum){
+    public boolean tankNation(NationEnum nationE){
         return true; ///LOGIC not implemented
     }
 
 
-    public static boolean check_plane(ContentEnum contentEnum, NationEnum nationEnum){
+    public static boolean check_plane(ContentEnum contentE, NationEnum nationE){
+        if(nationE == NationEnum.DEV){
+            return false;
+        }
         return true;
     }
 }

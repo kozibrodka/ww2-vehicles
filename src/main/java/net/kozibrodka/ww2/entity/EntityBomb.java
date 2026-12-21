@@ -1,5 +1,7 @@
 package net.kozibrodka.ww2.entity;
 
+import net.kozibrodka.ww2.entity.bullet.BombEnum;
+import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
@@ -51,22 +53,23 @@ public class EntityBomb extends Entity
         prevZ = d2;
     }
 
-    public EntityBomb(World world, double d, double d1, double d2,
-                      double d3, double d4, double d5, int i)
+    public EntityBomb(World world, double spawnX, double spawnY, double spawnZ,
+                      double velX, double velY, double velZ, int type, BombEnum bombE)
     {
         super(world);
         fallTime = 0;
-        bombType = i;
+        bombType = type;
         blocksSameBlockSpawning = true;
         setBoundingBoxSpacing(0.98F, 0.98F);
         standingEyeHeight = height / 2.0F;
-        setPosition(d, d1, d2);
-        velocityX = d3;
-        velocityY = d4;
-        velocityZ = d5;
-        prevX = d;
-        prevY = d1;
-        prevZ = d2;
+        setPosition(spawnX, spawnY, spawnZ);
+        velocityX = velX;
+        velocityY = velY;
+        velocityZ = velZ;
+        prevX = spawnX;
+        prevY = spawnY;
+        prevZ = spawnZ;
+        bombEnum = bombE;
     }
 
     @Override
@@ -83,6 +86,15 @@ public class EntityBomb extends Entity
     @Override
     public void tick()
     {
+        if(fallTime == 0  && mod_Vehicles.ww2Glass.dev_donfig.debugShellFreeze) { /// DEBUG for setting ShellPosParameters for Tanks. ^
+            velocityX = 0;
+            velocityY = 0;
+            velocityZ = 0;
+            return;
+        }
+
+        //TODO kolizja - np. z lecącym samolotem...
+
         prevX = x;
         prevY = y;
         prevZ = z;
@@ -102,19 +114,19 @@ public class EntityBomb extends Entity
             velocityY *= -0.5D;
             markDead();
             label0:
-            switch(bombType)
+            switch(bombEnum)
             {
                 default:
                     break;
 
-                case 0: // '\0'
+                case SMALL: // '\0'
                     world.createExplosion(null, x, y, z, 3F);
                     break;
 
-                case 1: // '\001'
+                case BIG: // '\001'
                     world.createExplosion(null, x, y, z, 6F);
                     break;
-                case 3: // '\001'
+                case AP: // '\001' ///panzer
                     Explosion explosion = new Explosion(world, null, x, (float)y, (float)z, 5F);
                     explosion.explode();
                     world.playSound(x, y, z, "random.explode", 4F, (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F);
@@ -125,8 +137,8 @@ public class EntityBomb extends Entity
                     }
                     break;
 
-                case 2: // '\002'
-                    int l = i - 3;
+                case NAPALM: // '\002'
+                    int l = i - 3; //TODO - nowe właściwości do SDK_EXPLOSION  - wybuch bez DMG dla Entity. - zrobie eksplozje na sam ogień wtedy.
                     do
                     {
                         if(l >= i + 3)
@@ -176,4 +188,5 @@ public class EntityBomb extends Entity
 
     public int bombType;
     public int fallTime;
+    public BombEnum bombEnum;
 }

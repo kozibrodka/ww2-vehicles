@@ -1,6 +1,7 @@
 package net.kozibrodka.ww2.properties.car;
 
 import net.kozibrodka.sdk_api.utils.SdkEnvTool;
+import net.kozibrodka.ww2.entity.SeatEnum;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model.car.ModelKubel_Classic;
@@ -35,9 +36,9 @@ public class PropertiesClassic_Kubelwagen extends Truck_properties {
 
         numPassengers = 3;
         passengerSeats = new PassengerSeatData[numPassengers];
-        passengerSeats[0] = new PassengerSeatData(0,-5D, 6D, -8D);
-        passengerSeats[1] = new PassengerSeatData(1,10D, 6D, 8D);
-        passengerSeats[2] = new PassengerSeatData(2,10D, 6D, -8D);
+        passengerSeats[0] = new PassengerSeatData(0,-31, 37, -50, SeatEnum.LAND_VEHICLE);
+        passengerSeats[1] = new PassengerSeatData(1,62, 37, 50, SeatEnum.LAND_VEHICLE);
+        passengerSeats[2] = new PassengerSeatData(2,62, 37, -50, SeatEnum.LAND_VEHICLE);
 
         MAX_SPEED = 0.5D;
         TURN_SPEED_STOPPED = 8D;

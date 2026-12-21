@@ -1,4 +1,4 @@
-package net.kozibrodka.ww2.entityBullet;
+package net.kozibrodka.ww2.entity.bullet;
 
 import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.events.mod_Vehicles;

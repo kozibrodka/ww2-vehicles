@@ -1,4 +1,4 @@
-package net.kozibrodka.ww2.entityBullet;
+package net.kozibrodka.ww2.entity.bullet;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;

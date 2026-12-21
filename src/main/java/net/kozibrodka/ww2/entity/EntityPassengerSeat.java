@@ -6,6 +6,8 @@ import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.network.PassSeatLoadPacket;
 import net.kozibrodka.ww2.network.PassengerEnterPacket;
+import net.kozibrodka.ww2.properties.PassengerSeatData;
+import net.minecraft.block.material.PassableMaterial;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -17,12 +19,24 @@ import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvi
 import net.modificationstation.stationapi.api.server.entity.HasTrackingParameters;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.TriState;
+import net.modificationstation.stationapi.api.util.math.Vec3d;
 
 import java.util.Objects;
 
 @HasTrackingParameters(trackingDistance = 240, updatePeriod = Integer.MAX_VALUE, sendVelocity = TriState.TRUE)
 public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpawnDataProvider
 {
+
+
+    public EntityVehicle mother;
+    public SeatEnum seatTypeE;
+
+    public int seatNumber;
+    public double relativeX;
+    public double relativeY;
+    public double relativeZ;
+    public double playerYOffset;
+    public boolean receivedP = false;
 
     //TODO prawdopodobnie klasa Interface PassSeats potrzebna?
     // TODO ENUM TYPE dla Typu MAtki - aby zostawić jendą klase PassSeat. (Enum.CAR/TANK/PLANE)
@@ -34,7 +48,8 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
 //        setBoundingBoxSpacing(0.8F, 1.0F);
         setBoundingBoxSpacing(0.7F, 0.7F);
 //        standingEyeHeight = height / 2.0F - 0.17F;
-        standingEyeHeight = 0;
+//        standingEyeHeight = 0;
+        standingEyeHeight = height/2.0F;
         velocityX = 0.0D;
         velocityY = 0.0D;
         velocityZ = 0.0D;
@@ -50,15 +65,40 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
     }
 
     public EntityPassengerSeat(World world, int numnber, double d, double d1, double d2,
-                               Entity entity1)
+                               EntityVehicle entity1)
     {
         this(world);
         seatNumber = numnber;
-        relativeX = d / 16D;
-        relativeY = d1 / 16D;
-        relativeZ = d2 / 16D;
+        relativeX = d;
+        relativeY = d1;
+        relativeZ = d2;
         mother = entity1;
         setPosition(entity1.x, entity1.y, entity1.z);
+    }
+
+    public EntityPassengerSeat(World world, int numnber, double d, double d1, double d2,
+                               EntityVehicle entity1, SeatEnum seatEnum)
+    {
+        this(world);
+        seatNumber = numnber;
+        relativeX = d;
+        relativeY = d1;
+        relativeZ = d2;
+        mother = entity1;
+        seatTypeE = seatEnum;
+        setPosition(entity1.x, entity1.y, entity1.z);
+    }
+
+    public EntityPassengerSeat(World world, EntityVehicle motherEntity, PassengerSeatData passData)
+    {
+        this(world);
+        seatNumber = passData.number;
+        relativeX = passData.offSetX;
+        relativeY = passData.offSetY;
+        relativeZ = passData.offSetZ;
+        mother = motherEntity;
+        seatTypeE = passData.seatEnum;
+        setPosition(mother.x, mother.y, mother.z);
     }
 
     @Override
@@ -147,24 +187,40 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
     }
 
     public void updateFromVehiclePosition(){
-        double dX = relativeX;
-        double dY = relativeY;
-        double dZ = relativeZ;
 
-        double cosP = Math.cos(Math.toRadians(mother.pitch));
-        double sinP = Math.sin(Math.toRadians(mother.pitch)); // tłumienie przód-tył (bez zmian)
-        double cosY = Math.cos(Math.toRadians(-mother.yaw));
-        double sinY = Math.sin(Math.toRadians(-mother.yaw));
+        if(seatTypeE == SeatEnum.LAND_VEHICLE){
+            Vec3d ved3d = mother.getModelPoint(relativeX, relativeY, relativeZ);
+            setRotation(mother.yaw, mother.pitch);
+            setPosition(ved3d.x, ved3d.y, ved3d.z);
 
-        // lokalny X (siedzenie po pitchu + lean 0.4 do przodu po pitchu), przed obrotem yaw
-        double localX = dX * cosP - dY * sinP + 0.4 * cosP;
+        }else if(seatTypeE == SeatEnum.PLANE){
+            Vec3d ved3d = mother.getModelPointRoll(relativeX, relativeY, relativeZ);
+            setRotation(mother.yaw, mother.pitch);
+            setPosition(ved3d.x, ved3d.y, ved3d.z);
 
-        setRotation(mother.yaw, mother.pitch);
-        setPosition(
-                mother.x + localX * cosY + dZ * sinY,
-                mother.y + dX * sinP + dY * cosP,
-                mother.z - localX * sinY + dZ * cosY
-        );
+        }else if(seatTypeE == SeatEnum.TANK_TURRET){
+            return;
+        }
+//        return;
+
+//        double dX = relativeX;
+//        double dY = relativeY;
+//        double dZ = relativeZ;
+//
+//        double cosP = Math.cos(Math.toRadians(mother.pitch));
+//        double sinP = Math.sin(Math.toRadians(mother.pitch)); // tłumienie przód-tył (bez zmian)
+//        double cosY = Math.cos(Math.toRadians(-mother.yaw));
+//        double sinY = Math.sin(Math.toRadians(-mother.yaw));
+//
+//        // lokalny X (siedzenie po pitchu + lean 0.4 do przodu po pitchu), przed obrotem yaw
+//        double localX = dX * cosP - dY * sinP + 0.4 * cosP;
+//
+//        setRotation(mother.yaw, mother.pitch);
+//        setPosition(
+//                mother.x + localX * cosY + dZ * sinY,
+//                mother.y + dX * sinP + dY * cosP,
+//                mother.z - localX * sinY + dZ * cosY
+//        );
         /// Pozostaje nierozwiązania kwestia Renderu passSeat przy pitch!=0,  jakby rotationPoint (PivotPoint) był błędny>
         /// Czy dało by się ustawić punkt Rotacji dla Renderu Pass seat, dokładnie ten sam co dla renderu Całego Auta???
     }
@@ -210,6 +266,7 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         if(mother == null){
             return;
         }
+        /// a co tutaj sie dzieje??? client też updatuje?
 //        if(!world.isRemote){
 //            updateFromVehiclePosition();
 //        }
@@ -256,17 +313,13 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         return true;
     }
 
-
-    public Entity mother;
-    public int seatNumber;
-    public double relativeX;
-    public double relativeY;
-    public double relativeZ;
-    public double playerYOffset;
-    public boolean receivedP = false;
-
     @Override
     public void setControls(boolean b, boolean b1, boolean b2, boolean b3, boolean b4, boolean b5, boolean b6) {
+
+    }
+
+    @Override
+    public void setMouseDXY(int i, int i1, int i2, int i3) {
 
     }
 

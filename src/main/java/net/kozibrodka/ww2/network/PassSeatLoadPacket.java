@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.loader.FabricLoader;
 import net.kozibrodka.ww2.entity.EntityPassengerSeat;
 import net.kozibrodka.ww2.entity.EntityTruck;
+import net.kozibrodka.ww2.entity.EntityVehicle;
 import net.kozibrodka.ww2.properties.PassengerSeatData;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -93,7 +94,7 @@ public class PassSeatLoadPacket extends Packet implements ManagedPacket<PassSeat
         Entity entity = ((ClientWorld)player.world).getEntity(this.entityId);
         if(entity instanceof EntityPassengerSeat passSeat){
 
-            passSeat.mother = ((ClientWorld)player.world).getEntity(this.motherId);
+            passSeat.mother = (EntityVehicle) ((ClientWorld)player.world).getEntity(this.motherId);
             if(passSeat.mother == null){return;}
 
             PassengerSeatData passData = ((EntityTruck)passSeat.mother).automobile.passengerSeats[this.seatNr];

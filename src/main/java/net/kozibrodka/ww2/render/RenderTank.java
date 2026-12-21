@@ -23,7 +23,7 @@ public class RenderTank extends EntityRenderer {
         bindTexture("/assets/ww2/stationapi/textures/mob/tank/" + vehicle.automobile.texture);
         ModelTank modVehicle = vehicle.automobile.model;
 //        if(modVehicle != null) {
-            modVehicle.render(0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F, vehicle);
+            modVehicle.render(0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F, vehicle); //TODO co to jest to .0625 skala?
 //        }
 
         float gunYaw = 90.0F;

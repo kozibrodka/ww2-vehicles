@@ -2,8 +2,9 @@ package net.kozibrodka.ww2.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
 import net.kozibrodka.sdk_api.utils.*;
+import net.kozibrodka.ww2.entity.bullet.BombEnum;
+import net.kozibrodka.ww2.entity.bullet.RocketEnum;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.network.PassengerEnterPacket;
@@ -11,7 +12,6 @@ import net.kozibrodka.ww2.network.PassengerLivingEnterPacket;
 import net.kozibrodka.ww2.properties.PlaneTypeNew;
 import net.kozibrodka.ww2.utils.WW2Utils;
 import net.minecraft.block.Block;
-import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
@@ -25,8 +25,8 @@ import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.network.packet.PacketHelper;
 import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
 import net.modificationstation.stationapi.api.util.Identifier;
+import net.modificationstation.stationapi.api.util.math.Vec3d;
 
-import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 
@@ -38,27 +38,8 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     public EntityPlaneNew(World world)
     {
         super(world);
-        boatCurrentDamage = 0;
-        boatTimeSinceHit = 0;
         boatRockDirection = 1;
         blocksSameBlockSpawning = true;  //prevententityfromspawn
-//        velocityX = 0.0D;
-//        velocityY = 0.0D;
-//        motionG = 0.0D;
-//        velocityZ = 0.0D;
-//        propellerSpeed = 0.0D;
-//        shootDelay = 0;
-//        bombDelay = 0;
-//        rotationRoll = 0.0F;
-//        soundPosition = 0;
-//        flapsYaw = 0.0F;
-//        flapsPitchLeft = 0.0F;
-//        flapsPitchRight = 0.0F;
-//        velocityYaw = 0.0F;
-//        velocityPitch = 0.0F;
-//        velocityRoll = 0.0F;
-        EXPLOSION_MIN = 0.4D;
-        COLLISION_MIN = 0.2D;
         ignoreFrustumCull = true; //ignoreFrustumCheck
         gunAircraft = new ItemStack(ww2Parts.itemGunAircraft);
         gunRocketAircraft = new ItemStack(ww2Parts.itemGunAircraftRocket);
@@ -99,19 +80,19 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         prevY = d1;
         prevZ = d2;
         engineType = WW2Utils.verifyEngineTier(engineTier, VehEnum.PLANE);
-        passengerSeats = new EntityPassengerSeat[planeType.numPassengers]; //todo add passSeats logic, void.
-        for(int j = 0; j < planeType.numPassengers; j++)
-        {
-            if(world != null)
-            {
-                passengerSeats[j] = new EntityPassengerSeat(world, j, planeType.seatsX[j], planeType.seatsY[j], planeType.seatsZ[j], this);
-                world.spawnEntity(passengerSeats[j]);
-            }
-        }
 
         cargoItems = new ItemStack[inventorySize];
 //        cargoItems[0] = new ItemStack(ww2Parts.planeFuel, 64, 0); ///DEBUG
         health = planeType.MAX_HEALTH;
+    }
+
+    public void addPassengerSeats()
+    {
+        for(int i = 0; i < planeType.numPassengers; i++)
+        {
+            seats[i] = new EntityPassengerSeat(world, this, planeType.passengerSeats[i]);
+            world.spawnEntity(seats[i]);
+        }
     }
 
 
@@ -147,12 +128,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     public boolean isPushable()
     {
         return true;
-    }
-
-    @Override
-    public double getPassengerRidingHeight()
-    {
-        return (planeType.playerYOffset / 16.0D) - 0.2D;
     }
 
     public void spawnParticles(String s, int i, boolean flag)
@@ -275,24 +250,19 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         return Math.sqrt(prevMotionX * prevMotionX + prevMotionZ * prevMotionZ);
     }
 
-    public void handleControls(){
+    public void handleControls(double propD){
         /// CONTROLS
-        double d = propellerSpeed - (double) planeType.takeOffSpeed;
-        if(d < 0.0D)
-        {
-            d = 0.0D;
-        }
         if(health < 0)return;
 
         if(clientUP){
-            velocityPitch -= (float) (((d * planeType.lookUpModifier) / 30D) * Math.cos((rotationRoll * 3.141593F) / 180F));
-            velocityYaw += (float) (((d * planeType.lookUpModifier) / 30D) * Math.sin((rotationRoll * 3.141593F) / 180F));
+            velocityPitch -= (float) (((propD * planeType.lookUpModifier) / 30D) * Math.cos((rotationRoll * 3.141593F) / 180F));
+            velocityYaw += (float) (((propD * planeType.lookUpModifier) / 30D) * Math.sin((rotationRoll * 3.141593F) / 180F));
             flapsPitchLeft -= 3F;
             flapsPitchRight -= 3F;
         }
         if(clientDOWN){
-            velocityPitch += (float) (((d * planeType.lookDownModifier) / 30D) * Math.cos((rotationRoll * 3.141593F) / 180F));
-            velocityYaw -= (float) (((d * planeType.lookDownModifier) / 30D) * Math.sin((rotationRoll * 3.141593F) / 180F));
+            velocityPitch += (float) (((propD * planeType.lookDownModifier) / 30D) * Math.cos((rotationRoll * 3.141593F) / 180F));
+            velocityYaw -= (float) (((propD * planeType.lookDownModifier) / 30D) * Math.sin((rotationRoll * 3.141593F) / 180F));
             flapsPitchLeft += 3F;
             flapsPitchRight += 3F;
         }
@@ -308,35 +278,61 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         }
         if(clientLEFT){
             if(vehicleFuel > 0) {
-                velocityYaw -= (float) (((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - d) * planeType.turnLeftModifier) / 20D) * Math.cos((rotationRoll * 3.141593F) / 180F));
-                velocityPitch -= (float) (((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - d) * planeType.turnLeftModifier) / 20D) * Math.sin((rotationRoll * 3.141593F) / 180F));
+                velocityYaw -= (float) (((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - propD) * planeType.turnLeftModifier) / 20D) * Math.cos((rotationRoll * 3.141593F) / 180F));
+                velocityPitch -= (float) (((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - propD) * planeType.turnLeftModifier) / 20D) * Math.sin((rotationRoll * 3.141593F) / 180F));
                 flapsYaw += 3F;
             }
         }
         if(clientRIGHT){
             if(vehicleFuel > 0) {
-                velocityYaw += (float) (((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - d) * planeType.turnRightModifier) / 20D) * Math.cos((rotationRoll * 3.141593F) / 180F));
-                velocityPitch += (float) (((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - d) * planeType.turnRightModifier) / 20D) * Math.sin((rotationRoll * 3.141593F) / 180F));
+                velocityYaw += (float) (((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - propD) * planeType.turnRightModifier) / 20D) * Math.cos((rotationRoll * 3.141593F) / 180F));
+                velocityPitch += (float) (((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - propD) * planeType.turnRightModifier) / 20D) * Math.sin((rotationRoll * 3.141593F) / 180F));
                 flapsYaw -= 3F;
             }
-        }
-        if(false) { //case 10: /// '\n'
-            velocityRoll -= (float) ((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - d) / 30D) * planeType.turnLeftModifier);
-            flapsPitchLeft -= 3F;
-            flapsPitchRight += 3F;
-        }
-        if(false){ //case 11: /// '\013'
-            velocityRoll += (float) ((((double)(((planeType.maxPropSpeed + (float)engineType) - planeType.takeOffSpeed) * 2.0F) - d) / 30D) * planeType.turnRightModifier);
-            flapsPitchLeft += 3F;
-            flapsPitchRight -= 3F;
         }
         if(clientFIRE){
             fireKey();
         }
     }
 
-    public void pressKey(int i)
-    {
+    public void handleMouseControl(double propD){
+        /// Mouse Control
+        if(health < 0)return;
+
+        int mouseLeftMax = mouseLEFT;
+        for(int a1 = 0; a1 < mouseLeftMax; a1++)
+        {
+            velocityRoll -= (float) ((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - propD) / 30D) * planeType.turnLeftModifier);
+            flapsPitchLeft -= 3F;
+            flapsPitchRight += 3F;
+            mouseLEFT--;
+        }
+        int mouseRightMax = mouseRIGHT;
+        for(int b1 = 0; b1 < mouseRightMax; b1++)
+        {
+            velocityRoll += (float) ((((double)(((planeType.maxPropSpeed + (float)engineType) - planeType.takeOffSpeed) * 2.0F) - propD) / 30D) * planeType.turnRightModifier);
+            flapsPitchLeft += 3F;
+            flapsPitchRight -= 3F;
+            mouseRIGHT--;
+        }
+        int mouseUpMax = mouseUP;
+        for(int c1 = 0; c1 < mouseUpMax; c1++)
+        {
+            velocityPitch -= (float) (((propD * planeType.lookUpModifier) / 30D) * Math.cos((rotationRoll * 3.141593F) / 180F));
+            velocityYaw += (float) (((propD * planeType.lookUpModifier) / 30D) * Math.sin((rotationRoll * 3.141593F) / 180F));
+            flapsPitchLeft -= 3F;
+            flapsPitchRight -= 3F;
+            mouseUP--;
+        }
+        int mouseDownMax = mouseDOWN;
+        for(int d1 = 0; d1 < mouseDownMax; d1++)
+        {
+            velocityPitch += (float) (((propD * planeType.lookDownModifier) / 30D) * Math.cos((rotationRoll * 3.141593F) / 180F));
+            velocityYaw -= (float) (((propD * planeType.lookDownModifier) / 30D) * Math.sin((rotationRoll * 3.141593F) / 180F));
+            flapsPitchLeft += 3F;
+            flapsPitchRight += 3F;
+            mouseDOWN--;
+        }
     }
 
 
@@ -350,11 +346,18 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         prevY = y;
         prevZ = z;
         if(!world.isRemote && passenger != null){
-            handleControls();
+            double propD = propellerSpeed - (double) planeType.takeOffSpeed;
+            if(propD < 0.0D)
+            {
+                propD = 0.0D;
+            }
+            handleControls(propD);
+            handleMouseControl(propD);
         }
 
         if(shootDelay > 0) {shootDelay--;}
         if(bombDelay > 0) {bombDelay--;}
+        if(rocketDelay > 0) {rocketDelay--;}
         if(flapsPitchLeft < -15F) {flapsPitchLeft = -15F;}
         if(flapsPitchLeft > 15F) {flapsPitchLeft = 15F;}
         if(flapsPitchRight < -15F) {flapsPitchRight = -15F;}
@@ -418,6 +421,8 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
 //            }
 //            return;
 //        }
+        calculateTrigonometryRoll();
+
         particleTick(); /// Particle Logic
         fuelTick(); /// Fuel logic
         if((planeType.MAX_HEALTH-health) > (4.5 * planeType.MAX_HEALTH) / 5 && random.nextInt(30) == 0) //samoniszczenie
@@ -488,7 +493,7 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         }
         if(propellerSpeed > 0.0D && passenger == null)
         {
-            propellerSpeed -= 0.005D * planeType.decceleration;
+            propellerSpeed -= 0.005D * planeType.decceleration; /// Spowalnianie bezwładnie bez kierowcy
         }
         double d13 = getSpeed() * 0.9D + propellerSpeed;
         if(d13 < 0.0D)
@@ -529,7 +534,7 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         rotationRoll += velocityRoll;
         setRotation(yaw, pitch);
 
-        /// Co to kurwa jest???
+        /// Co to kurwa jest??? //TODO
         List list = world.getEntities(this, boundingBox.expand(0.2D, 0.0D, 0.2D));
         if(list != null && !list.isEmpty())
         {
@@ -537,7 +542,7 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
                 Entity entity = (Entity) o;
                 boolean flag = true;
                 for (int l1 = 0; l1 < planeType.numPassengers; l1++) {
-                    if (entity == passengerSeats[l1] || passengerSeats[l1].passenger != null && entity == passengerSeats[l1].passenger) {
+                    if (entity == seats[l1] || seats[l1].passenger != null && entity == seats[l1].passenger) {
                         flag = false;
                     }
                 }
@@ -550,7 +555,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
                 }
             }
         }
-
 
         if(passenger != null && getPrevSpeed() - getSpeed() > COLLISION_MIN)
         {
@@ -620,101 +624,49 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     }
 
     public void particleTick(){
-        int j = 0;
+        int particleAmmount = 0;
         if(propellerSpeed > 0.0D && propellerSpeed < 0.20000000000000001D)
         {
-            j = 1;
+            particleAmmount = 1;
         }
         if(health < planeType.MAX_HEALTH / 2)
         {
-            j = (10 * (planeType.MAX_HEALTH - health)) / planeType.MAX_HEALTH; // od 0-10 cyfra na podstawie stopnia uszkodzenia.
+            particleAmmount = (10 * (planeType.MAX_HEALTH - health)) / planeType.MAX_HEALTH; // od 0-10 cyfra na podstawie stopnia uszkodzenia.
         }
-
-
-
-        double dX = planeType.propellerX / 16.0;
-        //todo nie mogę zmodyfikować propellerY bo w starych samoloatach ustala położenie modelu propellera również.
-        double dY = (planeType.propellerY / 16.0) + planeType.renderYoffset;
-        double dZ = planeType.propellerZ / 16.0;
-
-        double radPitch = Math.toRadians(pitch);
-        double radYaw = Math.toRadians(-yaw);
-
-        double cosP = Math.cos(radPitch);
-        double sinP = Math.sin(radPitch);
-        double cosY = Math.cos(radYaw);
-        double sinY = Math.sin(radYaw);
-
-        double localX = dX * cosP - dY * sinP;
-
-        double worldX = x + localX * cosY + dZ * sinY;
-        double worldY = y + dX * sinP + dY * cosP;
-        double worldZ = z - localX * sinY + dZ * cosY;
-
-        System.out.println(planeType.modelNew.propellerModels.length);
-
-//        planeType.propellerZ = -planeType.propellerZ;
-
-        for(int k = 0; k < j; k++)
+        for(int a = 0; a < planeType.numPropellers; a++)
         {
-            //todo porozdzielać na podFUnkcje bo będzie więcej for dla [] i się popierdoli
+            Vec3d ved3d = getModelPointRoll(planeType.propellerX[a] / 16.0, (planeType.propellerY[a] / 16.0) + planeType.renderYoffset, -planeType.propellerZ[a] / 16.0);
+            addPropellerHealthParticles(particleAmmount, ved3d.x, ved3d.y, ved3d.z);
+        }
+        if(health < (0.5 * planeType.MAX_HEALTH) / 5) {
+            addCriticalHealthParticles(particleAmmount);
+        }
+    }
+
+    public void addPropellerHealthParticles(int healthFactor, double particleX, double particleY, double particleZ){
+        for(int k = 0; k < healthFactor; k++)
+        {
+            if(health < planeType.MAX_HEALTH / 5)
+            {
+                world.addParticle("largesmoke", particleX, particleY, particleZ, velocityX, velocityY, velocityZ);
+            } else
+            {
+                world.addParticle("smoke", particleX, particleY, particleZ, velocityX, velocityY, velocityZ);
+            }
+        }
+    }
+
+    public void addCriticalHealthParticles(int healthFactor){
+        for(int k = 0; k < healthFactor; k++)
+        {
             double ad = (x + random.nextDouble() * 1.5D) - 0.75D;
             double ad1 = ((y + random.nextDouble() - 0.5D)) + 0.25D;
             double ad2 = (z + random.nextDouble() - 0.5D);
-            if(health < planeType.MAX_HEALTH / 5)
-            {
-                world.addParticle("largesmoke", worldX, worldY, worldZ, velocityX, velocityY, velocityZ);
-            } else
-            {
-                world.addParticle("smoke", worldX, worldY, worldZ, velocityX, velocityY, velocityZ);
-            }
-            if(health < (0.5 * planeType.MAX_HEALTH) / 5)
-            {
+
                 if(Math.random() < 0.2D) {
                     world.addParticle("flame", ad, ad1, ad2, velocityX, velocityY, velocityZ);
                 }
-            }
         }
-
-
-       // ----------------------------------------------------------------------- stary kod na dole. noowy na górze
-
-//        /// P38a - zmieniłem propellerY (*-1), czyli zmieniłem znak. Chyba dla wszystkich "New" należby będzie zmienić, Nie rozumiem jak to naprawiłem ale naprawiłem.
-//        float mathRolRoll = -rotationRoll;
-//        double d = (double) planeType.propellerX / 16D; //TODO to może być kod dla Boxa + Pass + Bullets .... uwzględnia wszystkie 3 płaszczyzny
-////        double d1 = ((double)plane.propellerY / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F) + ((double)plane.propellerZ / 16D) * -Math.sin((rotationRoll * 3.141593F) / 180F);
-////        double d2 = ((double)plane.propellerY / 16D) * -Math.sin((rotationRoll * 3.141593F) / 180F) + ((double)plane.propellerZ / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F);
-//        double d1 = -((double) planeType.propellerY / 16D) * Math.cos((-rotationRoll * 3.141593F) / 180F) + ((double) planeType.propellerZ / 16D) * -Math.sin((-rotationRoll * 3.141593F) / 180F);
-//        double d2 = ((double) planeType.propellerY / 16D) * -Math.sin((-rotationRoll * 3.141593F) / 180F) + ((double) planeType.propellerZ / 16D) * Math.cos((-rotationRoll * 3.141593F) / 180F);
-//        double d3 = Math.cos(((double)(-yaw) / 180D) * Math.PI);
-//        double d4 = Math.sin(((double)(-yaw) / 180D) * Math.PI);
-//        double d5 = Math.cos(((double)pitch / 180D) * Math.PI);
-//        double d6 = Math.sin(((double)pitch / 180D) * Math.PI);
-//        double d7 = (d * d5 - d1 * d6) * d3 + d2 * d4;
-//        double d8 = d * d6 + d1 * d5;
-//        double d9 = (d1 * d6 - d * d5) * d4 + d2 * d3;
-//        planeType.propellerZ = -planeType.propellerZ;
-//
-//
-//        for(int k = 0; k < j; k++)
-//        {
-//            double ad = (x + random.nextDouble() * 1.5D) - 0.75D;
-//            double ad1 = ((y + random.nextDouble() - 0.5D)) + 0.25D;
-//            double ad2 = (z + random.nextDouble() - 0.5D);
-//            if(health < planeType.MAX_HEALTH / 5)
-//            {
-//                world.addParticle("largesmoke", x + d7, y + d8, z + d9, velocityX, velocityY, velocityZ);
-//            } else
-//            {
-//                world.addParticle("smoke", x + d7, y + d8, z + d9, velocityX, velocityY, velocityZ);
-//            }
-//            if(health < (0.5 * planeType.MAX_HEALTH) / 5)
-//            {
-//                if(Math.random() < 0.2D) {
-//                    world.addParticle("flame", ad, ad1, ad2, velocityX, velocityY, velocityZ);
-//                }
-//            }
-//        }
     }
 
     public void handleCollision(Entity entity)
@@ -734,7 +686,7 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         }
         for(int i = 0; i < planeType.numPassengers; i++)
         {
-            if(entity == passengerSeats[i] || passengerSeats[i].passenger != null && entity == passengerSeats[i].passenger)
+            if(entity == seats[i] || seats[i].passenger != null && entity == seats[i].passenger)
             {
                 return;
             }
@@ -744,41 +696,20 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     }
 
     @Override
+    public double getPassengerRidingHeight()
+    {
+//        return (planeType.playerYOffset / 16.0D) - 0.2D;
+        return 0.0D;
+        /// ewentualnie dla różnych Entity różne wartośći (np. psa podnieść, tygrysa upuścic)
+    }
+
+
+    @Override
     public void updatePassengerPosition()
     {
-        if(passenger == null)
-        {
-            return;
-        }
-        if(passenger == SdkToolsRender.minecraft.player || (passenger instanceof WolfEntity))
-        {
-            double d = planeType.playerXOffset/16.0D; //0.0D
-            double d1 = (getPassengerRidingHeight() + passenger.getStandingEyeHeight()) * Math.cos((rotationRoll * 3.141593F) / 180F);
-            double d2 = -(getPassengerRidingHeight() + passenger.getStandingEyeHeight()) * Math.sin((rotationRoll * 3.141593F) / 180F);
-            double d3 = Math.cos(((double)(-yaw) / 180D) * Math.PI);
-            double d4 = Math.sin(((double)(-yaw) / 180D) * Math.PI);
-            double d5 = Math.cos(((double)pitch / 180D) * Math.PI);
-            double d6 = Math.sin(((double)pitch / 180D) * Math.PI);
-            double d7 = Math.cos(((double)yaw * Math.PI) / 180D) * 0.4D * d5;
-            double d8 = Math.sin(((double)yaw * Math.PI) / 180D) * 0.4D * d5;
-            double d9 = (d * d5 - d1 * d6) * d3 + d2 * d4;
-            double d10 = d * d6 + d1 * d5;
-            double d11 = (d1 * d6 - d * d5) * d4 + d2 * d3;
-            passenger.setPosition(x + d9 + d7, y + d10, z + d11 + d8);
-//            if(mod_Planes.useMouseControl && !world.isRemote)
-//            {
-//                passenger.prevYaw = passenger.yaw;
-//                passenger.prevPitch = passenger.pitch;
-//                passenger.setRotation(yaw + 90F, pitch);
-//
-////                ((LivingEntity)passenger).bodyYaw = yaw + 90F; ///eskperymentuje z krokodylem
-////                ((LivingEntity)passenger).lastBodyYaw = yaw + 90F;
-//            }
-            return;
-        } else
-        {
-            return;
-        }
+        if(passenger == null) {return;}
+        Vec3d ved3d = getModelPointRoll(planeType.playerXOffset, planeType.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight(), planeType.playerZOffset);
+        passenger.setPosition(ved3d.x, ved3d.y, ved3d.z);
     }
 
     //    public boolean shouldRenderAtDistance(double d) {
@@ -806,12 +737,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         setPosition(x, y, z);
         super.readNbt(nbttagcompound);
         yaw = nbttagcompound.getFloat("RotationYaw");
-//        passengerSeats = new EntityPassengerSeat[planeType.numPassengers];
-//        for(int j = 0; j < planeType.numPassengers; j++)
-//        {
-//            passengerSeats[j] = new EntityPassengerSeat(world, j, planeType.seatsX[j], planeType.seatsY[j], planeType.seatsZ[j], this);
-//            world.spawnEntity(passengerSeats[j]);
-//        }
 
     }
 
@@ -819,72 +744,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     public float getShadowRadius()
     {
         return 0.0F;
-    }
-
-    @Override
-    public int size()
-    {
-        return inventorySize;
-    }
-
-    @Override
-    public ItemStack getStack(int i)
-    {
-        return cargoItems[i];
-    }
-
-    @Override
-    public ItemStack removeStack(int i, int j)
-    {
-        if(cargoItems[i] != null)
-        {
-            if(cargoItems[i].count <= j)
-            {
-                ItemStack itemstack = cargoItems[i];
-                cargoItems[i] = null;
-                return itemstack;
-            }
-            ItemStack itemstack1 = cargoItems[i].split(j);
-            if(cargoItems[i].count == 0)
-            {
-                cargoItems[i] = null;
-            }
-            return itemstack1;
-        } else
-        {
-            return null;
-        }
-    }
-
-    @Override
-    public String getName()
-    {
-        return planeType.longName;
-    }
-
-    @Override
-    public int getMaxCountPerStack()
-    {
-        return 64;
-    }
-
-    @Override
-    public void markDirty()
-    {
-    }
-
-    @Override
-    public void setStack(int i, ItemStack itemstack)
-    {
-        cargoItems[i] = itemstack;
-        if(itemstack != null && itemstack.count > getMaxCountPerStack())
-        {
-            itemstack.count = getMaxCountPerStack();
-        }
-        if(itemstack != null && itemstack.itemId == 263 && i == 0 && passenger != null && (passenger instanceof PlayerEntity))
-        {
-            ((PlayerEntity)passenger).increaseStat(mod_Vehicles.startPlane, 1);
-        }
     }
 
     @Override
@@ -922,6 +781,16 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         if(passenger == null)
         {
             SdkItemCustomUseDelay.doNotUseThisTick = world.getTime();
+            if(currentBombE.ordinal() == 0){
+                currentBombE = getFirstAmmo(currentBombE);
+                broadcastEventAmmoChange(currentBombE, currentBombE.ordinal());
+                //TODO funkcja uniwersalna - checkAmmoOnWejściedoPojazdu - i przenieś potem interacta do Vehicle.
+            }
+            if(currentRocketE.ordinal() == 0){
+                currentRocketE = getFirstAmmo(currentRocketE);
+                broadcastEventAmmoChange(currentRocketE, currentRocketE.ordinal());
+                //TODO funkcja uniwersalna - checkAmmoOnWejściedoPojazdu - i przenieś potem interacta do Vehicle.
+            }
             entityplayer.setVehicle(this);
             occupySeatsWithPupils(entityplayer);
             if(SdkEnvTool.isEnvServ()) {
@@ -940,8 +809,8 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
                 boolean seatFound = false;
 
                 for (int j = 0; j < planeType.numPassengers; j++) {
-                    if (passengerSeats[j].passenger == null) {
-                        entitywolf.setVehicle(passengerSeats[j]);
+                    if (seats[j].passenger == null) {
+                        entitywolf.setVehicle(seats[j]);
                         entitywolf.setSitting(true);
                         if (SdkEnvTool.isEnvServ()) {
                             PacketHelper.sendToAllTracking(this, new PassengerLivingEnterPacket(this.id, entitywolf.id));
@@ -970,74 +839,44 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         }
     }
 
-//    @Override
+
     public void fireKey() {
-        if(!world.isRemote && shootDelay <= 0 && planeType.hasGuns && mod_Vehicles.ww2Glass.gameplay.bullets_enabled)
+        if(shootDelay <= 0 && planeType.hasGuns && mod_Vehicles.ww2Glass.gameplay.bullets_enabled)
         {
-            int j = 0;
-            for(int i1 = slots_FirstBullet; i1 < slots_FirstShell; i1++)
+            for(int a = 0; a < planeType.numBarrels; a++)
             {
-                if(cargoItems[i1] != null && cargoItems[i1].itemId == ww2Parts.bullet.id)  //AMMO CHANGE
-                {
-                    j = i1;
+                int ammoStackIndex = getStackIndexFromBulletSlots(ww2Parts.bullet.id);
+                if(ammoStackIndex != 0){
+                    /// DOCELOWO ZREZYGNOWAĆ Z .onItemRightClickEntity - dać system jak w czołgu ale przekazuj EnumBulletType (AP,HE) i na tej podstawie konstruktor entity ustawia odpowiednie propsy.
+                    Vec3d ved3d = getModelPointRoll(-planeType.barrelX[a], planeType.barrelY[a], -planeType.barrelZ[a]);
+                    ((SdkItemGun)gunAircraft.getItem()).onItemRightClickEntity(gunAircraft, world, this, (float) ved3d.x, (float) ved3d.y,(float) ved3d.z, 90F, 0.0F, a);
+                    shootDelay = planeType.planeShootDelay;
+                    removeStack(ammoStackIndex, 1);
+
+                    if(planeType.alternatingFire){
+                        planeType.barrelZ[a] = -planeType.barrelZ[a];
+                    }
                 }
-            }
-
-            if(j != 0)
-            { //TODO spojrz tu
-                double d1 = (double) planeType.barrelX / 16D;
-                double d3 = -((double) planeType.barrelY / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F) + ((double) planeType.barrelZ / 16D) * -Math.sin((rotationRoll * 3.141593F) / 180F);
-                double d5 = ((double) planeType.barrelY / 16D) * Math.sin((rotationRoll * 3.141593F) / 180F) + ((double) planeType.barrelZ / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F);
-                double d7 = Math.cos(((double)(-yaw) / 180D) * Math.PI);
-                double d9 = Math.sin(((double)(-yaw) / 180D) * Math.PI);
-                double d11 = Math.cos(((double)pitch / 180D) * Math.PI);
-                double d13 = Math.sin(((double)pitch / 180D) * Math.PI);
-                double d15 = (d1 * d11 - d3 * d13) * d7 + d5 * d9;
-                double d17 = d1 * d13 + d3 * d11;
-                double d19 = (d3 * d13 - d1 * d11) * d9 + d5 * d7;
-                d1 -= 3D;
-                double d21 = (d1 * d11 - d3 * d13) * d7 + d5 * d9 + random.nextGaussian() / 100D;
-                double d22 = d1 * d13 + d3 * d11 + random.nextGaussian() / 100D;
-                double d23 = (d3 * d13 - d1 * d11) * d9 + d5 * d7 + random.nextGaussian() / 100D;
-
-                int a;
-                if(planeType.barrelZ < 0){
-                    a = 0;
-                }else{
-                    a = 1;
-                }
-
-                ((SdkItemGun)gunAircraft.getItem()).onItemRightClickEntity(gunAircraft, world, this, planeType.barrelX / 16F, (float)d17, planeType.barrelZ / 16F, 90F, 0.0F, a);
-
-                shootDelay = planeType.planeShootDelay;
-                planeType.barrelZ = -planeType.barrelZ;
-                removeStack(j, 1);
             }
         }
     }
 
     public void exitWithPupils(PlayerEntity player){ //TODO do klasyVehicle. + occupyWith Pupils też w sumie chyba? w ogóle interact może pójść do Vehicle całe...
-
         int j = 0;
         while(j < planeType.numPassengers)
         {
-            if(passengerSeats[j].passenger instanceof WolfEntity wolf && Objects.equals(wolf.getOwnerName(), player.name))
+            if(seats[j].passenger instanceof WolfEntity wolf && Objects.equals(wolf.getOwnerName(), player.name))
             {
                 /// Klasa Utils z integracją z mocreatures?
                 wolf.setSitting(false);
                 wolf.setVehicle(null);
-                passengerSeats[j].broadcastEventExit();
+                seats[j].broadcastEventExit();
             }
             j++;
         }
     }
 
     /// SDK INTERFACE -----------------------------------------------------------------------------------------------------------------------------------------------
-
-    @Override
-    public void reloadKey() {
-
-    }
 
     @Override
     public void exitKey(PlayerEntity entityplayer) {
@@ -1048,153 +887,139 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
 
     @Override
     public void bombKey() {
-        if(world.isRemote || bombDelay > 0 || !planeType.hasBombs || !mod_Vehicles.ww2Glass.gameplay.bombs_enabled)
-        {
-            return;
-        }
-        int k = 0;
-        byte byte0 = 0;
-        for(int j1 = slots_FirstShell; j1 < slots_Last; j1++)
-        {
-            if(cargoItems[j1] != null && cargoItems[j1].itemId == ww2Parts.smallBomb.id)
-            {
-                k = j1;
-            }
-            if(cargoItems[j1] != null && cargoItems[j1].itemId == ww2Parts.largeBomb.id)
-            {
-                k = j1;
-                byte0 = 1;
-            }
-            if(cargoItems[j1] != null && cargoItems[j1].itemId == ww2Parts.napalm.id)
-            {
-                k = j1;
-                byte0 = 2;
-            }
-            if(cargoItems[j1] != null && cargoItems[j1].itemId == ww2Parts.panzerBomb.id)
-            {
-                k = j1;
-                byte0 = 3;
-            }
-        }
+        if(bombDelay > 0 || !planeType.hasBombs || !mod_Vehicles.ww2Glass.gameplay.bombs_enabled) {return;}
 
-        if(k == 0)
-        {
-            return;
-        }
-        double d2 = (double) planeType.bombXOffset / 16D;
-        double d4 = -((double) planeType.bombYOffset / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F) + ((double) planeType.bombZOffset / 16D) * -Math.sin((rotationRoll * 3.141593F) / 180F);
-        double d6 = ((double) planeType.bombYOffset / 16D) * Math.sin((rotationRoll * 3.141593F) / 180F) + ((double) planeType.bombZOffset / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F);
-        double d8 = Math.cos(((double)(-yaw) / 180D) * Math.PI);
-        double d10 = Math.sin(((double)(-yaw) / 180D) * Math.PI);
-        double d12 = Math.cos(((double)pitch / 180D) * Math.PI);
-        double d14 = Math.sin(((double)(-pitch) / 180D) * Math.PI);
-        double d16 = (d2 * d12 - d4 * d14) * d8 + d6 * d10;
-        double d18 = d2 * d14 + d4 * d12;
-        double d20 = (d4 * d14 - d2 * d12) * d10 + d6 * d8;
-        if(byte0 == 2 && (passenger instanceof PlayerEntity))
+        int ammoStackIndex = getStackIndexFromBombSlots(getAmmoID(currentBombE));
+        if(ammoStackIndex == 0) {return;}
+
+        Vec3d ved3d = getModelPointRoll(planeType.bombXOffset, planeType.bombYOffset, planeType.bombZOffset);
+        if(currentBombE == BombEnum.NAPALM && (passenger instanceof PlayerEntity))
         {
             ((PlayerEntity)passenger).increaseStat(mod_Vehicles.dropNapalm, 1);
         }
-        world.spawnEntity(new EntityBomb(world, x + d16, y + d18, z + d20, velocityX, velocityY, velocityZ, byte0)); //bomba
+        world.spawnEntity(new EntityBomb(world, ved3d.x, ved3d.y, ved3d.z, velocityX, velocityY, velocityZ, 0, currentBombE)); //bomba
         world.playSound(this, planeType.bombSound, 1.0F, 1.0F);
-        removeStack(k, 1);
+        removeStack(ammoStackIndex, 1);
         bombDelay = planeType.planeBombDelay;
     }
 
 
     @Override
     public void rocketKey() {
-        if(!world.isRemote && shootDelay <= 0 && planeType.hasGuns && mod_Vehicles.ww2Glass.gameplay.bullets_enabled)
+        if(rocketDelay <= 0 && planeType.hasRockets && mod_Vehicles.ww2Glass.gameplay.bullets_enabled)
         {
-            int c = 0;
-            byte byte1 = 0;
-            for(int p1 = 1; p1 < slots_FirstBullet; p1++)
+            for(int a = 0; a < planeType.numBarrels; a++)
             {
-                if(cargoItems[p1] != null && cargoItems[p1].itemId == ww2Parts.rocketAircraft.id)
+//                int ammoStackIndex = getStackIndexFromCargoSlots(ww2Parts.bullet.id);
+                int ammoStackIndex = 0;
+                boolean isAP = false;
+                for(int p1 = 1; p1 < slots_FirstBullet; p1++) /// Na razie tylko - gówno kod stary.
                 {
-                    c = p1;
-                }
-                if(cargoItems[p1] != null && cargoItems[p1].itemId == ww2Parts.rocketAircraftPanzer.id)
-                {
-                    c = p1;
-                    byte1 = 1;
-                }
-            }
-
-            if(c != 0)
-            {
-                double e1 = (double) planeType.barrelX / 16D;
-                double e3 = -((double) planeType.barrelY / 16D) * Math.cos((rotationRoll * 3.141593F) / 180F) + ((double) planeType.barrelZ / 16D) * -Math.sin((rotationRoll * 3.141593F) / 180F);
-                double e11 = Math.cos(((double)pitch / 180D) * Math.PI);
-                double e13 = Math.sin(((double)pitch / 180D) * Math.PI);
-                double e17 = e1 * e13 + e3 * e11;
-
-                int a;
-                if(planeType.barrelZ < 0){
-                    a = 0;
-                }else{
-                    a = 1;
+                    if(cargoItems[p1] != null && cargoItems[p1].itemId == ww2Parts.rocketAircraft.id)
+                    {
+                        ammoStackIndex = p1;
+                    }
+                    if(cargoItems[p1] != null && cargoItems[p1].itemId == ww2Parts.rocketAircraftPanzer.id)
+                    {
+                        ammoStackIndex = p1;
+                        isAP = true;
+                    }
                 }
 
-                if(byte1 == 0)
-                {
-//                    System.out.println("strzelam rakiea " + this.vehicle);
-//                    ItemStack testGun = new ItemStack(ww2Parts.itemGunMachineGun);
-//                    ItemStack testGun2 = new ItemStack(ww2Parts.itemGunMachineGun);
-//                    ((SdkItemGun)testGun.getItem()).onItemRightClickEntity(testGun2, world, this, (float)(planeType.barrelX / 16D), (float)(planeType.barrelY / 16D), (float)(planeType.barrelZ / 16D), 90F, 0.0F, 0); //machine gun
-
-                    ((SdkItemGun)gunRocketAircraft.getItem()).onItemRightClickEntity(gunRocketAircraft, world, this, planeType.barrelX / 16F, (float)e17, planeType.barrelZ / 16F, 90F, 0.0F, a);
+                if(ammoStackIndex != 0){
+                    Vec3d ved3d = getModelPointRoll(-planeType.barrelX[a], planeType.barrelY[a], -planeType.barrelZ[a]);
+                    if(isAP){
+                        ((SdkItemGun)gunRocketAircraftPanzer.getItem()).onItemRightClickEntity(gunAircraft, world, this, (float) ved3d.x, (float) ved3d.y,(float) ved3d.z, 90F, 0.0F, a);
+                    }else{
+                        ((SdkItemGun)gunRocketAircraft.getItem()).onItemRightClickEntity(gunAircraft, world, this, (float) ved3d.x, (float) ved3d.y,(float) ved3d.z, 90F, 0.0F, a);
+                    }
+                    rocketDelay = planeType.planeRocketDelay;
+                    removeStack(ammoStackIndex, 1);
+                    if(planeType.alternatingFire){
+                        planeType.barrelZ[a] = -planeType.barrelZ[a];
+                    }
                 }
-                if(byte1 == 1)
-                {
-                    ((SdkItemGun)gunRocketAircraftPanzer.getItem()).onItemRightClickEntity(gunRocketAircraft, world, this, planeType.barrelX / 16F, (float)e17, planeType.barrelZ / 16F, 90F, 0.0F, a);
-                }
-                shootDelay = 10; //itemek ma za duzy
-                planeType.barrelZ = -planeType.barrelZ;
-                removeStack(c, 1);
             }
         }
     }
-
+    /// todo wartosci
     @Override
-    public int getPercentHealth() {
-        return (int) (((double)health/(double)planeType.MAX_HEALTH)*100D);
-    }
-
+    public int getPercentHealth() {return (int) (((double)health/(double)planeType.MAX_HEALTH)*100D);}
     @Override
-    public float getArmorFactor() {
-        return 0;
-    }
-
+    public float getArmorFactor() {return 0;}
     @Override
-    public float getDmgReduce() {
-        return 0;
-    }
-
+    public float getDmgReduce() {return 0;}
     @Override
-    public float getDmgBroken() {
-        return 0;
-    }
+    public float getDmgBroken() {return 0;}
 
     @Override
     public String getAmmoName() {
-        return "";
+        return currentRocketE.hudName;
     }
 
     @Override
     public String getBombName() {
-        return "";
+        return currentBombE.hudName;
     }
 
     @Override
-    public boolean canPassengerUseGun() {
-        return false;
+    public boolean canPassengerUseGun() {return false;}
+    @Override
+    public VehEnum getTypeE() {return VehEnum.PLANE;}
+    @Override
+    public void reloadKey() {
+        currentBombE = changeAmmo(currentBombE);
+        currentRocketE = changeAmmo(currentRocketE); //todo gdzie indziej.
+    }
+
+    /// ENUM AMMO STUFF - move to Vehicle Later.
+
+    public BombEnum currentBombE = BombEnum.NULL;
+    public RocketEnum currentRocketE = RocketEnum.NULL;
+
+    @Override
+    public int getAmmoID(Enum<?> type) {
+        if (type instanceof BombEnum bombE) {
+            switch (bombE){
+                case SMALL -> {
+                    return ww2Parts.smallBomb.id;
+                }
+                case BIG -> {
+                    return ww2Parts.largeBomb.id;
+                }
+                case AP -> {
+                    return ww2Parts.panzerBomb.id;
+                }
+                case NAPALM -> {
+                    return ww2Parts.napalm.id;
+                }
+                case NUKE -> {
+                    return Block.TNT.asItem().id;
+                }
+                case OBS -> {
+                    return Block.OBSIDIAN.asItem().id;
+                }
+            }
+        } else if(type instanceof RocketEnum rocketE){
+            if(rocketE == RocketEnum.AP){
+                return ww2Parts.rocketAircraftPanzer.id;
+            }else if(rocketE == RocketEnum.HE){
+                return ww2Parts.rocketAircraft.id;
+            }
+        }
+        return -1;
     }
 
     @Override
-    public VehEnum getTypeE() {
-        return VehEnum.PLANE;
+    public void checkAmmoPresence(){
+        currentBombE = checkIfRemoved(currentBombE);
+        currentRocketE = checkIfRemoved(currentRocketE);
     }
+
+
+
+
+
 //    public RotatedAxes axes;
 
     public int boatCurrentDamage;
@@ -1210,22 +1035,23 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
 //    private double field_9387_k;
 //    private double field_9386_l;
     public double propellerSpeed;
-    private final double EXPLOSION_MIN;
-    private final double COLLISION_MIN;
+    private final double EXPLOSION_MIN  = 0.4D;
+    private final double COLLISION_MIN  = 0.2D;
     public static double speed;
     private float length;
     public float flapsYaw;
     public float flapsPitchLeft;
     public float flapsPitchRight;
     private int shootDelay;
-    public float rotationRoll;
+    private int rocketDelay;
+//    public float rotationRoll;
     private int soundPosition;
     private int bombDelay;
     public float angle;
     public ItemStack gunAircraft;
     public ItemStack gunRocketAircraft;
     public ItemStack gunRocketAircraftPanzer;
-    public EntityPassengerSeat passengerSeats[];
+    public EntityPassengerSeat seats[];
     private double motionG;
     public float velocityYaw;
     public float velocityPitch;
@@ -1262,6 +1088,17 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     }
 
     public void broadcastEventExplode(){
+
+    }
+
+
+    @Override
+    public void broadcastEventReload(Enum<?> type) {
+
+    }
+
+    @Override
+    public void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal) {
 
     }
 

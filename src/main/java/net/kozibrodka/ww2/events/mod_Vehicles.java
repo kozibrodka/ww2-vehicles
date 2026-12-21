@@ -3,7 +3,7 @@ package net.kozibrodka.ww2.events;
 import net.fabricmc.loader.api.FabricLoader;
 import net.glasslauncher.mods.gcapi3.api.ConfigRoot;
 import net.kozibrodka.ww2.block.BlockPlaneWorkbench;
-import net.kozibrodka.ww2.glasscfg.VehiclesCFG;
+import net.kozibrodka.ww2.events.glasscfg.VehiclesCFG;
 import net.kozibrodka.ww2.item.*;
 import net.kozibrodka.ww2.properties.*;
 import net.kozibrodka.ww2.properties.cannon.Properties_Bofors;
@@ -11,6 +11,7 @@ import net.kozibrodka.ww2.properties.cannon.Properties_Flakvierling;
 import net.kozibrodka.ww2.properties.cannon.Properties_Pak40;
 import net.kozibrodka.ww2.properties.car.PropertiesClassic_Jeep;
 import net.kozibrodka.ww2.properties.car.PropertiesClassic_Kubelwagen;
+import net.kozibrodka.ww2.properties.plane.PropertiesClassic_DevFokker;
 import net.kozibrodka.ww2.properties.plane.Properties_Fokker;
 import net.kozibrodka.ww2.properties.tank.PropertiesClassic_Panzer;
 import net.kozibrodka.ww2.properties.tank.PropertiesClassic_Sherman;
@@ -34,6 +35,7 @@ import net.modificationstation.stationapi.api.util.Null;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class mod_Vehicles {
 
@@ -58,6 +60,7 @@ public class mod_Vehicles {
     public static Item cannon_classic_pak;
 
     public static Item Fokker;
+    public static Item planeClassic_DevFokker;
 
     public static Item vehicleOld_M41;
     public static Item vehicleOld_Panzer4G;
@@ -85,6 +88,8 @@ public class mod_Vehicles {
 //        itemGunMachineGun = new SdkItemGunMachineGun(Identifier.of(MOD_ID, "itemGunMachineGun")).setTranslationKey(MOD_ID, "itemGunMachineGun");
 //        aaShell = new TemplateItem(Identifier.of(MOD_ID, "aaShell")).setTranslationKey(MOD_ID, "aaShell");
 
+        boolean DEV_ENV = FabricLoader.getInstance().isDevelopmentEnvironment();
+
         /// Classic
         //tank
         new TankType(new PropertiesClassic_Sherman());
@@ -98,6 +103,7 @@ public class mod_Vehicles {
         new CannonType(new Properties_Flakvierling());
         //plane
         new PlaneTypeNew(new Properties_Fokker());
+        new PlaneTypeNew(new PropertiesClassic_DevFokker());
 
         /// OLD
         if(true) {
@@ -149,10 +155,13 @@ public class mod_Vehicles {
             System.out.println("mod_WW2 added plane : " + planetypenew.name);
 
             planeMappingNew.put(planetypenew.name, planetypenew);
-            planetypenew.przedmiot = new ItemPlaneNew(Identifier.of(MOD_ID, planetypenew.name), planetypenew.name).setTranslationKey(MOD_ID, planetypenew.name).setMaxCount(1);
+            if(planetypenew.nationE != NationEnum.DEV || DEV_ENV) {
+                planetypenew.przedmiot = new ItemPlaneNew(Identifier.of(MOD_ID, planetypenew.name), planetypenew.name).setTranslationKey(MOD_ID, planetypenew.name).setMaxCount(1);
+            }
+            /// GENERATOR ITEMÓW JSON ++++ haha.
         }
 
-        if(FabricLoader.getInstance().isDevelopmentEnvironment()) { //TODO funkcjonalność klucza w klasie ITemu, nie pojazdu. - nie zaimpolementowane w pełni
+        if(DEV_ENV) { //TODO funkcjonalność klucza w klasie ITemu, nie pojazdu. - nie zaimpolementowane w pełni
             wrenchGoldDebug = new GoldWrenchDev(Identifier.of(MOD_ID, "wrenchGoldDebug")).setTranslationKey(MOD_ID, "wrenchGoldDebug");
         }
 

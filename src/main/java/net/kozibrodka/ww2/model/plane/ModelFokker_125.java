@@ -22,30 +22,13 @@ public class ModelFokker_125 extends ModelPlaneNew
         char c = '\200'; //todo decompiled mess?
         char c1 = '\200';
 
-        ///
-//        propellerModels = new ModelRendererTurbo[1][3]; ///
-        propellerModels = new ModelRendererTurbo[3][3]; /// OG 1
+        propellerModels = new ModelRendererTurbo[1][3]; ///
         propellerModels[0][0] = new ModelRendererTurbo(this, 56, 8, c, c1);
         propellerModels[0][1] = new ModelRendererTurbo(this, 56, 8, c, c1);
         propellerModels[0][2] = new ModelRendererTurbo(this, 56, 8, c, c1);
         propellerModels[0][0].addBox(0.0F, -7F, -1F, 2, 5, 2, 0.0F);
         propellerModels[0][1].addBox(0.0F, -7F, -1F, 2, 5, 2, 0.0F);
         propellerModels[0][2].addBox(0.0F, -7F, -1F, 2, 5, 2, 0.0F);
-        /// debug dev version - for testing multiple propellers
-        propellerModels[1][0] = new ModelRendererTurbo(this, 56, 8, c, c1);
-        propellerModels[1][1] = new ModelRendererTurbo(this, 56, 8, c, c1);
-        propellerModels[1][2] = new ModelRendererTurbo(this, 56, 8, c, c1);
-        propellerModels[1][0].addBox(5.0F, -7F, -1F, 2, 5, 2, 0.0F);
-        propellerModels[1][1].addBox(5.0F, -7F, -1F, 2, 5, 2, 0.0F);
-        propellerModels[1][2].addBox(5.0F, -7F, -1F, 2, 5, 2, 0.0F);
-        propellerModels[2][0] = new ModelRendererTurbo(this, 56, 8, c, c1);
-        propellerModels[2][1] = new ModelRendererTurbo(this, 56, 8, c, c1);
-        propellerModels[2][2] = new ModelRendererTurbo(this, 56, 8, c, c1);
-        propellerModels[2][0].addBox(-5.0F, -7F, -1F, 2, 5, 2, 0.0F);
-        propellerModels[2][1].addBox(-5.0F, -7F, -1F, 2, 5, 2, 0.0F);
-        propellerModels[2][2].addBox(-5.0F, -7F, -1F, 2, 5, 2, 0.0F);
-        ///
-
         yawFlapModel = new ModelRendererTurbo[1];
         yawFlapModel[0] = new ModelRendererTurbo(this, 104, 0, c, c1);
         yawFlapModel[0].addBox(0.0F, 0.0F, 0.0F, 10, 10, 2, 0.0F);

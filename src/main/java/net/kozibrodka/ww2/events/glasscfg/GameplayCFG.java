@@ -1,4 +1,4 @@
-package net.kozibrodka.ww2.glasscfg;
+package net.kozibrodka.ww2.events.glasscfg;
 
 import net.glasslauncher.mods.gcapi3.api.ConfigEntry;
 

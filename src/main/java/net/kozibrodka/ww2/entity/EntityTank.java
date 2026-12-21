@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
-import net.kozibrodka.ww2.entityBullet.SdkEntityTankShell;
-import net.kozibrodka.ww2.entityBullet.ShellFactory;
+import net.kozibrodka.ww2.entity.bullet.SdkEntityTankShell;
+import net.kozibrodka.ww2.entity.bullet.ShellFactory;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.network.CarCrashPacket;
@@ -1201,7 +1201,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         return dataTracker.getInt(18);
     }
 
-    /// Shells ENUMs
+    /// Shells ENUMs //todo osobne pliki
     public enum ShellType{
         NULL(0, ""),
         AP(ww2Parts.tankShell.id, "§9AP"),
@@ -1216,6 +1216,8 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
             hudName = hud;
         }
     }
+
+    //todo get AmmoID na podstawie Enuma - aby było różne dla różnych pojadzów.
 
     public ShellType currentShell;
 
@@ -1285,6 +1287,21 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     @Override
     public void checkAmmoPresence(){
         checkIfRemoved(currentShell);
+    }
+
+    @Override
+    public int getAmmoID(Enum<?> type) {
+        return 0; //todo
+    }
+
+    @Override
+    public void broadcastEventReload(Enum<?> type) {
+
+    }
+
+    @Override
+    public void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal) {
+
     }
 
     public void checkIfRemoved(ShellType type){

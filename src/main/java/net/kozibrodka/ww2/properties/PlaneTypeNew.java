@@ -24,21 +24,24 @@ public class PlaneTypeNew {
         nationE = klasa.nationE;
         MAX_HEALTH = klasa.MAX_HEALTH;
 
-        barrelX = klasa.barrelX;
+        alternatingFire = klasa.alternatingFire;
+        numBarrels = klasa.numBarrels;
+        barrelX = klasa.barrelX; /// Przód(x), Prawo(z) = wartość na plus
         barrelY = klasa.barrelY;
         barrelZ = klasa.barrelZ;
-        bombXOffset = klasa.bombXOffset;
-        bombYOffset = klasa.bombYOffset;
-        bombZOffset = klasa.bombZOffset;
 
+        bombXOffset = -klasa.bombXOffset/100.0D;
+        bombYOffset = klasa.bombYOffset/100.0D;
+        bombZOffset = -klasa.bombZOffset/100.0D;
+
+        numPropellers = klasa.numPropellers;
         propellerX = klasa.propellerX;
         propellerY = klasa.propellerY;
         propellerZ = klasa.propellerZ;
 
-        hasGuns = klasa.hasGuns;
-        hasBombs = klasa.hasBombs;
         planeShootDelay = klasa.planeShootDelay;
         planeBombDelay = klasa.planeBombDelay;
+        planeRocketDelay = klasa.planeRocketDelay;
 
         numCargoSlots = klasa.numCargoSlots;
         numBulletSlots = klasa.numBulletSlots;
@@ -63,20 +66,22 @@ public class PlaneTypeNew {
         shootSound = klasa.shootSound;
         bombSound = klasa.bombSound;
 
-        playerYOffset = klasa.playerYOffset;
-        playerZOffset = klasa.playerZOffset;
-        playerXOffset = klasa.playerXOffset;
+        playerYOffset = klasa.playerYOffset/100.0D; /// Przód(x), Prawo(z) = wartość na plus
+        playerZOffset = -klasa.playerZOffset/100.0D;
+        playerXOffset = -klasa.playerXOffset/100.0D;
+
+        if(numBulletSlots > 0){
+            hasGuns = true;
+        }
+        if(numBombSlots > 0){
+            hasBombs = true;
+        }
+        if(numRocketSlots > 0){
+            hasRockets = true;
+        }
 
         numPassengers = klasa.numPassengers;
-        seatsX = klasa.seatsX;
-        seatsY = klasa.seatsY;
-        seatsZ = klasa.seatsZ;
-        passengerL = klasa.passengerL;
-        if (klasa.passengerL > 0) {
-            seatsX[passengerL] = klasa.seatsX[klasa.passengerL];
-            seatsY[passengerL] = klasa.seatsX[klasa.passengerL];
-            seatsZ[passengerL] = klasa.seatsX[klasa.passengerL];
-        }
+        passengerSeats = klasa.passengerSeats;
 
         renderXoffset = klasa.renderXoffset;
         renderYoffset = klasa.renderYoffset;
@@ -91,17 +96,18 @@ public class PlaneTypeNew {
 
     public float maxPropSpeed;
     public float takeOffSpeed;
-    public int barrelX;
-    public int barrelY;
-    public int barrelZ;
-    public int bombXOffset;
-    public int bombYOffset;
-    public int bombZOffset;
-    public int propellerX;
-    public int propellerY;
-    public int propellerZ;
-    public int numPassengers;
-    public int passengerL;
+    public boolean alternatingFire;
+    public int numBarrels;
+    public double[] barrelX;
+    public double[] barrelY;
+    public double[] barrelZ;
+    public double bombXOffset;
+    public double bombYOffset;
+    public double bombZOffset;
+    public int numPropellers;
+    public int[] propellerX;
+    public int[] propellerY;
+    public int[] propellerZ;
     public boolean hasGuns;
     public String longName;
     public String name;
@@ -109,6 +115,7 @@ public class PlaneTypeNew {
     public int MAX_HEALTH;
     public int planeShootDelay;
     public int planeBombDelay;
+    public int planeRocketDelay;
     public double lookDownModifier;
     public double lookUpModifier;
     public double turnLeftModifier;
@@ -126,13 +133,13 @@ public class PlaneTypeNew {
     public int numBombSlots;
     public int numRocketSlots;
     public boolean hasBombs;
+    public boolean hasRockets;
     public String bombSound;
     public double playerYOffset;
     public double playerXOffset;
     public double playerZOffset;
-    public int seatsX[];
-    public int seatsY[];
-    public int seatsZ[];
+    public int numPassengers;
+    public PassengerSeatData passengerSeats[];
     public boolean sloped;
     public int slopedPitch;
 

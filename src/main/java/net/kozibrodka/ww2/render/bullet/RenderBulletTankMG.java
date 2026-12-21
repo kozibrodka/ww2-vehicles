@@ -1,14 +1,14 @@
-package net.kozibrodka.ww2.render;
+package net.kozibrodka.ww2.render.bullet;
 
-import net.kozibrodka.ww2.entityBullet.TankBulletMachineGun;
+import net.kozibrodka.ww2.entity.bullet.TankBulletMachineGun;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.entity.Entity;
 import org.lwjgl.opengl.GL11;
 
-public class SdkRenderBulletMachineGun extends EntityRenderer {
+public class RenderBulletTankMG extends EntityRenderer {
 
-    public SdkRenderBulletMachineGun()
+    public RenderBulletTankMG()
     {
     }
 
@@ -65,6 +65,7 @@ public class SdkRenderBulletMachineGun extends EntityRenderer {
         GL11.glPopMatrix();
     }
 
+    @Override
     public void render(Entity entity, double d, double d1, double d2,
                        float f, float f1)
     {

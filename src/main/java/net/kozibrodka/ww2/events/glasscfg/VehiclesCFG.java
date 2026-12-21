@@ -1,7 +1,6 @@
-package net.kozibrodka.ww2.glasscfg;
+package net.kozibrodka.ww2.events.glasscfg;
 
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.glasslauncher.mods.gcapi3.api.ConfigCategory;
 import net.glasslauncher.mods.gcapi3.api.ConfigEntry;
 

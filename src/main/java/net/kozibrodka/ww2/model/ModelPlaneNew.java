@@ -45,8 +45,9 @@ public class ModelPlaneNew extends ModelBase {
             int numParts = this.propellerModels[i].length;
 
             for (int j = 0; j < numParts; ++j) {
-                if(oldClassic){
-                    propellerModels[i][j].setPosition(plane.planeType.propellerX, plane.planeType.propellerY, plane.planeType.propellerZ * (i % 2 != 0 ? -1 : 1));
+                if(oldClassic){ ///  dodaj []
+//                    propellerModels[i][j].setPosition(plane.planeType.propellerX[i], plane.planeType.propellerY[i], plane.planeType.propellerZ[i] * (i % 2 != 0 ? -1 : 1));
+                    propellerModels[i][j].setPosition(plane.planeType.propellerX[i], plane.planeType.propellerY[i], plane.planeType.propellerZ[i]);
                 }
                 this.propellerModels[i][j].rotateAngleX = angle + (float) j * 2.0F * (float) Math.PI / (float) numParts;
                 this.propellerModels[i][j].render(f5);

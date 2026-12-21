@@ -3,7 +3,7 @@ package net.kozibrodka.ww2.item;
 import net.kozibrodka.sdk_api.utils.SdkEntityBullet;
 import net.kozibrodka.sdk_api.utils.SdkEntityCasing;
 import net.kozibrodka.sdk_api.utils.SdkItemGun;
-import net.kozibrodka.ww2.entityBullet.TankBulletMachineGun;
+import net.kozibrodka.ww2.entity.bullet.TankBulletMachineGun;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -25,12 +25,12 @@ public class SdkItemGunMachineGun extends SdkItemGun {
         recoil = 1.0F;
         soundRangeFactor = 4F;
         penetration = 2.0F;
-        doRenderHud = 1; /// Brak Huda + wyłączone strzelanie. //todo zamień na false po update.
+        doRenderHud = false; /// Brak Huda
     }
 
     @Override
     public boolean useOryginal(ItemStack itemstack, World world, Entity entity, float f, float f1, float f2, float f3, float f4) {
-        if(entity instanceof PlayerEntity){
+        if(entity instanceof PlayerEntity){ /// wyłączone strzelanie.
             return false;
         }else{
             return this.fireBullet(world, entity, itemstack, false, f, f1, f2, f3, f4);

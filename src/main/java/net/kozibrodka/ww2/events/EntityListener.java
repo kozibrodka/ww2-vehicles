@@ -1,9 +1,9 @@
 package net.kozibrodka.ww2.events;
 
 import net.kozibrodka.ww2.entity.*;
+import net.kozibrodka.ww2.entity.bullet.*;
 import net.kozibrodka.ww2.entity.old.EntityAAShell_OLD;
 import net.kozibrodka.ww2.entity.old.EntityShell_OLD;
-import net.kozibrodka.ww2.entityBullet.*;
 import net.mine_diver.unsafeevents.listener.EventListener;
 import net.modificationstation.stationapi.api.event.entity.EntityRegisterEvent;
 import net.modificationstation.stationapi.api.event.registry.EntityHandlerRegistryEvent;
@@ -35,7 +35,6 @@ public class EntityListener {
         event.register(Identifier.of(MOD_ID, "EntityBomb"), EntityBomb.class);
         event.register(Identifier.of(MOD_ID, "SdkEntityBulletAircraft"), SdkEntityBulletAircraft.class);
         event.register(Identifier.of(MOD_ID, "SdkEntityBulletAircraftRocket"), SdkEntityBulletAircraftRocket.class);
-        event.register(Identifier.of(MOD_ID, "SdkEntityBulletAircraftRocketPanzer"), SdkEntityBulletAircraftRocketPanzer.class);
 
         /// old outdated
         event.register(Identifier.of(MOD_ID, "Shell_OLD"), EntityShell_OLD.class);
@@ -61,7 +60,6 @@ public class EntityListener {
         Registry.register(event.registry, MOD_ID.id("EntityBomb"), EntityBomb::new);
         Registry.register(event.registry, MOD_ID.id("SdkEntityBulletAircraft"), SdkEntityBulletAircraft::new);
         Registry.register(event.registry, MOD_ID.id("SdkEntityBulletAircraftRocket"), SdkEntityBulletAircraftRocket::new);
-        Registry.register(event.registry, MOD_ID.id("SdkEntityBulletAircraftRocketPanzer"), SdkEntityBulletAircraftRocketPanzer::new);
 
         Registry.register(event.registry, MOD_ID.id("Shell_OLD"), EntityShell_OLD::new);
 //        Registry.register(event.registry, MOD_ID.id("Shell"), SdkEntityTankShell::new);

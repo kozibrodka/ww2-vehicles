@@ -1,8 +1,24 @@
 plik todo stworzony przed integracją PLANES. do wypełniania na bieżąco.
- * remove standingOKOfrom Props.!
- * podFoldery w src zamiast model_plane -> model/plane
- * //todo zaczac piatek:
-    - propellers [] - będzie od razu działac ładnie na przyszłość.
+ * remove standingOKOfrom Props.! - done dla planes jedynie
+
+//todo next:
+* rockets dokończ logike
+* passSeats plane dokończ
+* przenieś do Vehicle - interract i rozbij na metody. -> daj leczenie tylko w Dev Enviroment na razie może?
+* może kolizje udało by się przenieść? - imo po premierze?
+*** AUTO-GEN Json Files for Icons!
+
+
+ *  /// DOCELOWO ZREZYGNOWAĆ Z .onItemRightClickEntity (dla MG vehicles) - dać system jak w czołgu ale przekazuj EnumBulletType (AP,HE) i na tej podstawie konstruktor entity ustawia odpowiednie propsy.
+ * jeżeli nie zrezygnujesz skońcysz z robieniem w pizdu klas ItemBullet - co jest bez sensu bo i tak planeProperties istnieje - niepotrzebne dublowanie.
+
+
+
+
+
+ ** klasa LandVehicle - aby syf z Tank i Car trochę poskładać w całość...
+ ** samolot zmienił playerYoffset na logikę /100 - wszystko oprócz propellerXYZ (które odczytuje się z modela) powinno tak być + dodatkowo propeller powinien zostać podzielony już w klasie planeType- czy tam plane props bo tablica.
+
 
  gpt odnośnie ustawienia part aktualnie:
  https://www.google.com/search?q=kodowanie+java+mc+beta+1.7.3+stationAPI.%0A%0Aczy+ustawienie+zmiennej+na+Final+ma+jakiekolwiek+konsekwencje%3F&hl=pl&sxsrf=APpeQnsi9P4quRRrY_LznFhdglMLosKtTQ%3A1783353749355&aep=22&cs=1&oq=&vsrid=CJH6_qG06vnxqgEQARgBIhCKNY8iyTzIp4zkt_llQoTcMoIBIgJyZCgoQnQKLmxmZS1kdW1teTpiNzhmMGJlMy04ZmI3LTRhNTUtYmQ2Yi0wNjkxZjliYjY3ZWMSQgpAL2Jucy9yZC9ib3JnL3JkL2Jucy9sZW5zLWZyb250ZW5kLWFwaS9wcm9kLmxlbnMtZnJvbnRlbmQtYXBpLzIxMVoECgJyZDjYp_bUxtuYA1AAaglpbWFnZS9wbmc&gsessionid=59w3fpZegksZCozEd8LySI242A9rYmMziQ98fG_6bdN2emAeUAHaBw&lns_mode=cvst&vit=img&mtid=mmoka6-jCbaRwPAPl9XvgQc&mstk=AUtExfBZRRCa9Sihper6ZYq44wxO2fU_2yc_AGFtxuITlg4-WdRC2JhXC4g0K-r7bQGMB0t8iWA-rXK1HwJAxb12EZ9l_1iYsPPi_i4Y6jiGB83YuaLhZJDhbzotYa1FJeT2dKnQ2zQ1cvHq7jZkluuU-XpWqwdVL7eaHoPzlbDq5m33lK3OoLMcp0wdf8LO4vctg7sywEYd_uVcmQblZx5z63aM8UrDRal-UP6nS-GVY35MBj02tUoH9cZtr4HfriTNTxyhSCNcSz0QNQ&csuir=1&elids=CJH6_qG06vnxqgEQARgBIhCKNY8iyTzIp4zkt_llQoTcMoIBIgJyZCgoQnQKLmxmZS1kdW1teTpiNzhmMGJlMy04ZmI3LTRhNTUtYmQ2Yi0wNjkxZjliYjY3ZWMSQgpAL2Jucy9yZC9ib3JnL3JkL2Jucy9sZW5zLWZyb250ZW5kLWFwaS9wcm9kLmxlbnMtZnJvbnRlbmQtYXBpLzIxMVoECgJyZDjYp_bUxtuYA1AAaglpbWFnZS9wbmc&udm=50
@@ -11,7 +27,6 @@ plik todo stworzony przed integracją PLANES. do wypełniania na bieżąco.
 plan: release jako merry Xmas/Happy new year - ile się uda tyle będzie.
 
 niby armaty nie są skończone, ale mam ochotę na planes bardziej.
-
 
 syncTrackerAtSpawn() - mega istotny aspekt brakujący ...
 
@@ -22,9 +37,7 @@ StationSpawnDataProvider - zupełnie nowy system zamiast ASK PACKETÓW!!!!!
         message.write();
     }
 
-
 - rodzielenie TankShellsów na podKlasy AP itd... trochę bez sensu, chyba że osobne rendery zamierzam?
-
 
 logika syncDataSpawn NIE zaimplementowana dla Vehicles. Jedynie dla bullets zacząłem.
 
@@ -39,6 +52,8 @@ planes: ogólnie pojazdy
 -zamiast standingEyeHeiht przesuwać sam model?
 -getEyeHeight logic. - ogólnie ten upośledzony sposób interakcji,
 OGÓLNIE: każdy pojazd StandingEyeHeight = height/2 + dodatkowe zmienne przesunięcia do Rendera.!!! //todo
+
+canno overheat particles -- +
 
 
 kwestia standingEyeHeigh i rozwiązania Bugu WindMIll boxa:

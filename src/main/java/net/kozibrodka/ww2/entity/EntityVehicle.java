@@ -18,10 +18,11 @@ import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.gui.screen.container.GuiHelper;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.Namespace;
+import net.modificationstation.stationapi.api.util.math.Vec3d;
 
 
 //TODO ta klasa może implementować SDKVehicle... - wtedy Pass seat będzie miało łatwiej. - stopniowo zwiększać udział tej klasy.
-public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
+public abstract class EntityVehicle extends Entity implements Inventory, SdkVehicle {
 
     public EntityVehicle(World world) {
         super(world);
@@ -32,7 +33,8 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
     /// Universal Data
     public int health; //todo nie uzywam jeszcze
     public int engineType;
-
+    /// Common Data
+    public float rotationRoll;
     /// Gui stuff
     public VehicleData guiData;
     public int vehicleFuel;
@@ -109,6 +111,7 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
             {
                 ItemStack itemstack = cargoItems[i];
                 cargoItems[i] = null;
+                System.out.println("usuwam Stack");
                 checkAmmoPresence();
                 return itemstack;
             }
@@ -133,15 +136,12 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
             itemstack.count = getMaxCountPerStack();
         }
         if(itemstack != null && itemstack.itemId == 263 && i == 0 && passenger != null && (passenger instanceof PlayerEntity))
-        {
+        { /// cargo slots paliwko za 1wszym razem, 263 to pewnie węgiel.
 //            ((PlayerBase)passenger).increaseStat(mod_Planes.startPlane, 1); //TODO: achievementsy - overrite setStack dla poszczególnych, daj super() i dodaj kod achievementa
         }
         if(itemstack != null && !world.isRemote){
             checkAmmoPresence();
         }
-    }
-
-    public void checkAmmoPresence(){
     }
 
     @Override
@@ -165,6 +165,39 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
     public boolean canPlayerUse(PlayerEntity entityplayer)
     {
         return entityplayer.getSquaredDistance(x, y, z) <= 64D;
+    }
+
+    public int getStackIndexFromCargoSlots(int searchedItemID){ /// CARGO or ROCKETS
+        for(int index = 1; index < slots_FirstBullet; index++)
+        {
+            if(cargoItems[index] != null && cargoItems[index].itemId == searchedItemID)
+            {
+                return index;
+            }
+        }
+        return 0;
+    }
+
+    public int getStackIndexFromBulletSlots(int searchedItemID){ /// BULLETS
+        for(int index = slots_FirstBullet; index < slots_FirstShell; index++)
+        {
+            if(cargoItems[index] != null && cargoItems[index].itemId == searchedItemID)
+            {
+                return index;
+            }
+        }
+        return 0;
+    }
+
+    public int getStackIndexFromBombSlots(int searchedItemID){ /// BOMBS or SHELLS
+        for(int index = slots_FirstShell; index < slots_Last; index++)
+        {
+            if(cargoItems[index] != null && cargoItems[index].itemId == searchedItemID)
+            {
+                return index;
+            }
+        }
+        return 0;
     }
 
     public void dropCargoItems(){
@@ -222,6 +255,7 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
         }
     }
 
+
     /// CLIENT INTERPOLATION ------------------------------------------------------------------------------------------------------------------------------
     @Environment(EnvType.CLIENT)
     protected int clientInterpolationSteps;
@@ -266,11 +300,15 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
     /// SDK INTERFACE ------------------------------------------------------------------------------------------------------------------------------
     boolean clientFORWARD = false;
     boolean clientBACK = false;
-    boolean clientLEFT= false;
-    boolean clientRIGHT= false;
-    boolean clientUP= false;
-    boolean clientDOWN= false;
-    boolean clientFIRE= false;
+    boolean clientLEFT = false;
+    boolean clientRIGHT = false;
+    boolean clientUP = false;
+    boolean clientDOWN = false;
+    boolean clientFIRE =false;
+    int mouseLEFT = 0;
+    int mouseRIGHT = 0;
+    int mouseUP = 0;
+    int mouseDOWN = 0;
 
     @Override
     public void setControls(boolean forward, boolean back, boolean left, boolean right, boolean up, boolean down, boolean fire) {
@@ -281,6 +319,14 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
         clientUP= up;
         clientDOWN= down;
         clientFIRE= fire;
+    }
+
+    @Override
+    public void setMouseDXY(int rollLeft, int rollRight, int up, int down){
+        mouseLEFT = rollLeft;
+        mouseRIGHT = rollRight;
+        mouseUP = up;
+        mouseDOWN = down;
     }
 
     @Override
@@ -376,6 +422,166 @@ public class EntityVehicle extends Entity implements Inventory, SdkVehicle {
 
     /// OTHER ------------------------------------------------------------------------------------------------------------------------------
 
-    public void dropVehicleItemAndDissapear(){}
+    public abstract void dropVehicleItemAndDissapear();
 
+    /// ENUM AMMO LOGIC -------------------------------------------------------------------------------------------------------------------------------
+
+    public abstract void checkAmmoPresence();
+
+    public abstract int getAmmoID(Enum<?> type);
+
+    public abstract void broadcastEventReload(Enum<?> type);
+
+    public abstract void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal);
+
+    public boolean doesAmmoFitVehicle(Enum<?> type){
+        /// przykładowy kod tylko
+//        if(type instanceof EntityCannon.ArtShellType artShellType){
+//            if(artShellType.isAA){
+//                return true;
+//            }
+//        }
+        return true;
+    }
+
+    public <AmmoType extends Enum<AmmoType>> AmmoType changeAmmo(AmmoType type) {
+        AmmoType[] wartosci = type.getDeclaringClass().getEnumConstants();
+        AmmoType swappedType = type;
+        AmmoType currentType = type;
+
+        for (int i = 0; i < wartosci.length; i++) {
+            swappedType = getNextAmmo(swappedType);
+            if (isAmmoPresent(swappedType)) {
+                currentType = swappedType;
+            }
+
+            if (currentType != type) {
+                broadcastEventReload(type);
+                broadcastEventAmmoChange(type, currentType.ordinal());
+                break;
+            }
+        }
+
+        return currentType;
+    }
+
+
+    public <AmmoType extends Enum<AmmoType>> AmmoType getNextAmmo(AmmoType current) {
+        AmmoType[] wartosci = current.getDeclaringClass().getEnumConstants();
+        int next = (current.ordinal() + 1) % wartosci.length;
+        if (next == 0) {
+            next = 1;
+        }
+        return wartosci[next];
+    }
+
+    public <AmmoType extends Enum<AmmoType>> boolean isAmmoPresent(AmmoType type) {
+        if(type.ordinal() == 0 || !doesAmmoFitVehicle(type)){return false;} ///lekka zmiana logiki w porównaniu do Cannon - test
+        int targetAmmoId = getAmmoID(type);
+        for (int j1 = 1; j1 < slots_Last; j1++) {
+            if (cargoItems[j1] != null && cargoItems[j1].itemId == targetAmmoId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public <AmmoType extends Enum<AmmoType>> AmmoType getFirstAmmo(AmmoType current) {
+        AmmoType[] values = current.getDeclaringClass().getEnumConstants();
+        AmmoType defaultNull = values[0]; // domyślnie index 0 (NULL)
+
+        for (int j1 = 1; j1 < slots_Last; j1++) {
+            if (cargoItems[j1] != null) {
+                for (int a = 1; a < values.length; a++) { // sprawdzanie od indeksu 1, pomijając index 0 (NULL)
+                    if (cargoItems[j1].itemId == getAmmoID(values[a]) && doesAmmoFitVehicle(values[a])) {
+                        return values[a];
+                    }
+                }
+            }
+        }
+
+        return defaultNull;
+    }
+
+    public <AmmoType extends Enum<AmmoType>> AmmoType checkIfRemoved(AmmoType type) {
+        if (!isAmmoPresent(type)) {
+            AmmoType first = getFirstAmmo(type);
+            if (first != type) {
+                broadcastEventAmmoChange(type, first.ordinal());
+            }
+            return first;
+        }
+        return type;
+    }
+
+    /// TRIGONOMETRY -------------------------------------------------------------------------------------------------------------------------------
+
+    /// Pola pomocnicze do cache'owania trygonometrii
+    private double cachedYaw, cachedPitch, cachedRoll;
+    private double cosR, sinR, cosP, sinP, cosY, sinY;
+
+    public void calculateTrigonometryRoll(){
+        if (yaw != cachedYaw || pitch != cachedPitch || rotationRoll != cachedRoll) {
+            cachedYaw = yaw;
+            cachedPitch = pitch;
+            cachedRoll = rotationRoll;
+
+            double radRoll = Math.toRadians(-rotationRoll);  /// minus być może tylko dla classic_plane
+            double radPitch = Math.toRadians(pitch);
+            double radYaw = Math.toRadians(-yaw);
+
+            cosR = Math.cos(radRoll);
+            sinR = Math.sin(radRoll);
+            cosP = Math.cos(radPitch);
+            sinP = Math.sin(radPitch);
+            cosY = Math.cos(radYaw);
+            sinY = Math.sin(radYaw);
+        }
+    }
+
+    public void calculateTrigonometry() {
+        if (yaw != cachedYaw || pitch != cachedPitch) {
+            cachedYaw = yaw;
+            cachedPitch = pitch;
+
+            double radPitch = Math.toRadians(pitch);
+            double radYaw = Math.toRadians(-yaw);
+
+            cosP = Math.cos(radPitch);
+            sinP = Math.sin(radPitch);
+            cosY = Math.cos(radYaw);
+            sinY = Math.sin(radYaw);
+        }
+    }
+
+    public Vec3d getModelPointRoll(double modelX, double modelY, double modelZ) {
+
+        /// 1. Obrót ROLL (wokół lokalnej osi X - przechylenie na skrzydła)
+        double dY = modelY * cosR - modelZ * sinR;
+        double dZ = modelY * sinR + modelZ * cosR;
+
+        /// 2. Obrót PITCH (wokół lokalnej osi Z - dziób góra/dół)
+        double afterPitchX = modelX * cosP - dY * sinP;
+        double afterPitchY = modelX * sinP + dY * cosP;
+
+        /// 3. Obrót YAW (wokół globalnej osi Y - kurs lewo/prawo)
+        double worldX = this.x + afterPitchX * cosY + dZ * sinY;
+        double worldY = this.y + afterPitchY;
+        double worldZ = this.z - afterPitchX * sinY + dZ * cosY;
+
+        return new Vec3d(worldX, worldY, worldZ);
+    }
+
+    public Vec3d getModelPoint(double modelX, double modelY, double modelZ) {
+        /// 1. Obrót PITCH (wokół lokalnej osi Z - dziób góra/dół)
+        double afterPitchX = modelX * cosP - modelY * sinP;
+        double afterPitchY = modelX * sinP + modelY * cosP;
+
+        /// 2. Obrót YAW (wokół globalnej osi Y - kurs lewo/prawo)
+        double worldX = this.x + afterPitchX * cosY + modelZ * sinY;
+        double worldY = this.y + afterPitchY;
+        double worldZ = this.z - afterPitchX * sinY + modelZ * cosY;
+
+        return new Vec3d(worldX, worldY, worldZ);
+    }
 }

@@ -1,6 +1,6 @@
 package net.kozibrodka.ww2.render;
 
-import net.kozibrodka.ww2.entityBullet.SdkEntityAAShell;
+import net.kozibrodka.ww2.entity.bullet.SdkEntityAAShell;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.entity.Entity;
