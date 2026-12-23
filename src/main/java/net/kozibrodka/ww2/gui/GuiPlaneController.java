@@ -20,8 +20,8 @@ import net.kozibrodka.sdk_api.ingame.mod_SdkGuns;
 public class GuiPlaneController extends Screen implements PlaneControlGui
 {
 
-    private EntityPlaneNew plane;
-    private PlayerEntity playerPass;
+    private final EntityPlaneNew plane;
+    private final PlayerEntity playerPass;
 
     public GuiPlaneController(EntityPlaneNew entityplane, PlayerEntity playerPassanger)
     {

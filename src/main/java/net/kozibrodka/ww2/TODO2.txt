@@ -4,10 +4,16 @@ plik todo stworzony przed integracją PLANES. do wypełniania na bieżąco.
 * przenieś do Vehicle - "interract" i rozbij na metody. -> daj leczenie tylko w Dev Enviroment na razie może? - done dla samolotu
 * może kolizje udało by się przenieść? - done dla plane
 * AUTO-GEN Json Files for Icons! - done for planes, need names change in future.
+** Destroy vehicle (damage też) do EntityVEhicle przenieść. - done dla plane
 
-** przenieś pupils Logic + passSeats do VehicleClass //todo next task
-** PLANE - osobny klawisz na reload Rocketsów bo syf się zrobił. + DEBUG rockets bo nie działa
+
+
 ** landVehicle potem? - wpierw wyczyszczenie klas Car/Tank/Cannon pewnie...
+** wspólny klasa Type dla pojazdów naziemnych (Tank-Car) - bo to w 90% te same klasy. odzielne listy zostaw - ale jedne properties.
+--- z dwoma listami types w klasie, osobnymi.
+
+** clean up- contructor datas
+*** broadCastEvents - ogólne do EntityVehicle!
 
 
  *  /// DOCELOWO ZREZYGNOWAĆ Z .onItemRightClickEntity (dla MG vehicles) - dać system jak w czołgu ale przekazuj EnumBulletType (AP,HE) i na tej podstawie konstruktor entity ustawia odpowiednie propsy.

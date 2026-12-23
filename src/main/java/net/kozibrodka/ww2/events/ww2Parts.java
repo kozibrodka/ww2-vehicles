@@ -3,7 +3,7 @@ package net.kozibrodka.ww2.events;
 import net.kozibrodka.ww2.item.gun.SdkItemGunAircraft;
 import net.kozibrodka.ww2.item.gun.SdkItemGunAircraftRocket;
 import net.kozibrodka.ww2.item.gun.SdkItemGunAircraftRocketPanzer;
-import net.kozibrodka.ww2.item.SdkItemGunMachineGun;
+import net.kozibrodka.ww2.item.gun.SdkItemGunMachineGun;
 import net.kozibrodka.ww2.utils.WW2Utils;
 import net.mine_diver.unsafeevents.listener.EventListener;
 import net.minecraft.item.Item;

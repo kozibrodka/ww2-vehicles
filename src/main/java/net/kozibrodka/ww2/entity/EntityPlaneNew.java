@@ -8,8 +8,6 @@ import net.kozibrodka.ww2.entity.bullet.BombEnum;
 import net.kozibrodka.ww2.entity.bullet.RocketEnum;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
-import net.kozibrodka.ww2.network.PassengerEnterPacket;
-import net.kozibrodka.ww2.network.PassengerLivingEnterPacket;
 import net.kozibrodka.ww2.properties.PlaneTypeNew;
 import net.kozibrodka.ww2.utils.WW2Utils;
 import net.minecraft.block.Block;
@@ -17,19 +15,14 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Monster;
-import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
-import net.modificationstation.stationapi.api.network.packet.PacketHelper;
 import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.math.Vec3d;
-
-import java.util.List;
-import java.util.Objects;
 
 
 public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProvider, WW2Plane
@@ -117,20 +110,9 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         return entity.boundingBox;
     }
 
-    @Override
-    public Box getBoundingBox()
-    {
-        return boundingBox;
-    }
-
-    @Override
-    public boolean isPushable()
-    {
-        return true;
-    }
 
     public void spawnParticles(String s, int i, boolean flag)
-    {
+    { //todo nadpisuje niepotrzebnie - rozmiar particles co i jak?
         for(int j = 0; j < i; j++)
         {
             double d = (x + random.nextDouble() * 1.5D) - 0.75D;
@@ -160,67 +142,38 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         }
     }
 
+    @Override
     public void performHurtAnimation(int damage){
-        /// broadCastEvent for hurt ....
         hurtAnimation(damage); //TODO mniej gibania przy małym damage.
+        scheduleVelocityUpdate();
+        /// broadCastEvent for hurt animation....
     }
 
     @Override
-    public boolean damage(Entity entity, int amount)
-    {
-        if(health > 0) {
-            if (entity instanceof LivingEntity) {
-                if (entity instanceof Monster) {
-                    performHurtAnimation(amount);
-                    scheduleVelocityUpdate();
-                    health -= amount / 5;
-                    world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-                    System.out.println("PLANE DAMAGED from: " + entity + " DMG: " + (int) amount / 5);
-                }
-            } else {
-                performHurtAnimation(amount);
-                scheduleVelocityUpdate();
-                health -= amount;
-                world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-                System.out.println("PLANE DAMAGED from: " + entity + " DMG: " + amount);
-            }
-            if (health <= 0) {
-                destroyVehicle();
-                broadcastEventExplode();
-            }
-        }
-        return true;
+    public void dropCraftingParts(){
+        dropParts(planeType.recipelist, planeType.recipeItem);
     }
 
-    public void destroyVehicle(){ //todo
-        if(!world.isRemote) //oryg >600
+    @Override
+    public void createVehicleExplosion(){
+        if(mod_Vehicles.ww2Glass.gameplay.planes_explode)
         {
-            if(mod_Vehicles.ww2Glass.gameplay.planes_explode)
+            super.createVehicleExplosion();
+//            world.createExplosion(null, x, y, z, 5F * (float)Math.sqrt(velocityX * velocityX + velocityY * velocityY + velocityZ * velocityZ));
+//            spawnParticles("explode", 64, true);
+            for(int l = (int)x - 3; l < (int)x + 3; l++)
             {
-                world.createExplosion(null, x, y, z, 5F * (float)Math.sqrt(velocityX * velocityX + velocityY * velocityY + velocityZ * velocityZ));
-                spawnParticles("explode", 64, true);
-                for(int l = (int)x - 3; l < (int)x + 3; l++)
+                for(int i1 = (int)y - 2; i1 < (int)y + 2; i1++)
                 {
-                    for(int i1 = (int)y - 2; i1 < (int)y + 2; i1++)
+                    for(int k1 = (int)z - 3; k1 < (int)z + 3; k1++)
                     {
-                        for(int k1 = (int)z - 3; k1 < (int)z + 3; k1++)
+                        if(world.getBlockId(l, i1, k1) == 0 && random.nextInt(4) == 0)
                         {
-                            if(world.getBlockId(l, i1, k1) == 0 && random.nextInt(4) == 0)
-                            {
-                                world.setBlock(l, i1, k1, Block.FIRE.id);
-                            }
+                            world.setBlock(l, i1, k1, Block.FIRE.id); /// dodatkowy ogień, nawet jak velocity* = 0 (explode powet 0:brak ognia... sdk_api update maybe in future.)
                         }
-
                     }
-
                 }
-
             }
-        }
-        if(!world.isRemote){
-            dropParts(planeType.recipelist, planeType.recipeItem);
-            dropCargoItems();
-            markDead();
         }
     }
 
@@ -230,12 +183,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
             dropItem(new ItemStack(planeType.przedmiot, 1, engineType), 1.5F);
         }
         markDead();
-    }
-
-    @Override
-    public boolean isCollidable() //canBeCollidedWith
-    {
-        return !dead;
     }
 
     public double getSpeed()
@@ -655,7 +602,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         }
     }
 
-
     @Override
     public double getPassengerRidingHeight()
     {
@@ -663,7 +609,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         return 0.0D;
         /// ewentualnie dla różnych Entity różne wartośći (np. psa podnieść, tygrysa upuścic)
     }
-
 
     @Override
     public void updatePassengerPosition()
@@ -739,34 +684,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         }
     }
 
-    @Override
-    public void occupySeatsWithPupils(PlayerEntity player){
-        Box searchBox = Box.createCached(x, y, z, x, y, z).expand(16.0D, 4.0D, 16.0D);
-        List<WolfEntity> wolves = world.collectEntitiesByClass(WolfEntity.class, searchBox);
-        for (WolfEntity entitywolf : wolves) {
-
-            if (entitywolf.isTamed() && !entitywolf.isInSittingPose() && player.name.equals(entitywolf.getOwnerName())) {
-                boolean seatFound = false;
-
-                for (int j = 0; j < planeType.numPassengers; j++) {
-                    if (seats[j].passenger == null) {
-                        entitywolf.setVehicle(seats[j]);
-                        entitywolf.setSitting(true);
-                        if (SdkEnvTool.isEnvServ()) {
-                            PacketHelper.sendToAllTracking(this, new PassengerLivingEnterPacket(this.id, entitywolf.id));
-                        }
-                        seatFound  = true;
-                        break;
-                    }
-                }
-
-                if (!seatFound ) { // Jeśli żaden fotel nie był wolny, pojazd jest pełny – kończymy sprawdzanie reszty wilków
-                    break;
-                }
-            }
-        }
-    }
-
     public void fireKey() {
         if(shootDelay <= 0 && planeType.hasGuns && mod_Vehicles.ww2Glass.gameplay.bullets_enabled)
         {
@@ -788,29 +705,7 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
         }
     }
 
-    public void exitWithPupils(PlayerEntity player){ //TODO do klasyVehicle. + occupyWith Pupils też w sumie chyba? w ogóle interact może pójść do Vehicle całe...
-        int j = 0;
-        while(j < planeType.numPassengers)
-        {
-            if(seats[j].passenger instanceof WolfEntity wolf && Objects.equals(wolf.getOwnerName(), player.name))
-            {
-                /// Klasa Utils z integracją z mocreatures?
-                wolf.setSitting(false);
-                wolf.setVehicle(null);
-                seats[j].broadcastEventExit();
-            }
-            j++;
-        }
-    }
-
     /// SDK INTERFACE -----------------------------------------------------------------------------------------------------------------------------------------------
-
-    @Override
-    public void exitKey(PlayerEntity entityplayer) {
-        passenger.setVehicle(null); //TODO przenieś do Vehicle
-        broadcastEventExit();
-        exitWithPupils(entityplayer);
-    }
 
     @Override
     public void bombKey() {
@@ -833,12 +728,10 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     @Override
     public void rocketKey() {
         if(rocketDelay > 0 || !planeType.hasRockets || !mod_Vehicles.ww2Glass.gameplay.bullets_enabled || currentRocketE == RocketEnum.NULL) {return;}
-
             for(int a = 0; a < planeType.numBarrels; a++)
             {
-                int ammoStackIndex = getStackIndexFromBombSlots(getAmmoID(currentRocketE));
+                int ammoStackIndex = getStackIndexFromCargoSlots(getAmmoID(currentRocketE));
                 if(ammoStackIndex == 0) {return;}
-
                 Vec3d ved3d = getModelPointRoll(-planeType.barrelX[a], planeType.barrelY[a], -planeType.barrelZ[a]);
                 if(currentRocketE == RocketEnum.AP){
                     ((SdkItemGun)gunRocketAircraftPanzer.getItem()).onItemRightClickEntity(gunAircraft, world, this, (float) ved3d.x, (float) ved3d.y,(float) ved3d.z, 90F, 0.0F, a);
@@ -872,7 +765,10 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     @Override
     public void reloadKey() {
         currentBombE = changeAmmo(currentBombE);
-        currentRocketE = changeAmmo(currentRocketE); //todo gdzie indziej.
+    }
+    @Override
+    public void reloadKey2() {
+        currentRocketE = changeAmmo(currentRocketE);
     }
 
     /// ENUM AMMO STUFF - move to Vehicle Later.
@@ -952,7 +848,7 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     public ItemStack gunRocketAircraft;
     public ItemStack gunRocketAircraftPanzer;
     public boolean spawnedSeats;
-    public EntityPassengerSeat seats[];
+//    public EntityPassengerSeat seats[];
     private double motionG;
     public float velocityYaw;
     public float velocityPitch;
@@ -982,10 +878,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     }
 
     /// BroadCastedEvents
-
-    public void broadcastEventExit(){
-//        world.broadcastEntityEvent(this, (byte)6);
-    }
 
     public void broadcastEventExplode(){
 

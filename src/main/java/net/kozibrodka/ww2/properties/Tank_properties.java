@@ -37,6 +37,7 @@ public class Tank_properties {
     public int playerXOffset;
     public int playerYOffset;
     public int playerZOffset;
+
     public int barrelLength;
     public int barrelPivotXOffset ;  /// Z modelu można przekopiować łatwo
     public int barrelPivotYOffset ;

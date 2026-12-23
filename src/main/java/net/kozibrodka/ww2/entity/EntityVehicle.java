@@ -2,23 +2,25 @@ package net.kozibrodka.ww2.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.kozibrodka.sdk_api.utils.SdkEnvTool;
-import net.kozibrodka.sdk_api.utils.SdkItemCustomUseDelay;
-import net.kozibrodka.sdk_api.utils.SdkVehicle;
-import net.kozibrodka.sdk_api.utils.VehEnum;
+import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
+import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.gui.InventoryVehicle;
 import net.kozibrodka.ww2.network.PassengerEnterPacket;
+import net.kozibrodka.ww2.network.PassengerLivingEnterPacket;
 import net.kozibrodka.ww2.properties.*;
 import net.kozibrodka.ww2.utils.WW2Utils;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Monster;
+import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.gui.screen.container.GuiHelper;
@@ -28,6 +30,7 @@ import net.modificationstation.stationapi.api.util.Namespace;
 import net.modificationstation.stationapi.api.util.math.Vec3d;
 
 import java.util.List;
+import java.util.Objects;
 
 public abstract class EntityVehicle extends Entity implements Inventory, SdkVehicle {
 
@@ -44,6 +47,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public float rotationRoll;
     public Entity lastCollidedEntity;
     public int numberOfSeats = 0;
+    public EntityPassengerSeat seats[];
     /// Gui stuff
     public VehicleData guiData;
     public int vehicleFuel;
@@ -72,6 +76,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
+//        numberOfSeats = tankType.numPassengers;
     }
 
     public void setDataFromCannon(CannonType cannonType){
@@ -282,7 +287,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     }
 
     public void dropParts(String[] recipelist, ItemStack[] recipeItem){
-        int r8 = 2; //todo drop Luck ?
+        int r8 = 2; //todo drop Luck ? wielkość pojazdu uwzględnić?
         float f8 = 1.5F;
 
         String engineString = "A";
@@ -291,12 +296,13 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
             engineString = "E";
             recipeCharList = WW2Utils.recipeCharList_plane;
         }
+        boolean isCannon = getTypeE() == VehEnum.CANNON;
 
         int index = 0;
         for(String znak : recipeCharList){
             int ilosc = WW2Utils.countCharInRecipeList(recipelist, znak.charAt(0));
             for (int i = 0; i < ilosc; i++) {
-                if(String.valueOf(znak.charAt(0)).equals(engineString)){ /// ENGINE exception
+                if(String.valueOf(znak.charAt(0)).equals(engineString) && !isCannon){ /// ENGINE exception
                     dropItem(new ItemStack(WW2Utils.engines[engineType-1].getItem().id,1,0), 1.5F);
                 }else{
                     dropItem(new ItemStack(recipeItem[index].getItem().id, 1, recipeItem[index].getDamage()), 1.5F);
@@ -383,7 +389,18 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public void reloadKey() {}
 
     @Override
-    public void exitKey(PlayerEntity playerEntity) {}
+    public void reloadKey2() {}
+
+    @Override
+    public void exitKey(PlayerEntity playerEntity) {
+        passenger.setVehicle(null);
+        broadcastEventExit();
+        exitWithPupils(playerEntity);
+    }
+
+    public void broadcastEventExit(){
+        world.broadcastEntityEvent(this, (byte)6);
+    }
 
     @Override
     public void inventoryKey(PlayerEntity playerEntity) {
@@ -461,8 +478,6 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
     public abstract void dropVehicleItemAndDissapear();
 
-    public void occupySeatsWithPupils(PlayerEntity player) {}
-
     public void checkAmmoBeforeBeingMounted() { /// for Ammo checks
     }
 
@@ -491,6 +506,98 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
             }
         }
         return true;
+    }
+
+    /// DAMAGE, EXPLOSION  ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    @Override
+    public boolean damage(Entity attacker, int amount)
+    {
+        if (health <= 0) {return false;}
+        if (attacker instanceof LivingEntity && !(attacker instanceof Monster)) {return false;} ///  Ignore Living entities (not monsters)
+        int finalDamage = (attacker instanceof Monster) ? (amount / 5) : amount;
+
+        performHurtAnimation(amount);
+        health -= finalDamage;
+        playHurtSound();
+        System.out.println(getTypeE() + "DAMAGED from: " + attacker + " DMG: " + finalDamage);
+
+        if (health <= 0) {
+            killVehicle();
+            broadcastEventExplode();
+        }
+        return true;
+    }
+
+    public void broadcastEventExplode(){world.broadcastEntityEvent(this, (byte)8);}
+
+    public void performHurtAnimation(int damage){}
+
+    public void playHurtSound(){
+        world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+        world.broadcastEntityEvent(this, (byte)7);
+    }
+
+    public void killVehicle(){
+        createVehicleExplosion();
+        if(!world.isRemote){
+            dropCraftingParts();
+            dropCargoItems();
+            markDead();
+        }
+    }
+
+    public void dropCraftingParts(){}
+
+    public void createVehicleExplosion(){
+        float power = 0.0F;
+        float fireLuck = 0.0F;
+        /// ALPHA code - maybe add proper Data
+        switch (getTypeE()){
+            case TANK -> {
+                power = 2.5F;
+                fireLuck = 0.2F;
+            }
+            case PLANE -> {
+                power = 5F * (float)Math.sqrt(velocityX * velocityX + velocityY * velocityY + velocityZ * velocityZ);
+                fireLuck = 0.2F;
+            }
+            case TRUCK, CANNON -> {
+                power = 1.5F;
+                fireLuck = 0.25F;
+            }
+        }
+        ///
+        boolean flagW = isSubmergedInWater();
+        SdkExplosion explosion = new SdkExplosion(world, null, x, y, z, power, true, false, "random.explode", flagW);
+        explosion.setVolume(6.0F);
+        explosion.fireChance = fireLuck;
+        explosion.explodeA();
+        explosion.explodeB(true);
+        if(SdkEnvTool.isEnvClient()) {
+            if(flagW){
+                spawnParticles("splash", 32, true);
+                spawnParticles("bubble", 32, true);
+            }else{
+                spawnParticles("explode", 32, true);
+                spawnParticles("smoke", 32, true);
+                spawnParticles("lava", 32, false);
+            }
+        }
+    }
+
+    public void spawnParticles(String s, int i, boolean flag)
+    {
+        for(int j = 0; j < i; j++)
+        {
+            double d = (x + random.nextDouble() * (double)width * 1.5D) - (double)width * 0.75D;
+            double d1 = ((y + random.nextDouble() * (double)height) - (double)height * 0.5D) + 1.50D;
+            double d2 = (z + random.nextDouble() * (double)width) - (double)width * 0.5D;
+            double d3 = flag ? random.nextDouble() - 0.5D : 0.0D;
+            double d4 = flag ? random.nextDouble() - 0.5D : 0.0D;
+            double d5 = flag ? random.nextDouble() - 0.5D : 0.0D;
+            SdkParticleFactory.addVanillaParticle(world, s, d, d1, d2, d3, d4, d5);
+        }
     }
 
     /// ENUM AMMO LOGIC -----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -587,7 +694,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
     /// Pola pomocnicze do cache'owania trygonometrii
     private double cachedYaw, cachedPitch, cachedRoll;
-    private double cosR, sinR, cosP, sinP, cosY, sinY;
+    private double cosR = 1.0D, sinR, cosP = 1.0D, sinP, cosY = 1.0D, sinY;
 
     public void calculateTrigonometryRoll(){
         if (yaw != cachedYaw || pitch != cachedPitch || rotationRoll != cachedRoll) {
@@ -655,6 +762,19 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     }
 
     /// COLLISIONS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    @Override
+    public Box getCollisionAgainstShape(Entity entity) {
+        return entity.boundingBox;
+    } /// to można modyfikować
+    @Override
+    public boolean isCollidable() {return !dead;}
+    @Override
+    public Box getBoundingBox() {return boundingBox;}
+    @Override
+    public boolean isPushable()
+    {
+        return true;
+    }
 
     public void updateEntityCollisionList(){ /// Handling Collisions
         List list = world.getEntities(this, boundingBox.expand(0.2D, 0.0D, 0.2D));
@@ -727,4 +847,47 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
     /// PASSENGER SEATS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+    public void occupySeatsWithPupils(PlayerEntity player){
+        if(numberOfSeats == 0){return;}
+        Box searchBox = Box.createCached(x, y, z, x, y, z).expand(16.0D, 4.0D, 16.0D);
+        List<WolfEntity> wolves = world.collectEntitiesByClass(WolfEntity.class, searchBox);
+        for (WolfEntity entitywolf : wolves) {
+
+            if (entitywolf.isTamed() && !entitywolf.isInSittingPose() && player.name.equals(entitywolf.getOwnerName())) {
+                boolean seatFound = false;
+
+                for (int j = 0; j < numberOfSeats; j++) {
+                    if (seats[j].passenger == null) {
+                        entitywolf.setVehicle(seats[j]);
+                        entitywolf.setSitting(true);
+                        if (SdkEnvTool.isEnvServ()) {
+                            PacketHelper.sendToAllTracking(this, new PassengerLivingEnterPacket(this.id, entitywolf.id));
+                        }
+                        seatFound  = true;
+                        break;
+                    }
+                }
+
+                if (!seatFound ) { // Jeśli żaden fotel nie był wolny, pojazd jest pełny – kończymy sprawdzanie reszty wilków
+                    break;
+                }
+            }
+        }
+    }
+
+    public void exitWithPupils(PlayerEntity player){
+        if(numberOfSeats == 0){return;}
+        int j = 0;
+        while(j < numberOfSeats)
+        {
+            if(seats[j].passenger instanceof WolfEntity wolf && Objects.equals(wolf.getOwnerName(), player.name))
+            {
+                /// Klasa Utils z integracją z mocreatures?
+                wolf.setSitting(false);
+                wolf.setVehicle(null);
+                seats[j].broadcastEventExit();
+            }
+            j++;
+        }
+    }
 }

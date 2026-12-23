@@ -22,7 +22,7 @@ public class TankShellAP extends SdkEntityTankShell {
     }
 
     public TankShellAP(World world, EntityTank tankEntity, TankType tankType) {
-        super(world, tankEntity, tankType, EntityTank.ShellType.AP); ///od dupy strony logika troche sie zamieszało to wzystko....
+        super(world, tankEntity, tankType, ShellEnum.AP); ///od dupy strony logika troche sie zamieszało to wzystko....
 //        this.exploPower = 1.0F;
     }
 

@@ -1,6 +1,7 @@
 package net.kozibrodka.ww2.entity.bullet;
 
 import net.kozibrodka.sdk_api.utils.SdkEntityBullet;
+import net.kozibrodka.sdk_api.utils.SdkEntityShell;
 import net.kozibrodka.ww2.entity.EntityCannon;
 import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.properties.CannonType;
@@ -15,7 +16,7 @@ public class ShellFactory {
 //        }
 //    }
 
-    public static SdkEntityTankShell getShellBasedOnTank(World world, EntityTank tankEntity, TankType tankType, EntityTank.ShellType shellEnum){
+    public static SdkEntityBullet getShellBasedOnTank(World world, EntityTank tankEntity, TankType tankType, ShellEnum shellEnum){
         switch (shellEnum){
             case AP -> {
                 return new TankShellAP(world, tankEntity, tankType);
@@ -26,11 +27,14 @@ public class ShellFactory {
             case OBS -> {
                 return new TankShellOBS(world, tankEntity, tankType);
             }
+            case AA -> {
+                return new SdkEntityAAShell(world, tankEntity, tankType);
+            }
         }
         return null;
     }
 
-    public static SdkEntityBullet getShellBasedOnCannon(World world, EntityCannon entityCannon, CannonType cannonType, EntityCannon.ArtShellType shellEnum){
+    public static SdkEntityBullet getShellBasedOnCannon(World world, EntityCannon entityCannon, CannonType cannonType, ShellEnum shellEnum){
         switch (shellEnum){
             case AP -> {
                 return new TankShellAP(world, entityCannon, cannonType);

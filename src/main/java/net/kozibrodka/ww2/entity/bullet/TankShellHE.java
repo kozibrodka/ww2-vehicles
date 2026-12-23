@@ -23,7 +23,7 @@ public class TankShellHE extends SdkEntityTankShell implements EntitySpawnDataPr
     }
 
     public TankShellHE(World world, EntityTank tankEntity, TankType tankType) {
-        super(world, tankEntity, tankType, EntityTank.ShellType.HE);
+        super(world, tankEntity, tankType, ShellEnum.HE);
 //        this.penetration = 0.0F;
     }
 

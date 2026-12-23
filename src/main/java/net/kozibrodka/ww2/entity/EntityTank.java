@@ -2,9 +2,11 @@ package net.kozibrodka.ww2.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.loader.api.FabricLoader;
 import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.entity.bullet.SdkEntityTankShell;
+import net.kozibrodka.ww2.entity.bullet.ShellEnum;
 import net.kozibrodka.ww2.entity.bullet.ShellFactory;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
@@ -13,6 +15,7 @@ import net.kozibrodka.ww2.network.PassengerEnterPacket;
 import net.kozibrodka.ww2.network.VehicleLoadPacket;
 import net.kozibrodka.ww2.properties.TankType;
 import net.kozibrodka.ww2.utils.WW2Utils;
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Monster;
@@ -50,7 +53,6 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         gunPitch = 0.0F;
         gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
         renderDistanceMultiplier = 2; //jakos to dostosoawac
-        currentShell = ShellType.NULL;
 
     }
 
@@ -87,42 +89,6 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         engineType = WW2Utils.verifyEngineTier(engineTier, VehEnum.TANK);
     }
 
-    public boolean shouldCollide(Entity otherEntity){
-        if(otherEntity.passenger == this || otherEntity.vehicle == this || otherEntity instanceof EntityPassengerSeat || otherEntity.vehicle instanceof EntityPassengerSeat){
-            return false;
-        }else {
-            return true;
-        }
-    }
-
-    @Override
-    public void onCollision(Entity otherEntity) {
-        if (shouldCollide(otherEntity)) { /// wykluczenia
-            double var2 = otherEntity.x - this.x;
-            double var4 = otherEntity.z - this.z;
-            double var6 = MathHelper.absMax(var2, var4);
-            if (var6 >= (double)0.01F) {
-                var6 = MathHelper.sqrt(var6);
-                var2 /= var6;
-                var4 /= var6;
-                double var8 = (double)1.0F / var6;
-                if (var8 > (double)1.0F) {
-                    var8 = 1.0F;
-                }
-                var2 *= var8;
-                var4 *= var8;
-                var2 *= 0.05F;
-                var4 *= 0.05F;
-                var2 *= 1.0F - this.pushSpeedReduction;
-                var4 *= 1.0F - this.pushSpeedReduction;
-                if(!(otherEntity instanceof LivingEntity)){ /// Lista co ma nie przesuwać auta. Gracz nie przesunie Pojazdu
-                    this.addVelocity(-var2, 0.0F, -var4);
-                }
-                otherEntity.addVelocity(var2, 0.0F, var4);
-            }
-        }
-    }
-
     @Override
     public Box getCollisionAgainstShape(Entity other) {
         /// System aby Auto nie podjeżdzało na niskie zwierzęta - tylko je przejeżdzało.
@@ -137,40 +103,8 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     }
 
     @Override
-    public Box getBoundingBox()
-    {
-        return boundingBox;
-    }
-
-    @Override
-    public boolean isPushable()
-    {
-        return true;
-    }
-
-    @Override
-    public boolean damage(Entity entity, int i)
-    {
-        if(health > 0)
-        {
-            if(entity instanceof LivingEntity){ /// RACZEJ DO ZMIANY, przemyślenia
-                if(entity instanceof Monster){
-                    health -= i /5;
-                    System.out.println("CAR DAMAGED from: " + entity + " DMG: " + i /5);
-                    playHurtSound();
-                }
-            }else{
-                health -= i;
-                System.out.println("CAR DAMAGED from: " + entity + " DMG: " + i);
-                playHurtSound();
-            }
-            if(health <= 0)
-            {
-                destroyVehicle();
-                broadcastEventExplode();
-            }
-        }
-        return true;
+    public void dropCraftingParts(){
+        dropParts(automobile.recipelist, automobile.recipeItem);
     }
 
     @Override
@@ -184,18 +118,6 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         }
     }
 
-    public void playHurtSound()
-    {
-        world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        world.broadcastEntityEvent(this, (byte)7);
-    }
-
-    @Override
-    public boolean isCollidable()
-    {
-        return !dead;
-    }
-
     @Override
     public float getShadowRadius()
     {
@@ -203,60 +125,26 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     }
 
     @Override
-    public boolean interact(PlayerEntity entityplayer)
-    {
-        if(world.isRemote){
-            if(!(passenger != null && passenger != entityplayer))
+    public boolean interact(PlayerEntity entityplayer){
+        /// BlowTorch w interaction do wyjanbania do klasy Itema //todo
+        if(FabricLoader.getInstance().isDevelopmentEnvironment()) {
+            if(entityplayer.getHand() != null && entityplayer.getHand().itemId == ww2Parts.vehicleBlowTorch.id)
             {
-                SdkItemCustomUseDelay.doNotUseThisTick = world.getTime();
-            }
-            return true;
-        }
-        if(entityplayer.getHand() != null && entityplayer.getHand().itemId == ww2Parts.vehicleBlowTorch.id)
-        {
-            if(health > 0 && health < automobile.MAX_HEALTH)
-            {
-                world.playSound(this, "ww2:blowtorch", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-                health = Math.min(health + 10, automobile.MAX_HEALTH);
-                entityplayer.swingHand();
-                entityplayer.getHand().damage(1, entityplayer);
-                if(entityplayer.getHand().getDamage() <= 0)
+                if(health > 0 && health < automobile.MAX_HEALTH)
                 {
-                    entityplayer.inventory.main[entityplayer.inventory.selectedSlot] = null;
+                    world.playSound(this, "ww2::blowtorch", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+                    health = Math.min(health + 10, automobile.MAX_HEALTH);
+                    entityplayer.swingHand();
+                    entityplayer.getHand().damage(1, entityplayer);
+                    if(entityplayer.getHand().getDamage() <= 0)
+                    {
+                        entityplayer.inventory.main[entityplayer.inventory.selectedSlot] = null;
+                    }
                 }
-            }
-            return true;
-        }
-        if(entityplayer.getHand() != null && entityplayer.getHand().itemId == mod_Vehicles.wrenchGoldDebug.id)
-        {
-            System.out.println("TYPE: " + automobile.name);
-            System.out.println("ENGINE: " + engineType);
-            System.out.println("HEALTH: " + health);
-//            System.out.println(ShellType.AP.ordinal() + "  lsita: " + Arrays.toString(ShellType.values()));
-//            for(ShellType kolor: ShellType.values()) {
-//                System.out.println(kolor.ordinal() + " " + kolor.name());
-//            }
-            damage(null, 500);
-            entityplayer.swingHand();
-            return true;
-        }
-        if(passenger != null && passenger != entityplayer)
-        {
-            return true;
-        }
-        if(!world.isRemote && passenger == null)
-        {
-            SdkItemCustomUseDelay.doNotUseThisTick = world.getTime();
-            if(currentShell.ordinal() == 0){
-                currentShell = getFirstShell();
-            }
-            broadcastEventShellChange(currentShell.ordinal());
-            entityplayer.setVehicle(this);
-            if(SdkEnvTool.isEnvServ()) {
-                PacketHelper.sendToAllTracking(this, new PassengerEnterPacket(this.id, entityplayer.name));
+                return true;
             }
         }
-        return true;
+        return super.interact(entityplayer);
     }
 
     @Override
@@ -581,47 +469,6 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         }
     }
 
-    public void destroyVehicle(){
-        boolean flagW = checkWaterCollisions();
-        SdkExplosion explosion = new SdkExplosion(world, null, x, y, z, 2.5F, true, false, "random.explode", flagW);
-        explosion.setVolume(6.0F);
-        explosion.fireChance = 0.2F;
-        explosion.explodeA();
-        explosion.explodeB(true);
-        if(SdkEnvTool.isEnvClient()) {
-            if(flagW){
-                spawnParticles("splash", 32, true);
-                spawnParticles("bubble", 32, true);
-            }else{
-                spawnParticles("explode", 32, true);
-                spawnParticles("smoke", 32, true);
-                spawnParticles("lava", 32, false);
-            }
-        }
-        if(!world.isRemote){
-            dropParts();
-            markDead();
-        }
-    }
-
-    public void dropParts(){
-        int r8 = 2;
-        float f8 = 1.5F;
-
-        int index = 0;
-        for(String znak : WW2Utils.recipeCharList_vehicle){
-            int ilosc = WW2Utils.countCharInRecipeList(automobile.recipelist, znak.charAt(0));
-            for (int i = 0; i < ilosc; i++) {
-                if(String.valueOf(znak.charAt(0)).equals("A")){ /// SILNIK
-                    dropItem(new ItemStack(WW2Utils.engines[engineType-1].getItem().id,1,0), 1.5F);
-                }else{
-                    dropItem(new ItemStack(automobile.recipeItem[index].getItem().id, 1 ,automobile.recipeItem[index].getDamage()), 1.5F);
-                }
-            }
-            index++;
-        }
-    }
-
     @Override
     public void dropVehicleItemAndDissapear(){
         if(automobile.przedmiot != null) {
@@ -696,19 +543,6 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         return d - (d - d1) * (getSpeed() / (automobile.MAX_SPEED + engineType*0.03D));
     }
 
-    public void handleCollision(Entity entity)
-    {
-        /// Tutaj zapogiegam odpalania onCollision dla Living, żeby siebie NAWZAJEm nie przesuwać
-        if(!(entity instanceof LivingEntity) && !(entity instanceof EntityPassengerSeat pasSeat && pasSeat.mother == this)){  /// odpali onCollision jedynie dla obcego Col Boxa
-            entity.onCollision(this);
-        }
-        /// Wykluczam do wyliczeń Kraksy - gdzie prędkość spadła tak mocno, że pojazd Dostaje DMG - i wtedy szuka czy lastCollidedEnt również należy uderzyć.
-        if(entity.passenger != this && entity.vehicle != this && !(entity.vehicle instanceof EntityPassengerSeat) && !(entity instanceof EntityPassengerSeat passSeat && passSeat.mother == this)) //TODO te passSeaty nie są na ten moment potrzebne dla czołgu
-        {
-            lastCollidedEntity = entity;
-        }
-    }
-
     public void setRotationPitch(float f)
     {
         if((double)(f - pitch) > automobile.ROTATION_PITCH_DELTA_MAX)
@@ -722,21 +556,6 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         {
             pitch = f;
         }
-    }
-
-    public void spawnParticles(String s, int i, boolean flag)
-    {
-        for(int j = 0; j < i; j++)
-        {
-            double d = (x + random.nextDouble() * (double)width * 1.5D) - (double)width * 0.75D;
-            double d1 = ((y + random.nextDouble() * (double)height) - (double)height * 0.5D) + 1.50D;
-            double d2 = (z + random.nextDouble() * (double)width) - (double)width * 0.5D;
-            double d3 = flag ? random.nextDouble() - 0.5D : 0.0D;
-            double d4 = flag ? random.nextDouble() - 0.5D : 0.0D;
-            double d5 = flag ? random.nextDouble() - 0.5D : 0.0D;
-            SdkParticleFactory.addVanillaParticle(world, s, d, d1, d2, d3, d4, d5);
-        }
-
     }
 
     public double getPrevSpeed()
@@ -762,7 +581,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         nbttagcompound.putFloat("GunYaw", gunYaw);
         nbttagcompound.putFloat("GunPitch", gunPitch);
         nbttagcompound.putString("Type", automobile.name);
-        nbttagcompound.putInt("Shell", currentShell.ordinal());
+        nbttagcompound.putInt("Shell", currentShellE.ordinal());
     }
 
     @Override
@@ -776,9 +595,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         super.readNbt(nbttagcompound);
         gunYaw = nbttagcompound.getFloat("GunYaw");
         gunPitch = nbttagcompound.getFloat("GunPitch");
-        currentShell = ShellType.values()[nbttagcompound.getInt("Shell")];
-
-        health = 250;
+        currentShellE = ShellEnum.values()[nbttagcompound.getInt("Shell")];
     }
 
     @Override
@@ -790,7 +607,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     @Override
     public void updatePassengerPosition() { /// optymalization - claudeAI
         double dX = automobile.playerXOffset / 16.0;
-        double dY = automobile.playerYOffset / 16.0 + passenger.standingEyeHeight;
+        double dY = automobile.playerYOffset / 16.0 + passenger.standingEyeHeight; //TODO ustandaryzować
         double dZ = automobile.playerZOffset / 16.0;
 
         double cosG = Math.cos(Math.toRadians(gunYaw - 180.0F));
@@ -823,10 +640,61 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
 //    public boolean shouldRenderAtDistance(double d) {
 //        return true;
 //    }
+
+    public ShellEnum currentShellE = ShellEnum.NULL;
+
+    @Override
+    public void checkAmmoBeforeBeingMounted() {
+        if(currentShellE.ordinal() == 0){
+            currentShellE = getFirstAmmo(currentShellE);
+            broadcastEventAmmoChange(currentShellE, currentShellE.ordinal());
+        }
+    }
+
+    @Override
+    public void checkAmmoPresence(){
+        currentShellE = checkIfRemoved(currentShellE);
+    }
+
+    @Override
+    public int getAmmoID(Enum<?> type) {
+        if(type instanceof ShellEnum shellEnum){
+            switch (shellEnum){
+                case AP -> {
+                    return ww2Parts.tankShell.id;
+                }
+                case HE -> {
+                    return ww2Parts.tankShellHE.id;
+                }
+                case OBS -> {
+                    return ww2Parts.aaShellTank.id; /// duplikat - debug
+                }
+                case AA -> {
+                    return ww2Parts.aaShellTank.id;
+                }
+            }
+        }
+        return 0;
+    }
+
+    @Override
+    public boolean doesAmmoFitVehicle(Enum<?> type){
+        if(type instanceof ShellEnum shellEnum){
+            if(shellEnum.isAntiAir && automobile.antiAircraft || !shellEnum.isAntiAir && !automobile.antiAircraft){
+                return true;
+            } else{
+                return false;
+            }
+        }
+        return false;
+    }
+
+
+
     /// SDK INTERFACE
     @Override
     public void reloadKey() {
-        changeShell(currentShell);
+        currentShellE = changeAmmo(currentShellE);
     }
 
     @Override
@@ -873,31 +741,22 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
 //                automobile.shellZOffset = -automobile.shellZOffset;
 //            }
         }else{
-            if(shellDelay <= 0 && currentShell == ShellType.NULL){
+            if(!automobile.hasTurret){return;}
+
+            if(shellDelay <= 0 && currentShellE == ShellEnum.NULL){
                 broadcastEventEmptySound();
                 shellDelay = automobile.vehicleShellDelay;
             }
-            if(shellDelay > 0 || !automobile.hasTurret || currentShell == ShellType.NULL)
-            {
-                return;
-            }
-            int itemAmmo = 0;
-            for(int j1 = slots_FirstShell; j1 < slots_Last; j1++)
-            {
-                if(cargoItems[j1] != null && cargoItems[j1].itemId == currentShell.ammoID)
-                {
-                    itemAmmo = j1;
-                    break;
-                }
-            }
+            if(shellDelay > 0  || currentShellE == ShellEnum.NULL) {return;}
 
-            if(itemAmmo != 0)
-            {
-                SdkEntityTankShell tShell = ShellFactory.getShellBasedOnTank(world,this, automobile, currentShell);
-                world.spawnEntity(tShell);
-                removeStack(itemAmmo, 1);
-                shellDelay = automobile.vehicleShellDelay;
-            }
+            int ammoStackIndex = getStackIndexFromBombSlots(getAmmoID(currentShellE));
+            if(ammoStackIndex == 0) {return;}
+
+            SdkEntityBullet tShell = ShellFactory.getShellBasedOnTank(world,this, automobile, currentShellE);
+            world.spawnEntity(tShell);
+            removeStack(ammoStackIndex, 1);
+            shellDelay = automobile.vehicleShellDelay;
+
         }
     }
 
@@ -963,7 +822,7 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
 
     @Override
     public String getAmmoName() {
-        return currentShell.hudName;
+        return currentShellE.hudName;
     }
 
     @Override
@@ -984,7 +843,6 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     private double lastTurnSpeed;
     public boolean lastOnGround;
     public boolean doorOpen;
-    public int health;
     public double prevMotionX;
     public double prevMotionY;
     public double prevMotionZ;
@@ -1007,14 +865,6 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     public int uphillTicks;
     public boolean receivedP = false;
     public boolean collPlayerDublet;
-
-    public void broadcastEventExit(){
-        world.broadcastEntityEvent(this, (byte)6);
-    }
-
-    public void broadcastEventExplode(){
-        world.broadcastEntityEvent(this, (byte)8);
-    }
 
     public void sendPlayerCrash(PlayerEntity player, double x, double y, double z){
         if(SdkEnvTool.isEnvServ()) {
@@ -1049,11 +899,11 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         } else if (status == 7) {
             world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         } else if (status == 8) {
-            destroyVehicle();
+            createVehicleExplosion();
         } else if (status == 9){
             world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         } else if (status >= 10 && status < 14) {
-            currentShell = ShellType.values()[status - 10];
+            currentShellE = ShellEnum.values()[status - 10];
         }else if (status == 14) {
             world.playSound(this, "ww2:tnkfireempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         }else if (status == 15) {
@@ -1201,98 +1051,6 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         return dataTracker.getInt(18);
     }
 
-    /// Shells ENUMs //todo osobne pliki
-    public enum ShellType{
-        NULL(0, ""),
-        AP(ww2Parts.tankShell.id, "§9AP"),
-        HE(ww2Parts.tankShellHE.id, "§6HE"),
-        OBS(ww2Parts.aaShellTank.id, "§5OB"); //todo is AA from cannon
-
-        final int ammoID;
-        final String hudName;
-
-        ShellType(int id, String hud) {
-            ammoID = id;
-            hudName = hud;
-        }
-    }
-
-    //todo get AmmoID na podstawie Enuma - aby było różne dla różnych pojadzów.
-
-    public ShellType currentShell;
-
-    public void changeShell(ShellType type){
-        ShellType swappedType = type;
-        ShellType currentType = type;
-
-        for(int i = 0; i < ShellType.values().length; i++){
-            swappedType = getNextShell(swappedType);
-            if(isAmmoPresent(swappedType)){
-                currentType = swappedType;
-            }
-
-            if(currentType != type){
-                broadcastEventReload();
-                broadcastEventShellChange(currentType.ordinal());
-                break;
-            }
-        }
-
-        currentShell = currentType;
-    }
-
-    public ShellType getNextShell(ShellType current) {
-        ShellType[] wartosci = ShellType.values();
-        int next = (current.ordinal() + 1) % wartosci.length;
-        if(next == 0){
-            next = 1;
-        }
-        return wartosci[next];
-    }
-
-    public boolean isAmmoPresent(ShellType type){
-        boolean flag = false;
-        for(int j1 = slots_FirstShell; j1 < slots_Last; j1++)
-        {
-            if (cargoItems[j1] != null && cargoItems[j1].itemId == type.ammoID) {
-                flag = true;
-                break;
-            }
-        }
-        return flag;
-    }
-
-    public ShellType getFirstShell(){
-        ShellType flag = ShellType.NULL;
-        boolean stop = false;
-        for(int j1 = slots_FirstShell; j1 < slots_Last; j1++)
-        {
-            if(cargoItems[j1] != null){
-                ShellType[] values = ShellType.values();
-                for(int a = 0; a < values.length; a++){
-                    if(cargoItems[j1].itemId == values[a].ammoID){
-                        flag = values[a];
-                        stop = true;
-                        break;
-                    }
-                }
-                if(stop){
-                    break;
-                }
-            }
-        }
-        return flag;
-    }
-
-    @Override
-    public void checkAmmoPresence(){
-        checkIfRemoved(currentShell);
-    }
-
-    @Override
-    public int getAmmoID(Enum<?> type) {
-        return 0; //todo
-    }
 
     @Override
     public void broadcastEventReload(Enum<?> type) {
@@ -1304,12 +1062,6 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
 
     }
 
-    public void checkIfRemoved(ShellType type){
-        if(!isAmmoPresent(type)){
-            currentShell = getFirstShell();
-            broadcastEventShellChange(currentShell.ordinal());
-        }
-    }
 
     @Override
     public Identifier getHandlerIdentifier() {

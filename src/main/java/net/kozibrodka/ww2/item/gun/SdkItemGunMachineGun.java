@@ -1,4 +1,4 @@
-package net.kozibrodka.ww2.item;
+package net.kozibrodka.ww2.item.gun;
 
 import net.kozibrodka.sdk_api.utils.SdkEntityBullet;
 import net.kozibrodka.sdk_api.utils.SdkEntityCasing;

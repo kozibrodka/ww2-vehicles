@@ -32,7 +32,7 @@ public class PropertiesClassic_Sherman extends Tank_properties {
         numBulletSlots = 5;
         numShellSlots = 5;
         autoWidth = 2.5F;
-        autoHeight = 5.1F;
+        autoHeight = 3.0F;
         standingOko = 0F;
 
         playerXOffset = 8;

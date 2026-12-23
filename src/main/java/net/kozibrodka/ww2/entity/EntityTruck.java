@@ -2,6 +2,7 @@ package net.kozibrodka.ww2.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.loader.api.FabricLoader;
 import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.events.mod_Vehicles;
@@ -83,50 +84,8 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
     {
         for(int i = 0; i < automobile.numPassengers; i++)
         {
-            if(world != null)
-            {
-//                seats[i] = new EntityPassengerSeat(world, passData.number, passData.offSetX, passData.offSetY, passData.offSetZ, this, SeatEnum.LAND_VEHICLE); //todo add to data
-                seats[i] = new EntityPassengerSeat(world,this, automobile.passengerSeats[i]); //todo add to data
-                world.spawnEntity(seats[i]);
-            }
-        }
-    }
-
-    public boolean shouldCollide(Entity otherEntity){
-        if(otherEntity.passenger == this || otherEntity.vehicle == this || otherEntity instanceof EntityPassengerSeat || otherEntity.vehicle instanceof EntityPassengerSeat){
-            return false;
-        }else {
-            return true;
-        }
-    }
-
-    @Override
-    public void onCollision(Entity otherEntity) {
-        if (shouldCollide(otherEntity)) {
-            double var2 = otherEntity.x - this.x;
-            double var4 = otherEntity.z - this.z;
-            double var6 = MathHelper.absMax(var2, var4);
-            if (var6 >= (double)0.01F) {
-                var6 = MathHelper.sqrt(var6);
-                var2 /= var6;
-                var4 /= var6;
-                double var8 = (double)1.0F / var6;
-                if (var8 > (double)1.0F) {
-                    var8 = 1.0F;
-                }
-                var2 *= var8;
-                var4 *= var8;
-                var2 *= 0.05F;
-                var4 *= 0.05F;
-                var2 *= 1.0F - this.pushSpeedReduction;
-                var4 *= 1.0F - this.pushSpeedReduction;
-                if(!(otherEntity instanceof LivingEntity)){ /// Lista co ma nie przesuwać auta. Gracz nie przesunie Pojazdu
-                    this.addVelocity(-var2, 0.0F, -var4);
-                }
-                if(!(otherEntity instanceof WW2Tank)){ /// Lista czego auto ma nie przesuwać
-                    otherEntity.addVelocity(var2, 0.0F, var4);
-                }
-            }
+            seats[i] = new EntityPassengerSeat(world, this, automobile.passengerSeats[i]);
+            world.spawnEntity(seats[i]);
         }
     }
 
@@ -144,40 +103,8 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
     }
 
     @Override
-    public Box getBoundingBox()
-    {
-        return boundingBox;
-    }
-
-    @Override
-    public boolean isPushable()
-    {
-        return true;
-    }
-
-    @Override
-    public boolean damage(Entity entity, int i)
-    {
-        if(health > 0)
-        {
-            if(entity instanceof LivingEntity){ /// RACZEJ DO ZMIANY, przemyślenia
-                if(entity instanceof Monster){
-                    health -= i /5;
-                    System.out.println("CAR DAMAGED from: " + entity + " DMG: " + i /5);
-                    playHurtSound();
-                }
-            }else{
-                health -= i;
-                System.out.println("CAR DAMAGED from: " + entity + " DMG: " + i);
-                playHurtSound();
-            }
-            if(health <= 0)
-            {
-                destroyVehicle();
-                broadcastEventExplode();
-            }
-        }
-        return true;
+    public void dropCraftingParts(){
+        dropParts(automobile.recipelist, automobile.recipeItem);
     }
 
     @Override
@@ -196,18 +123,6 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         }
     }
 
-    public void playHurtSound()
-    {
-        world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        world.broadcastEntityEvent(this, (byte)7);
-    }
-
-    @Override
-    public boolean isCollidable()
-    {
-        return !dead;
-    }
-
     @Override
     public float getShadowRadius()
     {
@@ -216,93 +131,26 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
     }
 
     @Override
-    public boolean interact(PlayerEntity entityplayer)
-    {
-        if(world.isRemote){ //todo interaction + healing / TANK również
-            if(!(passenger != null && passenger != entityplayer))
+    public boolean interact(PlayerEntity entityplayer){
+        /// BlowTorch w interaction do wyjanbania do klasy Itema //todo
+        if(FabricLoader.getInstance().isDevelopmentEnvironment()) {
+            if(entityplayer.getHand() != null && entityplayer.getHand().itemId == ww2Parts.vehicleBlowTorch.id)
             {
-                SdkItemCustomUseDelay.doNotUseThisTick = world.getTime();
-            }
-            return true;
-        }
-        if(entityplayer.getHand() != null && entityplayer.getHand().itemId == ww2Parts.vehicleBlowTorch.id) //TODO przenieś do ItemBlowTorch / TANK również
-        {
-            if(health > 0 && health < automobile.MAX_HEALTH)
-            {
-                world.playSound(this, "ofensywa:wrench", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-                health = Math.min(health + 10, automobile.MAX_HEALTH);
-                entityplayer.swingHand();
-                entityplayer.getHand().damage(1, entityplayer);
-                if(entityplayer.getHand().getDamage() <= 0)
+                if(health > 0 && health < automobile.MAX_HEALTH)
                 {
-                    entityplayer.inventory.main[entityplayer.inventory.selectedSlot] = null;
-                }
-            }
-            return true;
-        }
-        if(entityplayer.getHand() != null && entityplayer.getHand().itemId == mod_Vehicles.wrenchGoldDebug.id) /// DEBUG
-        {
-            System.out.println("TYPE: " + automobile.name);
-            System.out.println("ENGINE: " + engineType);
-            System.out.println("HEALTH: " + health);
-//            damage(null, 200); ///debug
-            entityplayer.swingHand();
-            world.broadcastEntityEvent(this, (byte)110);
-            return true;
-        }
-        if(passenger != null && passenger != entityplayer)
-        {
-            return true;
-        }
-        if(!world.isRemote && passenger == null)
-        {
-            SdkItemCustomUseDelay.doNotUseThisTick = world.getTime();
-            entityplayer.setVehicle(this);
-            occupySeatsWithPupils(entityplayer);
-            if(SdkEnvTool.isEnvServ()) {
-                PacketHelper.sendToAllTracking(this, new PassengerEnterPacket(this.id, entityplayer.name));
-            }
-        }
-        return true;
-    }
-
-    @Override
-    public void occupySeatsWithPupils(PlayerEntity player){
-        List list = world.collectEntitiesByClass(WolfEntity.class, Box.createCached(x, y, z, x + 1.0D, y + 1.0D, z + 1.0D).expand(16D, 4D, 16D));
-        Iterator iterator = list.iterator();
-        while (iterator.hasNext()) {
-            Entity entity = (Entity) iterator.next();
-            WolfEntity entitywolf = (WolfEntity) entity;
-            if (entitywolf.isTamed() && !entitywolf.isInSittingPose() && player.name.equals(entitywolf.getOwnerName())) {
-                int j = 0;
-                while (j < automobile.numPassengers) {
-                    if (seats[j].passenger == null) {
-                        entitywolf.setVehicle(seats[j]);
-                        entitywolf.setSitting(true);
-                        if(SdkEnvTool.isEnvServ()) {
-                            PacketHelper.sendToAllTracking(this, new PassengerLivingEnterPacket(this.id, entitywolf.id));
-                        }
+                    world.playSound(this, "ww2:wrench", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+                    health = Math.min(health + 10, automobile.MAX_HEALTH);
+                    entityplayer.swingHand();
+                    entityplayer.getHand().damage(1, entityplayer);
+                    if(entityplayer.getHand().getDamage() <= 0)
+                    {
+                        entityplayer.inventory.main[entityplayer.inventory.selectedSlot] = null;
                     }
-                    j++;
                 }
+                return true;
             }
         }
-    }
-
-    public void exitWithPupils(PlayerEntity player){
-
-        int j = 0;
-        while(j < automobile.numPassengers)
-        {
-            if(seats[j].passenger instanceof WolfEntity wolf && Objects.equals(wolf.getOwnerName(), player.name))
-            {
-                /// Klasa Utils z integracją z mocreatures?
-                wolf.setSitting(false);
-                wolf.setVehicle(null);
-                seats[j].broadcastEventExit();
-            }
-            j++;
-        }
+        return super.interact(entityplayer);
     }
 
     @Override
@@ -561,6 +409,8 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         if(wheelsAngle > 3600){
             wheelsAngle = 0;
         }
+        /// test dla pass Seats
+        calculateTrigonometry(); //todo? na początku czy końcu>
         if(!spawnedSeats){ /// Pass-Seat Spawn
             spawnedSeats = true;
             this.seats = new EntityPassengerSeat[automobile.numPassengers];
@@ -575,8 +425,7 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         if(SdkEnvTool.isEnvClient()){
             tickEffects(); /// Particles + Driving Sound
         }
-        /// test dla pass Seats
-        calculateTrigonometry();
+
     }
 
     public void tickEffects(){
@@ -603,48 +452,6 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         }
     }
 
-    public void destroyVehicle(){
-        boolean flagW = checkWaterCollisions();
-        SdkExplosion explosion = new SdkExplosion(world, null, x, y, z, 1.5F, true, false, "random.explode", flagW);
-        explosion.setVolume(6.0F);
-        explosion.fireChance = 0.2F;
-        explosion.explodeA();
-        explosion.explodeB(true);
-        if(SdkEnvTool.isEnvClient()) {
-            if(flagW){
-                spawnParticles("splash", 32, true);
-                spawnParticles("bubble", 32, true);
-            }else{
-                spawnParticles("explode", 32, true);
-                spawnParticles("smoke", 32, true);
-                spawnParticles("lava", 32, false);
-            }
-        }
-        if(!world.isRemote){
-            dropParts();
-            markDead();
-        }
-        //todo damage dla pasażerów + kierowcy dodatkowy / TANK też
-    }
-
-    public void dropParts(){
-        int r8 = 2;
-        float f8 = 1.5F;
-
-        int index = 0;
-        for(String znak : WW2Utils.recipeCharList_vehicle){
-            int ilosc = WW2Utils.countCharInRecipeList(automobile.recipelist, znak.charAt(0));
-            for (int i = 0; i < ilosc; i++) {
-                if(String.valueOf(znak.charAt(0)).equals("A")){ /// SILNIK
-                    dropItem(new ItemStack(WW2Utils.engines[engineType-1].getItem().id,1,0), 1.5F);
-                }else{
-                    dropItem(new ItemStack(automobile.recipeItem[index].getItem().id, 1 ,automobile.recipeItem[index].getDamage()), 1.5F);
-                }
-            }
-            index++;
-        }
-    }
-
     @Override
     public void dropVehicleItemAndDissapear(){
         if(automobile.przedmiot != null) {
@@ -654,24 +461,13 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
     }
 
     @Override
-    public void checkAmmoPresence() {
-
-    }
-
+    public void checkAmmoPresence() {}
     @Override
-    public int getAmmoID(Enum<?> type) {
-        return 0;
-    }
-
+    public int getAmmoID(Enum<?> type) {return 0;}
     @Override
-    public void broadcastEventReload(Enum<?> type) {
-
-    }
-
+    public void broadcastEventReload(Enum<?> type) {}
     @Override
-    public void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal) {
-
-    }
+    public void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal) {}
 
     public double getMotionYaw()
     {
@@ -738,20 +534,6 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         return d - (d - d1) * (getSpeed() / (automobile.MAX_SPEED + engineType*0.03D));
     }
 
-    public void handleCollision(Entity entity)
-    {
-        /// POKOMBINOWAĆ TRZEBA - Słoń powinien przesunąć
-        /// Tutaj zapogiegam odpalania onCollision dla Living, żeby siebie NAWZAJEm nie przesuwać
-        if(!(entity instanceof LivingEntity) && !(entity instanceof EntityPassengerSeat pasSeat && pasSeat.mother == this)){  /// odpali onCollision jedynie dla obcego Col Boxa
-           entity.onCollision(this);
-        }
-        /// Wykluczam do wyliczeń Kraksy - gdzie prędkość spadła tak mocno, że pojazd Dostaje DMG - i wtedy szuka czy lastCollidedEnt również należy uderzyć.
-        if(entity.passenger != this && entity.vehicle != this && !(entity.vehicle instanceof EntityPassengerSeat) && !(entity instanceof EntityPassengerSeat passSeat && passSeat.mother == this))
-        {
-            lastCollidedEntity = entity;
-        }
-    }
-
     public void setRotationPitch(float f)
     {
         if((double)(f - pitch) > automobile.ROTATION_PITCH_DELTA_MAX)
@@ -765,21 +547,6 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         {
             pitch = f;
         }
-    }
-
-    public void spawnParticles(String s, int i, boolean flag)
-    {
-        for(int j = 0; j < i; j++)
-        {
-            double d = (x + random.nextDouble() * (double)width * 1.5D) - (double)width * 0.75D;
-            double d1 = ((y + random.nextDouble() * (double)height) - (double)height * 0.5D) + 0.75D;
-            double d2 = (z + random.nextDouble() * (double)width) - (double)width * 0.5D;
-            double d3 = flag ? random.nextDouble() - 0.5D : 0.0D;
-            double d4 = flag ? random.nextDouble() - 0.5D : 0.0D;
-            double d5 = flag ? random.nextDouble() - 0.5D : 0.0D;
-            SdkParticleFactory.addVanillaParticle(world, s, d, d1, d2, d3, d4, d5);
-        }
-
     }
 
     public double getPrevSpeed()
@@ -815,14 +582,12 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         setBoundingBoxSpacing(automobile.autoWidth, automobile.autoHeight);
         setPosition(x, y, z);
         super.readNbt(nbttagcompound);
-
-        health = 250;
     }
 
     @Override
     public void updatePassengerPosition() {  /// optymalization - claudeAI
         double dX = automobile.playerXOffset / 16.0;
-        double dY = automobile.playerYOffset / 16.0 + passenger.standingEyeHeight;
+        double dY = automobile.playerYOffset / 16.0 + passenger.standingEyeHeight; //TODO ustandaryzować
         double dZ = automobile.playerZOffset / 16.0;
 
         double radPitch = Math.toRadians(pitch);
@@ -975,7 +740,7 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
 
     private double lastTurnSpeed;
     public boolean lastOnGround;
-    public int health;
+//    public int health;
     public double prevMotionX;
     public double prevMotionY;
     public double prevMotionZ;
@@ -986,23 +751,13 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
     public float wheelsYaw;
     public float prevRotationRoll;
     public RotatedAxes axes;
-    public int engineType;
     public float wheelsAngle; //TODO dla obracających się kół, ale zepsute na razie - Tank też
     public TruckType automobile;
 
     public boolean spawnedSeats;
-    public EntityPassengerSeat[] seats;
     public int uphillTicks;
     public boolean receivedP = false;
     public boolean collPlayerDublet;
-
-    public void broadcastEventExit(){
-        world.broadcastEntityEvent(this, (byte)6);
-    }
-
-    public void broadcastEventExplode(){
-        world.broadcastEntityEvent(this, (byte)8);
-    }
 
     public void sendPlayerCrash(PlayerEntity player, double x, double y, double z){
         if(SdkEnvTool.isEnvServ()) {
@@ -1018,7 +773,7 @@ public class EntityTruck extends EntityVehicle implements WW2Truck, EntitySpawnD
         } else if (status == 7) {
             world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         } else if (status == 8) {
-            destroyVehicle();
+//            destroyVehicle(); createBehicleEsxplosion raczej
         }  else if (status == 9){
 //            world.playSound(this, "sdk:wrench", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         } else if (status == 110){

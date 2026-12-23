@@ -37,7 +37,7 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
     public String clientExploSound = "";
     public String clientShootSound = "";
 
-    public SdkEntityTankShell(World world, EntityTank tankEntity, TankType tankType, EntityTank.ShellType shellEnum)
+    public SdkEntityTankShell(World world, EntityTank tankEntity, TankType tankType, ShellEnum shellEnum)
     {
         /// założenie Entity = Czołg, nie gracz
         this(world);
@@ -54,10 +54,10 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
         clientShootSound = tankType.cannonShootSound;
         clientExploSound = "random.explode";
         standingEyeHeight = 0.0F;
-        if(shellEnum == EntityTank.ShellType.HE){ //todo logika od dupy strony sie zrobila... - to jest poprawne podejście.
+        if(shellEnum == ShellEnum.HE){ //todo logika od dupy strony sie zrobila... - to jest poprawne podejście.
             exploPower = 4.0F;
             penetration = 0.0F;
-        }else if(shellEnum == EntityTank.ShellType.AP){
+        }else if(shellEnum == ShellEnum.AP){
             exploPower = 1.0F;
             penetration = tankType.cannonPenetration;
         }

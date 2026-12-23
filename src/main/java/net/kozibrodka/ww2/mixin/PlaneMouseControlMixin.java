@@ -37,7 +37,7 @@ public class PlaneMouseControlMixin {
     private void sdk_api_controls_tick(CallbackInfo ci) {
         if (player == null || player.dead) return;
 
-
+        /// przenieś?
         if(mod_SdkGuns.usePlaneMouseControl && player.vehicle instanceof SdkVehicle vehicle && vehicle.getTypeE() == VehEnum.PLANE){
             if(currentScreen == null){
                 INSTANCE.setScreen(new GuiPlaneController((EntityPlaneNew) vehicle, player));

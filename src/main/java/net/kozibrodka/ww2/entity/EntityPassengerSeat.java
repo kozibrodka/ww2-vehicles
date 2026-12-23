@@ -92,18 +92,22 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         mother = motherEntity;
         seatTypeE = passData.seatEnum;
         setPosition(mother.x, mother.y, mother.z);
+
+//        System.out.println("DANE:" + x + " " + motherEntity.x + "  " + mother.x);
+//        updateFromVehiclePosition();
+//        setPosition(motherEntity.x, motherEntity.y, motherEntity.z);
     }
 
-    @Override
-    public void setPosition(double d, double d1, double d2)
-    {
-        x = d;
-        y = d1;
-        z = d2;
-        float f = width / 2.0F;
-        float f1 = height;
-        boundingBox.set(d - (double)f, (d1 - (double)standingEyeHeight) + (double)cameraOffset, d2 - (double)f, d + (double)f, (d1 - (double)standingEyeHeight) + (double)cameraOffset + (double)f1, d2 + (double)f);
-    }
+//    @Override
+//    public void setPosition(double d, double d1, double d2)
+//    {
+//        x = d;
+//        y = d1;
+//        z = d2;
+//        float f = width / 2.0F;
+//        float f1 = height;
+//        boundingBox.set(d - (double)f, (d1 - (double)standingEyeHeight) + (double)cameraOffset, d2 - (double)f, d + (double)f, (d1 - (double)standingEyeHeight) + (double)cameraOffset + (double)f1, d2 + (double)f);
+//    }
 
     @Override
     public boolean damage(Entity entitySource, int i)
@@ -259,6 +263,8 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         if(mother == null){
             return;
         }
+
+        System.out.println(mother.yaw + "   " + mother.pitch);
         /// a co tutaj sie dzieje??? client też updatuje?
 //        if(!world.isRemote){
 //            updateFromVehiclePosition();
@@ -307,21 +313,6 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
     }
 
     @Override
-    public void setControls(boolean b, boolean b1, boolean b2, boolean b3, boolean b4, boolean b5, boolean b6) {
-
-    }
-
-    @Override
-    public void setMouseDXY(int i, int i1, int i2, int i3) {
-
-    }
-
-    @Override
-    public void reloadKey() {
-
-    }
-
-    @Override
     public void exitKey(PlayerEntity playerEntity) {
         alternateExit(playerEntity);
         if(mother instanceof EntityTruck truck){
@@ -339,21 +330,6 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
             playerEntity.vehicle.passenger = null;
         }
         playerEntity.vehicle = null;
-    }
-
-    @Override
-    public void inventoryKey(PlayerEntity playerEntity) {
-
-    }
-
-    @Override
-    public void bombKey() {
-
-    }
-
-    @Override
-    public void rocketKey() {
-
     }
 
     @Override
@@ -393,7 +369,7 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
 
     @Override
     public VehEnum getTypeE() {
-        return null; //todo pass seat type
+        return VehEnum.PASS_SEAT;
     }
 
     @Override
@@ -415,47 +391,18 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         }
     }
 
-    //    public void updateFromVehiclePosition_old(){ /// dla Seatsa
-//        double d = relativeX;
-//        double d1 = relativeY;
-//        double d2 = relativeZ;
-//        double d3 = Math.cos(((double)(-mother.yaw) / 180D) * 3.1415926535897931D);
-//        double d4 = Math.sin(((double)(-mother.yaw) / 180D) * 3.1415926535897931D);
-//        double d5 = Math.cos(((double)mother.pitch / 180D) * 3.1415926535897931D);
-//        double d6 = Math.sin(((double)mother.pitch / 180D) * 3.1415926535897931D);
-//        double d7 = Math.cos(((double)mother.yaw * 3.1415926535897931D) / 180D) * 0.40000000000000002D * d5;
-//        double d8 = Math.sin(((double)mother.yaw * 3.1415926535897931D) / 180D) * 0.40000000000000002D * d5;
-//        double d9 = (d * d5 - d1 * d6) * d3 + d2 * d4;
-//        double d10 = d * d6 + d1 * d5;
-//        double d11 = (d1 * d6 - d * d5) * d4 + d2 * d3;
-//        setRotation(mother.yaw, mother.pitch);
-//        setPosition(mother.x + d9 + d7, mother.y + d10, mother.z + d11 + d8);
-//        /// Oryginal
-//    }
-
-    //    @Override
-//    public void updatePassengerPosition(){ /// "old" dla Tanka - przed optmalizacja
-//        /// 1. OffSety z int na pixele. (1=0.0625 kratki = 1pixel w grze na bloku)
-//        double dX = (double)automobile.playerXOffset / 16.0;
-//        double dY = (double)automobile.playerYOffset / 16.0 + passenger.standingEyeHeight;
-//        double dZ = (double)automobile.playerZOffset / 16.0;
-//
-//        /// 2. Kąty w radianach (totalYawRad wyliczamy raz, a radYaw to po prostu -yaw)
-//        double totalYawRad = Math.toRadians(yaw + gunYaw - 180.0F);
-//        double cosG = Math.cos(Math.toRadians(gunYaw - 180.0F)), sinG = Math.sin(Math.toRadians(gunYaw - 180.0F));
-//        double cosP = Math.cos(Math.toRadians(pitch)), sinP = Math.sin(Math.toRadians(pitch));
-//        double cosY = Math.cos(Math.toRadians(-yaw)), sinY = Math.sin(Math.toRadians(-yaw));
-//
-//        /// 3. Obrót o kąt wieży (gunYaw) wpisany bezpośrednio w zmienne tX i tZ
-//        double tX = dX * cosG - dZ * sinG;
-//        double tZ = dX * sinG + dZ * cosG;
-//
-//        /// 4. Ostateczna, jednofazowa transformacja pozycji bez zmiennych pośrednich localX/localY/worldX
-//        passenger.setPosition(
-//                x + (tX * cosP - dY * sinP) * cosY + tZ * sinY + (Math.cos(totalYawRad) * 0.4 * cosP),
-//                y + tX * sinP + dY * cosP,
-//                z + (dY * sinP - tX * cosP) * sinY + tZ * cosY + (Math.sin(totalYawRad) * 0.4 * cosP)
-//        );
-//    }
-
+    @Override
+    public void setControls(boolean b, boolean b1, boolean b2, boolean b3, boolean b4, boolean b5, boolean b6) {}
+    @Override
+    public void setMouseDXY(int i, int i1, int i2, int i3) {}
+    @Override
+    public void reloadKey() {}
+    @Override
+    public void reloadKey2() {}
+    @Override
+    public void inventoryKey(PlayerEntity playerEntity) {}
+    @Override
+    public void bombKey() {}
+    @Override
+    public void rocketKey() {}
 }

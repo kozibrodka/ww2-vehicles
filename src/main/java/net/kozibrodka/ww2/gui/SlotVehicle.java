@@ -58,8 +58,10 @@ public class SlotVehicle extends Slot {
             {
                 if(vehicleE == VehEnum.PLANE){
                     return WW2Utils.PLANE_BOMB_LIST.contains(itemID);
-                }else{
+                }else if(vehicleE == VehEnum.TANK){
                     return WW2Utils.TANK_SHELL_LIST.contains(itemID);
+                }else if(vehicleE == VehEnum.CANNON){
+                    return WW2Utils.CANNON_SHELL_LIST.contains(itemID);
                 }
             }
         }
