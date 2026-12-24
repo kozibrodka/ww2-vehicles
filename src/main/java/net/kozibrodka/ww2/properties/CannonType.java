@@ -13,6 +13,8 @@ public class CannonType {
         artWidth = klasa.artWidth;
         artHeight = klasa.artHeight;
         recoil = klasa.recoil;
+        contentE = klasa.contentE;
+        nationE = klasa.nationE;
 
         cannonDamage = klasa.cannonDamage;
         cannonVehicleDamage = klasa.cannonVehicleDamage;
@@ -54,7 +56,7 @@ public class CannonType {
         przedmiot = klasa.przedmiot;
         recipeItem = klasa.recipeItem;
         recipelist = klasa.recipelist;
-        types.add(this);
+        types_cannon.add(this);
     }
 
     public float artWidth;
@@ -102,7 +104,9 @@ public class CannonType {
     public float maxCannonDeviation;
     public float bodyTurnSpeed;
     public Item przedmiot;
-    public static List types = new ArrayList();
+    public ContentEnum contentE;
+    public NationEnum nationE;
+    public static List<CannonType> types_cannon = new ArrayList();
 
     public ItemStack[] recipeItem;
     public String[] recipelist;

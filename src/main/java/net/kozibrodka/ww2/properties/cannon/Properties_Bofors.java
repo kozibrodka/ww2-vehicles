@@ -12,7 +12,7 @@ import net.minecraft.item.ItemStack;
 public class Properties_Bofors extends Cannon_properties {
 
     public Properties_Bofors(){
-        name = "bofors"; //todo classic_
+        name = "classic_Bofors"; //todo classic_
         longName = "Bofors 40mm AA Gun";
         if(SdkEnvTool.isEnvClient()) {
             model = new ModelBofors();

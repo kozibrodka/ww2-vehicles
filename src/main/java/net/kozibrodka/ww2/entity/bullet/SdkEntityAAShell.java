@@ -9,6 +9,7 @@ import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.entity.WW2EntitySmokeFX;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.properties.CannonType;
+import net.kozibrodka.ww2.properties.LandVehicleType;
 import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -51,7 +52,7 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
     public float spread;
     public float muzzleVelocity;
 
-    public SdkEntityAAShell(World world, EntityTank tankEntity, TankType tankType)
+    public SdkEntityAAShell(World world, EntityTank tankEntity, LandVehicleType tankType)
     {
         /// założenie Entity = Czołg, nie gracz
         this(world);

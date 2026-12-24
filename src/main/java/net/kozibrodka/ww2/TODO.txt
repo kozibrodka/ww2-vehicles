@@ -16,6 +16,7 @@ TODO BEFORE RELEASE:
 - zobacz dokładnie gdzie zaczynają kule MG czołgu na freeze. - to w ramach properties...
 - na pewno clean-up ask Packet logic - mam nowy sposób na spawn data syncing.
 - wykluczenia w build graddle dokładnie (resources)
+- BASE_EDIT camera float ... - look v16 src
 
 CANNON:
 - DropItems, Explode, DMG particles...
@@ -49,6 +50,7 @@ dodaj WhatsThis compat aby łatwo debugWyświetlić engine itd.
 ---------------------------------------
 
 Pierwszy mały update:
+- Inventory Tweaks - mouse shift-clicking integration
 - Crafting Change: chcę aby Turrety były bez wieży - działa osobno, bo potem podział na kalibry - ewentualnie przed Release.
 - Achievementy
 - Healing pojazdu
@@ -61,6 +63,7 @@ Pierwszy mały update:
 - Machine Guns - jeszcze większy
 - Skiny - Fokker jako przykład.
 - Gui - Przycisk na Cargo - może bez implementacji całości nowego?? ciężko powiedzieć.... bo coś takiego można dopiero zaimplementować z gotowym systemem turretów ala pass seat guns.
+- Fizyka pojazdu pod wodą - podjeżdzanie pod górke + kąt w zależności od wysokości górki?
 
 ---------------------------------------
 

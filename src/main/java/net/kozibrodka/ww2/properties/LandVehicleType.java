@@ -16,7 +16,7 @@ public class LandVehicleType {
         name = klasa.name;
         longName = klasa.longName;
         texture = klasa.texture;
-        model_truck = klasa.model_truck;
+        model_car = klasa.model_car;
         model_tank = klasa.model_tank;
         SOUND_RIDING = klasa.SOUND_RIDING;
         shootSound = klasa.shootSound;
@@ -27,15 +27,17 @@ public class LandVehicleType {
         MAX_HEALTH = klasa.MAX_HEALTH;
         autoWidth = klasa.autoWidth;
         autoHeight = klasa.autoHeight;
+        contentE = klasa.contentE;
+        nationE = klasa.nationE;
 
         vehicleFuelAdd = klasa.vehicleFuelAdd;
         numCargoSlots = klasa.numCargoSlots;
         numBulletSlots = klasa.numBulletSlots;
         numShellSlots = klasa.numShellSlots;
 
-        playerXOffset = klasa.playerXOffset;
+        playerXOffset = -klasa.playerXOffset; /// Przód(x), Prawo(y) = wartość na plus
         playerYOffset = klasa.playerYOffset;
-        playerZOffset = klasa.playerZOffset;
+        playerZOffset = -klasa.playerZOffset;
 
         numPassengers = klasa.numPassengers;
         passengerSeats = klasa.passengerSeats;
@@ -47,13 +49,13 @@ public class LandVehicleType {
         specialWeapon = klasa.specialWeapon;
         vehEnum = klasa.vehEnum;
 
-        barrelLength = klasa.barrelLength;
-        barrelPivotXOffset = klasa.barrelPivotXOffset;
+        barrelLength = -klasa.barrelLength; /// -
+        barrelPivotXOffset = -klasa.barrelPivotXOffset; /// Przód(x), Prawo(y) = wartość na plus
         barrelPivotYOffset = klasa.barrelPivotYOffset;
-        barrelPivotZOffset = klasa.barrelPivotZOffset;
-        barrelX = klasa.barrelX;
+        barrelPivotZOffset = -klasa.barrelPivotZOffset;
+        barrelX = -klasa.barrelX; /// Przód(x), Prawo(y) = wartość na plus
         barrelY = klasa.barrelY;
-        barrelZ = klasa.barrelZ;
+        barrelZ = -klasa.barrelZ;
         gunYawMin = klasa.gunYawMin;
         gunYawMax = klasa.gunYawMax;
         topViewLimit = klasa.topViewLimit;
@@ -109,15 +111,15 @@ public class LandVehicleType {
         }
     }
 
-    public static List types_tank = new ArrayList();
-    public static List types_car = new ArrayList();
+    public static List<LandVehicleType> types_tank = new ArrayList<>();
+    public static List<LandVehicleType> types_car = new ArrayList<>();
 
 
 
     public String name;
     public String longName;
     public String texture;
-    public ModelTruck model_truck;
+    public ModelTruck model_car;
     public ModelTank model_tank;
     public String SOUND_RIDING;
     public String shootSound;
@@ -198,6 +200,8 @@ public class LandVehicleType {
 
     public ItemStack[] recipeItem = new ItemStack[8];
     public String[] recipelist = new String[4];
+    public ContentEnum contentE;
+    public NationEnum nationE;
 
     public float renderXoffset;
     public float renderYoffset;

@@ -1,14 +1,16 @@
 package net.kozibrodka.ww2.properties.tank;
 
 import net.kozibrodka.sdk_api.utils.SdkEnvTool;
+import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model.tank.ModelSherman_Classic;
+import net.kozibrodka.ww2.properties.LandVehicle_properties;
 import net.kozibrodka.ww2.properties.Tank_properties;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
-public class PropertiesClassic_Sherman extends Tank_properties {
+public class PropertiesClassic_Sherman extends LandVehicle_properties {
 
     /// Chyba jedynie ta klasa ma w miare uporządkowane propsy - czołg niemiecki na pewno nie ma.
     public PropertiesClassic_Sherman() {
@@ -16,12 +18,13 @@ public class PropertiesClassic_Sherman extends Tank_properties {
         longName = "Sherman";
         texture = "Sherman.png";
         if(SdkEnvTool.isEnvClient()) {
-            model = new ModelSherman_Classic();
+            model_tank = new ModelSherman_Classic();
         }
         SOUND_RIDING = "ww2:engine";
         SOUND_LOOP_TIME_MAX = 20;
         przedmiot = mod_Vehicles.vehicleClassic_Sherman;
         gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
+        vehEnum = VehEnum.TANK;
 
         MAX_HEALTH = 500;
         hasTurret = true;
@@ -33,18 +36,17 @@ public class PropertiesClassic_Sherman extends Tank_properties {
         numShellSlots = 5;
         autoWidth = 2.5F;
         autoHeight = 3.0F;
-        standingOko = 0F;
 
         playerXOffset = 8;
-        playerYOffset = 30;
+        playerYOffset = 10; //30
         playerZOffset = 6;
         barrelLength = 65;
         barrelPivotXOffset = 15;
         barrelPivotYOffset = 42;
         barrelPivotZOffset = 0;
-        barrelX = -28;
+        barrelX = 28;
         barrelY = 5;
-        barrelZ = -10;
+        barrelZ = 10;
         gunYawMin = -180;
         gunYawMax = 180;
         topViewLimit = 45;
@@ -60,7 +62,7 @@ public class PropertiesClassic_Sherman extends Tank_properties {
         cannonSpread = 1.0F;
         cannonBulletDrop = 0.005F; //0.005F;
         cannonExploPower = 3.0F;
-        shootSound = "ww2:tankshell";
+        cannonShootSound = "ww2:tankshell";
 
         MAX_SPEED = 0.15D; //TODO
 //        TURN_SPEED_STOPPED = 3.5D;
@@ -84,6 +86,8 @@ public class PropertiesClassic_Sherman extends Tank_properties {
         COLLISION_DAMAGE = true;
         COLLISION_FLIGHT_ENTITY = true;
         UPHILL_SLOWDOWN = 0.9D; //todo tak samo jak auto na razie
+
+        renderYoffset = -this.autoHeight/2.0F;
 
         recipelist[0] = "QW ";
         recipelist[1] = "ASD";

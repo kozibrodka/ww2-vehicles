@@ -1,6 +1,17 @@
 plik todo stworzony przed integracją PLANES. do wypełniania na bieżąco.
  * remove standingOKOfrom Props.! - done dla planes jedynie
 
+//todo next - czwartek
+^ car intergrated, but passSeats.
+^ co z calculate trigonometry - czy można zoptymalizować - na pewno
+^ zweryfikować updatePassengerPosition
+^ Cannon ogarnąć
+^ czy są jakieś funkcje które WSZYSCY używają i można do Vehicle? -> pewnie ta, te broadcasty niektóre np.
+^ przenieś klasy TankP/CarProps do unused/old cokolwiek
+
+
+
+
 * przenieś do Vehicle - "interract" i rozbij na metody. -> daj leczenie tylko w Dev Enviroment na razie może? - done dla samolotu
 * może kolizje udało by się przenieść? - done dla plane
 * AUTO-GEN Json Files for Icons! - done for planes, need names change in future.

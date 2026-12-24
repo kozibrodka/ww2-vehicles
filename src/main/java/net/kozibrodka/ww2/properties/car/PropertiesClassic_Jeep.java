@@ -1,35 +1,37 @@
 package net.kozibrodka.ww2.properties.car;
 
 import net.kozibrodka.sdk_api.utils.SdkEnvTool;
+import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.entity.SeatEnum;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model.car.ModelJeep_Classic;
+import net.kozibrodka.ww2.properties.LandVehicle_properties;
 import net.kozibrodka.ww2.properties.PassengerSeatData;
 import net.kozibrodka.ww2.properties.Truck_properties;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
-public class PropertiesClassic_Jeep extends Truck_properties {
+public class PropertiesClassic_Jeep extends LandVehicle_properties {
 
     public PropertiesClassic_Jeep() {
         name = "classic_Jeep";
         longName = "Willy's Jeep";
         texture = "Jeep.png";
         if(SdkEnvTool.isEnvClient()) {
-            model = new ModelJeep_Classic();
+            model_car = new ModelJeep_Classic();
         }
         SOUND_RIDING = "ww2:engine";
         shootSound = "ww2:tankshell";
         SOUND_LOOP_TIME_MAX = 20;
         przedmiot = mod_Vehicles.vehicleClassic_WillysJeep;
+        vehEnum = VehEnum.TRUCK;
 
         MAX_HEALTH = 200;
         vehicleFuelAdd = 1000;
         numCargoSlots = 5;
         autoWidth = 1.8F;
         autoHeight = 1.05F;
-        standingOko = 0F;
         playerXOffset = 4; //todo z podzieleniem na 16
         playerYOffset = -2;
         playerZOffset = -8;
@@ -64,7 +66,8 @@ public class PropertiesClassic_Jeep extends Truck_properties {
         FALL_SPEED = 0.06D;
         ROTATION_PITCH_DELTA_MAX = 10D;
         SPEED_MULT_WATER = 0.85D;
-        SPEED_MULT_UNMOUNTED = 0.13D; //0.95
+//        SPEED_MULT_UNMOUNTED = 0.13D; //0.95
+        SPEED_MULT_UNMOUNTED = 0.95D; //0.95
         SPEED_MULT_DECEL = 0.95D;
         STOP_SPEED = 0.01D;
         TURN_SPEED_RENDER_MULT = 2D;
@@ -75,14 +78,6 @@ public class PropertiesClassic_Jeep extends Truck_properties {
         COLLISION_FLIGHT_PLAYER = true;
         COLLISION_FLIGHT_ENTITY = true;
         UPHILL_SLOWDOWN = 0.9D;
-
-//        item_body =  new ItemStack(ww2Parts.smallCarChassis.id, 1, 0);
-//        item_wheel =  new ItemStack(ww2Parts.largeWheel.id, 1, 0); //TODO
-//        dyeColor = new ItemStack(Item.DYE.id, 1, 2);
-//        itemlist1 = "   ";
-//        itemlist2 = "ASD";
-//        itemlist3 = "X X";
-//        itemlist4 = "X X";
 
         recipelist[0] = "   ";
         recipelist[1] = "ASD";

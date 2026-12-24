@@ -91,7 +91,7 @@ public class PlaneTypeNew {
         recipelist = klasa.recipelist;
 
 
-        types.add(this);
+        types_plane.add(this);
     }
 
     public float maxPropSpeed;
@@ -144,7 +144,7 @@ public class PlaneTypeNew {
     public int slopedPitch;
 
     public ModelPlaneNew modelNew;
-    public static List<PlaneTypeNew> types = new ArrayList<>();
+    public static List<PlaneTypeNew> types_plane = new ArrayList<>();
     public Item przedmiot;
     public int planeFuelAdd;
     public float planeWidth;

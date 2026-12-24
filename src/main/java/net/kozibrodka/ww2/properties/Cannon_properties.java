@@ -54,6 +54,9 @@ public class Cannon_properties {
     public int barrelPivotYOffset ;
     public int barrelPivotZOffset ;
 
+    public ContentEnum contentE;
+    public NationEnum nationE;
+
     public ItemStack[] recipeItem = new ItemStack[8];
     public String[] recipelist = new String[4];
 

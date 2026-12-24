@@ -48,6 +48,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public Entity lastCollidedEntity;
     public int numberOfSeats = 0;
     public EntityPassengerSeat seats[];
+    public float renderYHeight;
     /// Gui stuff
     public VehicleData guiData;
     public int vehicleFuel;
@@ -61,22 +62,24 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public int slots_Last;
 
     /// INIT DATA ----------------------------------------------------------------------------------------------------------------------------------------------------------------
-    public void setDataFromTruck(TruckType truckType){
+    public void setDataFromTruck(LandVehicleType truckType){
         guiData = new VehicleData(truckType.longName, truckType.numCargoSlots, truckType.numBulletSlots, truckType.numShellSlots, truckType.vehicleFuelAdd, VehEnum.TRUCK);
         slots_FirstBullet = guiData.numCargoSlots + 1;
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
         numberOfSeats = truckType.numPassengers;
+        renderYHeight = truckType.renderYoffset;
     }
 
-    public void setDataFromTank(TankType tankType){
+    public void setDataFromTank(LandVehicleType tankType){
         guiData = new VehicleData(tankType.longName, tankType.numCargoSlots, tankType.numBulletSlots, tankType.numShellSlots, tankType.vehicleFuelAdd, VehEnum.TANK);
         slots_FirstBullet = guiData.numCargoSlots + 1;
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
 //        numberOfSeats = tankType.numPassengers;
+        renderYHeight = tankType.renderYoffset;
     }
 
     public void setDataFromCannon(CannonType cannonType){
@@ -85,6 +88,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
+//        renderYHeight = cannonType.renderYoffset; //todo
     }
 
     public void setDataFromPlane(PlaneTypeNew planeType){
@@ -94,6 +98,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
         numberOfSeats = planeType.numPassengers;
+        renderYHeight = planeType.renderYoffset;
     }
     /// INVENTORY ----------------------------------------------------------------------------------------------------------------------------------------------------------------
     public int getBurnTimeRemainingScaled(int i)
@@ -591,7 +596,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         for(int j = 0; j < i; j++)
         {
             double d = (x + random.nextDouble() * (double)width * 1.5D) - (double)width * 0.75D;
-            double d1 = ((y + random.nextDouble() * (double)height) - (double)height * 0.5D) + 1.50D;
+            double d1 = ((y + random.nextDouble() * (double)height) - (double)height * 0.5D) + this.height/2 + renderYHeight; //+1.5D
             double d2 = (z + random.nextDouble() * (double)width) - (double)width * 0.5D;
             double d3 = flag ? random.nextDouble() - 0.5D : 0.0D;
             double d4 = flag ? random.nextDouble() - 0.5D : 0.0D;

@@ -19,8 +19,8 @@ public class PlaneRecipeRegistry {
     {
 
         if (mod_Vehicles.ww2Glass.register_PLANE) {
-            for (int i = 0; i < PlaneTypeNew.types.size(); i++) {
-                PlaneTypeNew planetype = PlaneTypeNew.types.get(i);
+            for (int i = 0; i < PlaneTypeNew.types_plane.size(); i++) {
+                PlaneTypeNew planetype = PlaneTypeNew.types_plane.get(i);
 
                 if(planetype.przedmiot == null || !LoadLogic.check_plane(planetype.contentE, planetype.nationE)){return;}
                 this.addShapedRecipePlane(new ItemStack(planetype.przedmiot, 1, 1), planetype.recipelist[0], planetype.recipelist[1], planetype.recipelist[2],

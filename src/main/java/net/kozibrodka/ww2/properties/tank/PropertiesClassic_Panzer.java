@@ -1,27 +1,30 @@
 package net.kozibrodka.ww2.properties.tank;
 
 import net.kozibrodka.sdk_api.utils.SdkEnvTool;
+import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model.tank.ModelPanzer_Classic;
+import net.kozibrodka.ww2.properties.LandVehicle_properties;
 import net.kozibrodka.ww2.properties.Tank_properties;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
-public class PropertiesClassic_Panzer extends Tank_properties {
+public class PropertiesClassic_Panzer extends LandVehicle_properties {
 
     public PropertiesClassic_Panzer() {
         name = "classic_Panzer";
         longName = "Panzer";
         texture = "Panzer.png";
         if(SdkEnvTool.isEnvClient()) {
-            model = new ModelPanzer_Classic();
+            model_tank = new ModelPanzer_Classic();
         }
         SOUND_RIDING = "ww2:engine";
         shootSound = "ww2:tankshell";
         SOUND_LOOP_TIME_MAX = 20;
         przedmiot = mod_Vehicles.vehicleClassic_Panzer;
         gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
+        vehEnum = VehEnum.TANK;
 
         MAX_HEALTH = 500;
         hasTurret = true;
@@ -34,7 +37,6 @@ public class PropertiesClassic_Panzer extends Tank_properties {
         numShellSlots = 5;
         autoWidth = 2.5F;
         autoHeight = 3.0F;
-        standingOko = 0F;
 
         playerXOffset = 30;
         playerYOffset = 35;

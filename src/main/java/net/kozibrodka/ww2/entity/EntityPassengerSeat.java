@@ -263,8 +263,7 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         if(mother == null){
             return;
         }
-
-        System.out.println(mother.yaw + "   " + mother.pitch);
+        
         /// a co tutaj sie dzieje??? client też updatuje?
 //        if(!world.isRemote){
 //            updateFromVehiclePosition();

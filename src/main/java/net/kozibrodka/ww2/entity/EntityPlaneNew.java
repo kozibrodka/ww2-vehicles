@@ -112,7 +112,7 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
 
 
     public void spawnParticles(String s, int i, boolean flag)
-    { //todo nadpisuje niepotrzebnie - rozmiar particles co i jak?
+    { //todo nadpisuje particlesy bo inna logika - co w standingEye height update?
         for(int j = 0; j < i; j++)
         {
             double d = (x + random.nextDouble() * 1.5D) - 0.75D;

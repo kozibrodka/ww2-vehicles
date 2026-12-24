@@ -3,27 +3,20 @@ package net.kozibrodka.ww2.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
-import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
-import net.kozibrodka.ww2.entity.bullet.SdkEntityTankShell;
 import net.kozibrodka.ww2.entity.bullet.ShellEnum;
 import net.kozibrodka.ww2.entity.bullet.ShellFactory;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.network.CarCrashPacket;
-import net.kozibrodka.ww2.network.PassengerEnterPacket;
-import net.kozibrodka.ww2.network.VehicleLoadPacket;
-import net.kozibrodka.ww2.properties.TankType;
+import net.kozibrodka.ww2.properties.LandVehicleType;
 import net.kozibrodka.ww2.utils.WW2Utils;
-import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.network.packet.MessagePacket;
 import net.modificationstation.stationapi.api.network.packet.PacketHelper;
@@ -32,55 +25,37 @@ import net.modificationstation.stationapi.api.server.entity.HasTrackingParameter
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.TriState;
 
-import java.util.List;
-import java.util.Objects;
-
 @HasTrackingParameters(trackingDistance = 160, updatePeriod = 2, sendVelocity = TriState.TRUE)
-public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDataProvider {
+public class EntityTank extends EntityLandVehicle implements WW2Tank, EntitySpawnDataProvider {
 
     public EntityTank(World world)
     {
         super(world);
-        lastTurnSpeed = 0.0D;
         lastOnGround = true;
-        prevMotionX = 0.0D;
-        prevMotionY = 0.0D;
-        prevMotionZ = 0.0D;
-        lastCollidedEntity = null;
-        soundLoopTime = 0;
-        stepHeight = 1.0F; //stepHeight
+        stepHeight = 1.0F;
         gunYaw = 180.0F;
-        gunPitch = 0.0F;
         gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
         renderDistanceMultiplier = 2; //jakos to dostosoawac
-
     }
 
     public EntityTank(World world, double d, double d1, double d2)
     {
         this(world);
         setPosition(d, d1 + (double)standingEyeHeight, d2); //TODO chuj wie czy w serwerowym konstruktorze tak ma byc?, czy na serwie będzie wiadomo pozycje przy nowej logice standingEye??
-        velocityX = 0.0D;
-        velocityY = 0.0D;
-        velocityZ = 0.0D;
         prevX = d;
         prevY = d1;
         prevZ = d2;
     }
 
     public EntityTank(World world, double d, double d1, double d2,
-                      PlayerEntity entityplayer, int engineTier, TankType vehicletype)
+                      PlayerEntity entityplayer, int engineTier, LandVehicleType tankType)
     {
         this(world);
-        automobile = vehicletype;
+        automobile = tankType;
         setDataFromTank(automobile);
-//        standingEyeHeight = automobile.standingOko;
-        standingEyeHeight = automobile.autoHeight/2F;
+        standingEyeHeight = automobile.autoHeight / 2F;
         setBoundingBoxSpacing(automobile.autoWidth, automobile.autoHeight);
         setPosition(d, d1 + (double)standingEyeHeight, d2);
-        velocityX = 0.0D;
-        velocityY = 0.0D;
-        velocityZ = 0.0D;
         prevX = d;
         prevY = d1;
         prevZ = d2;
@@ -100,11 +75,6 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
             return ramBox;
         }
         return other.boundingBox;
-    }
-
-    @Override
-    public void dropCraftingParts(){
-        dropParts(automobile.recipelist, automobile.recipeItem);
     }
 
     @Override
@@ -148,419 +118,34 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     }
 
     @Override
-    public void tick()
-    {
-        super.tick();
-        if(world.isRemote){
-            if(!receivedP){
-                receivedP = true;
-                PacketHelper.send(new VehicleLoadPacket(this.id));
-            }
-            remoteTick();
-            return;
-        }
-        prevX = x;
-        prevY = y;
-        prevZ = z;
-        if(getSpeed() > 0.0D)
-        {
-            double d = getMotionYaw();
-            double d1 = (double)yaw - d;
-            projectMotion(d1);
-        }
-        boolean flag = false;
-        boolean flag1 = true;
-        if(getSpeed() != 0.0D)
-        {
-            double d2 = ((double)yaw * 3.1415926535897931D) / 180D;
-            double d6 = Math.cos(d2);
-            flag1 = -d6 > 0.0D && velocityX > 0.0D || -d6 < 0.0D && velocityX < 0.0D;
-        }
-        if(onGround)
-        {
-            if(passenger != null)
-            {
-                /// LEWO-PRAWO
-                    double d4 = 0.0D;
-                    if(vehicleFuel > 0 && clientLEFT)
-                    {
-                        d4 = -getTurnSpeed() * (double)(flag1 ? 1 : -1);
-                    } else
-                    if(vehicleFuel > 0 && clientRIGHT)
-                    {
-                        d4 = getTurnSpeed() * (double)(flag1 ? 1 : -1);
-                    }
-                    if(d4 != 0.0D)
-                    {
-                        yaw += d4;
-                        if(getSpeed() != 0.0D){
-                            projectMotion(d4);
-                        }
-                    }
-                    lastTurnSpeed = d4 * (double)(flag1 ? 1 : -1);
-                /// PRZÓD-TYŁ
-                    double d5 = 0.0D;
-                    if(vehicleFuel > 0 && clientFORWARD)
-                    {
-                        d5 = -(flag1 ? getAccelForward() : automobile.ACCEL_BRAKE);
-                        vehicleFuel--;
-                        flag = true;
-                    }else
-                    if(vehicleFuel > 0 && clientBACK)
-                    {
-                        d5 = flag1 ? automobile.ACCEL_BRAKE : getAccelBackward();
-                        flag = true;
-                    }
-                if(d5 != 0.0D)
-                {
-                    double d7 = ((double)yaw * 3.1415926535897931D) / 180D;
-                    double d8 = Math.cos(d7);
-                    double d9 = Math.sin(d7);
-                    velocityX += d5 * d8;
-                    velocityZ += d5 * d9;
-                }
-                ///
-            }
-            if(!flag)
-            {
-                multiplySpeed(automobile.SPEED_MULT_DECEL);
-            }
-            if(passenger == null)
-            {
-                multiplySpeed(automobile.SPEED_MULT_UNMOUNTED);
-            }
-            double d3 = getSpeed();
-            if(d3 > (automobile.MAX_SPEED + engineType*0.03D))
-            {
-                multiplySpeed((automobile.MAX_SPEED + engineType*0.03D) / d3);
-            }
-        }
-        if(checkWaterCollisions())
-        {
-            multiplySpeed(automobile.SPEED_MULT_WATER);
-        }
-        if(!flag && getSpeed() < automobile.STOP_SPEED)
-        {
-            multiplySpeed(0.0D);
-        }
-        if(uphillTicks > 0){ /// Spowolnienie pod Górke
-            uphillTicks--;
-            multiplySpeed(automobile.UPHILL_SLOWDOWN);
-        }
-        move(velocityX, velocityY, velocityZ);
-        int forwOrBack = flag1 ? 1 : -1;
-        if(onGround && lastOnGround)
-        {
-            if(prevY - y > 0.01D)
-            {
-                pitch = 45 * forwOrBack;
-            } else
-            if(prevY - y < -0.01D)
-            {
-                pitch = -45 * forwOrBack;
-                uphillTicks = 10; /// Daje 10 ticksów spowolnienia pod górke
-                multiplySpeed(0.75D); /// Jednorazowe spowolnienie
-            } else
-            {
-//                pitch = 0.0F;
-                if(uphillTicks > 0){
-                    if(pitch > 0.0F){
-                        pitch -= 5.0F;
-                    }
-                    if(pitch < 0.0F){
-                        pitch += 5.0F;
-                    }
-                }else{
-                    pitch = 0.0F;
-                }
-            }
-            velocityY -= 0.001D;
-        } else
-        {
-            setRotationPitch(Math.max(Math.min((float)((-90D * velocityY) / getSpeed()) * (float)forwOrBack, 90F), -90F) / 2.0F);
-            velocityY = y - prevY - automobile.FALL_SPEED;
-        }
-        lastOnGround = onGround;
-        /// Dev debug
-        if(mod_Vehicles.ww2Glass.dev_donfig.debugCarPitch){
-        if(clientDOWN){
-            this.pitch = 45F;
-        }if (clientUP){
-        this.pitch = -45F;}
-        }
-        /// Handling Collision
-        List list = world.getEntities(this, boundingBox.expand(0.20000000000000001D, 0.0D, 0.20000000000000001D));
-        if(list != null && list.size() > 0)
-        {
-            for(int j = 0; j < list.size(); j++)
-            {
-                Entity entity = (Entity)list.get(j);
-                if(entity != passenger && entity.isPushable()) //canbepushed
-                {
-                    handleCollision(entity);
-                }
-            }
-
-        }
-        /// Collision with living  - Ramming
-        if(passenger != null && lastCollidedEntity instanceof LivingEntity){
-            double colSpeedF = getSpeed();
-            lastCollidedEntity.addVelocity(prevMotionX, prevMotionY + colSpeedF, prevMotionZ);
-            if(lastCollidedEntity instanceof PlayerEntity player2 && !collPlayerDublet){
-                sendPlayerCrash(player2, prevMotionX, prevMotionY + colSpeedF, prevMotionZ);
-            }
-            if(colSpeedF >= 0.1D) {
-                lastCollidedEntity.damage(passenger, (int) (automobile.COLLISION_DAMAGE_ENTITY * (colSpeedF * 1.0D)));
-                /// damage from passenger - animals aggro
-            }
-        }
-        collPlayerDublet = false;
-        /// Spowolnienie na tyle duże, że kwalfikowane jako kolizja - Crash
-        if(passenger != null && getPrevSpeed() - getSpeed() > automobile.COLLISION_SPEED_MIN)
-        {
-            if(lastCollidedEntity != null)
-            {
-                if(automobile.COLLISION_FLIGHT_ENTITY)
-                {
-                    if(lastCollidedEntity instanceof WW2Tank){
-                        lastCollidedEntity.addVelocity(prevMotionX/64, prevMotionY/64 + 0.1D, prevMotionZ/64);
-                    }else {
-                        lastCollidedEntity.addVelocity(prevMotionX, prevMotionY + 1.0D, prevMotionZ);
-                        if(lastCollidedEntity instanceof PlayerEntity player1){
-                            sendPlayerCrash(player1, prevMotionX, prevMotionY + getPrevSpeed(), prevMotionZ);
-                            collPlayerDublet = true;
-                        }
-                    }
-                }
-                if(automobile.COLLISION_DAMAGE) /// DMG from Crash i Ramming się wyklucza, albo jedno albo drugie się odpala.
-                {
-                    lastCollidedEntity.damage(this, (int) (automobile.COLLISION_DAMAGE_ENTITY * (getPrevSpeed() * 2.0D))); /// Kolizja z zatrzymaniem
-                }
-            }
-            if(automobile.COLLISION_DAMAGE) /// Jako, że źrodłem obrażeń jest lastCollidedEntity, zderzenie z LivingEntity nie zada obrażeń.
-            {
-                damage(lastCollidedEntity, (int) (automobile.COLLISION_DAMAGE_SELF * (getPrevSpeed() * 2.0D)));
-            }
-        }
-        lastCollidedEntity = null;
-        ///
-        prevMotionX = velocityX;
-        prevMotionY = velocityY;
-        prevMotionZ = velocityZ;
-        if(passenger != null && (passenger.dead || !passenger.isAlive()))
-        {
-            passenger = null;
-            broadcastEventExit();
-        }
-        tickTurret(); /// Turret, Cannon Yaw/Pitch
-        if(shootDelay > 0)
-        {
-            shootDelay--;
-        }
-        if(shellDelay > 0)
-        {
-            shellDelay--;
-        }
-        if(vehicleFuel <= 0 && passenger != null && !world.isRemote)
-        {
-            if(cargoItems[0] != null && cargoItems[0].itemId == ww2Parts.vehicleFuel.id)
-            {
-                vehicleFuel = automobile.vehicleFuelAdd;
-                removeStack(0, 1);
-            }
-        }
-        if(vehicleFuel > 0 && passenger != null)
-        {
-            vehicleFuel--;
-        }
-        if((automobile.MAX_HEALTH-health) > (4.5 * automobile.MAX_HEALTH) / 5 && random.nextInt(30) == 0)  ///samoniszczenie
-        {
-            damage(this, 1);
-        }
-        if(velocityY > 0) { /// Anty-Podskakiwanie
-            velocityY = -0.001;
-        }
-        wheelsAngle += (float)getSpeed() / 2F; /// Do Obracania kół - zepsute
-        if(wheelsAngle > 3600)
-            wheelsAngle = 0;
-        fireMachineGun(); ///M-G FIRE
-        if(!world.isRemote){ /// Server Data-Tracker send
-            setOnGround(this.onGround);
-            setClientYaw(yaw);
-            setClientFuel(vehicleFuel);
-            this.dataTracker.set(29, health);
-        }
-        if(SdkEnvTool.isEnvClient()){
-            tickEffects(); /// Particles + Driving Sound
-        }
-    }
-
-    public void tickEffects(){
-        if(random.nextInt(automobile.MAX_HEALTH) > health * 2) /// Particles
-        {
-            if(health < automobile.MAX_HEALTH/8)
-                spawnParticles("flame", 2, false);
-            if(health < automobile.MAX_HEALTH/4)
-                spawnParticles("largesmoke", 2, false);
-            if(health < automobile.MAX_HEALTH)
-                spawnParticles("smoke", 4, false);
-        }
-        if(passenger != null) /// Dźwięk + Secondary Fire
-        {
-            if(soundLoopTime <= 0 && vehicleFuel > 0)
-            {
-                world.playSound(this, automobile.SOUND_RIDING, 1.0F, 1.0F);
-                soundLoopTime = automobile.SOUND_LOOP_TIME_MAX;
-            }
-            soundLoopTime--;
-        } else
-        {
-            soundLoopTime = 0;
-        }
-    }
-
     public void tickTurret(){
-        if(passenger != null && automobile.hasTurret)
-        {
-            if(automobile.tankDestroyer)
-            {
-                gunYaw = -(180);
-            }else{
-                float passYaw = ((passenger.yaw + 90F) - yaw) % 360.0F;
-                while (gunYaw > 360) gunYaw -= 360F;
-                while (gunYaw < 0) gunYaw += 360F;
-                while (passYaw < 0) passYaw += 360F;
-                float checkYaw = Math.abs(gunYaw-passYaw);
-                if(checkYaw < automobile.turretYawSpeed || checkYaw > (360.0F - automobile.turretYawSpeed)){
-                    gunYaw = passYaw;
-                }else{
-                    if(gunYaw > passYaw){
-                        if(gunYaw-passYaw <= 180F){
-                            gunYaw -= automobile.turretYawSpeed;
-                        }else{
-                            gunYaw += automobile.turretYawSpeed;
-                        }
-                    }
-                    if(gunYaw < passYaw){
-                        if(passYaw-gunYaw >= 180F){
-                            gunYaw -= automobile.turretYawSpeed;
-                        }else{
-                            gunYaw += automobile.turretYawSpeed;
-                        }
-                    }
-                }
-            }
-//            float passPitch = passenger.pitch - pitch;
-            float passPitch = passenger.pitch - Math.abs(pitch);
-            if(Math.abs(passPitch - gunPitch) < automobile.turretPitchSpeed){
-                gunPitch = passPitch;
-            }else{
-                if(passPitch > gunPitch){
-                    gunPitch += automobile.turretPitchSpeed;
-                }
-                if(passPitch < gunPitch){
-                    gunPitch -= automobile.turretPitchSpeed;
-                }
-            }
-            if(gunPitch > -automobile.bottomViewLimit) {gunPitch = -automobile.bottomViewLimit;}
-            if(gunPitch < -automobile.topViewLimit) {gunPitch = -automobile.topViewLimit;}
-//            System.out.println(yaw + " " + gunYaw);
-//            System.out.println(pitch + " " + gunPitch);
+        if (passenger == null || !automobile.hasTurret) {return;}
+
+        /// Gun Yaw
+        float targetYaw = ((passenger.yaw + 90.0F) - yaw) % 360.0F;
+        if (targetYaw < 0.0F) targetYaw += 360.0F;
+        gunYaw = normalizeAngle360(gunYaw);
+
+        float yawDiff = targetYaw - gunYaw; // Różnica kątów z przedziału [-180, 180]
+        if (yawDiff > 180.0F) yawDiff -= 360.0F;
+        if (yawDiff < -180.0F) yawDiff += 360.0F;
+        gunYaw = normalizeAngle360(gunYaw + Math.max(-automobile.turretYawSpeed, Math.min(automobile.turretYawSpeed, yawDiff))); // Dodanie yawDiff z ograniczeniem turretYawSpeed +-
+
+        if(automobile.tankDestroyer){
+            /// ewentualnie dodać "desired yaw" - aby łapalo kont gracza, jedynie gdy jest z przedziale Yaw działa (aby obrócenie się plecami do lufy nie mogło obracać)
+            gunYaw = Math.max(automobile.gunYawMin, Math.min(automobile.gunYawMax, gunYaw)); // Ograniczenie wychylenia lufy lewo/prawo
         }
+
+        /// Gun Pitch
+        float targetPitch = passenger.pitch - Math.abs(pitch);
+        float pitchDiff = targetPitch - gunPitch;
+        gunPitch += Math.max(-automobile.turretPitchSpeed, Math.min(automobile.turretPitchSpeed, pitchDiff)); // Ograniczenie prędkości depresji/elewacji do turretPitchSpeed
+        gunPitch = Math.max(-automobile.topViewLimit, Math.min(-automobile.bottomViewLimit, gunPitch)); // Ograniczenie wychylenia lufy góra/dół
     }
 
-    @Override
-    public void dropVehicleItemAndDissapear(){
-        if(automobile.przedmiot != null) {
-            dropItem(new ItemStack(automobile.przedmiot, 1, engineType), 1.5F);
-        }
-        markDead();
-    }
-
-    public double getMotionYaw()
-    {
-        double d;
-        if(velocityX >= 0.0D && velocityZ >= 0.0D)
-        {
-            d = Math.atan(Math.abs(velocityZ / velocityX)) * 57.295779513082323D + 180D;
-//            d = Math.toDegrees(Math.atan(Math.abs(velocityZ / velocityX))) + 180.0D; //todo czytelniejszy zapis
-        } else
-        if(velocityX >= 0.0D && velocityZ <= 0.0D)
-        {
-            d = Math.atan(Math.abs(velocityX / velocityZ)) * 57.295779513082323D + 90D;
-        } else
-        if(velocityX <= 0.0D && velocityZ >= 0.0D)
-        {
-            d = Math.atan(Math.abs(velocityX / velocityZ)) * 57.295779513082323D + 270D;
-        } else
-        {
-            d = Math.atan(Math.abs(velocityZ / velocityX)) * 57.295779513082323D;
-        }
-        return d;
-    }
-
-    public void projectMotion(double d)
-    {
-        double d1 = (d * 3.1415926535897931D) / 180D;
-        double d2 = Math.cos(d1) * velocityX - Math.sin(d1) * velocityZ;
-        double d3 = Math.sin(d1) * velocityX + Math.cos(d1) * velocityZ;
-        double d4 = getSpeed();
-        double d5 = d4 * Math.cos(d1);
-        d2 *= d5 / d4;
-        d3 *= d5 / d4;
-        velocityX = d2;
-        velocityZ = d3;
-    }
-
-    public double getSpeed()
-    {
-        return Math.sqrt(velocityX * velocityX + velocityZ * velocityZ);
-    }
-
-    public void multiplySpeed(double d)
-    {
-        velocityX *= d;
-        velocityZ *= d;
-    }
-
-    public double getTurnSpeed()
-    {
-        return scaleOnSpeed((automobile.TURN_SPEED_STOPPED + engineType*0.5D), (automobile.TURN_SPEED_FULL + engineType*0.25D));
-    }
-
-    public double getAccelForward()
-    {
-        return scaleOnSpeed((automobile.ACCEL_FORWARD_STOPPED+ engineType*0.005D), (automobile.ACCEL_FORWARD_FULL+ engineType*0.001D));
-    }
-
-    public double getAccelBackward()
-    {
-        return scaleOnSpeed((automobile.ACCEL_BACKWARD_STOPPED+ engineType*0.0025D), (automobile.ACCEL_BACKWARD_FULL+ engineType*0.001D));
-    }
-
-    public double scaleOnSpeed(double d, double d1)
-    {
-        return d - (d - d1) * (getSpeed() / (automobile.MAX_SPEED + engineType*0.03D));
-    }
-
-    public void setRotationPitch(float f)
-    {
-        if((double)(f - pitch) > automobile.ROTATION_PITCH_DELTA_MAX)
-        {
-            pitch += (float) automobile.ROTATION_PITCH_DELTA_MAX;
-        } else
-        if((double)(pitch - f) > automobile.ROTATION_PITCH_DELTA_MAX)
-        {
-            pitch -= (float) automobile.ROTATION_PITCH_DELTA_MAX;
-        } else
-        {
-            pitch = f;
-        }
-    }
-
-    public double getPrevSpeed()
-    {
-        return Math.sqrt(prevMotionX * prevMotionX + prevMotionZ * prevMotionZ);
+    private float normalizeAngle360(float angle) {
+        angle %= 360.0F;
+        return angle < 0.0F ? angle + 360.0F : angle;
     }
 
     public float getTurnSpeedForRender()
@@ -601,13 +186,13 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
     @Override
     public double getPassengerRidingHeight()
     {
-        return automobile.playerYOffset;
+        return 0.0D;
     }
 
     @Override
     public void updatePassengerPosition() { /// optymalization - claudeAI
         double dX = automobile.playerXOffset / 16.0;
-        double dY = automobile.playerYOffset / 16.0 + passenger.standingEyeHeight; //TODO ustandaryzować
+        double dY = automobile.playerYOffset / 16.0 + passenger.getStandingEyeHeight() + getPassengerRidingHeight(); //TODO ustandaryzować
         double dZ = automobile.playerZOffset / 16.0;
 
         double cosG = Math.cos(Math.toRadians(gunYaw - 180.0F));
@@ -689,8 +274,6 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         return false;
     }
 
-
-
     /// SDK INTERFACE
     @Override
     public void reloadKey() {
@@ -705,38 +288,8 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
 
     @Override
     public void bombKey() {
-        if(automobile.antiAircraft){ //TODO AA-CODE - wszystko do wymiany...
-//            if(world.isRemote || shellDelay > 0 || !automobile.hasTurret)
-//            {
-//                return;
-//            }
-//            int k2 = 0;
-//            for(int j1 = slots_FirstShell; j1 < slots_Last; j1++)
-//            {
-//                if(cargoItems[j1] != null && cargoItems[j1].itemId == mod_Vehicles.aaShellTank.id)
-//                {
-//                    k2 = j1;
-//                }
-//            }
-//
-//            if(k2 != 0)
-//            {
-//                double d2 = (double)automobile.barrelLength / 16D;
-//                double d4 = 0.0D;
-//                double d6 = (double)automobile.shellZOffset / 16D;
-//                double d8 = Math.cos(((double)(-(yaw + (-gunYaw))) / 180D) * 3.1415926535897931D);
-//                double d10 = Math.sin(((double)(-(yaw + (-gunYaw))) / 180D) * 3.1415926535897931D);
-//                double d12 = Math.cos(((double)(-(pitch + gunPitch)) / 180D) * 3.1415926535897931D);
-//                double d14 = Math.sin(((double)(-(pitch + gunPitch)) / 180D) * 3.1415926535897931D);
-//                double d16 = (d2 * d12 - d4 * d14) * d8 + d6 * d10;
-//                double d18 = d2 * d14 + d4 * d12;
-//                double d20 = (d4 * d14 - d2 * d12) * d10 + d6 * d8;
-//
-//                world.spawnEntity(new EntityAAShell(world, x + d16, y + d18 + (automobile.shellYOffset / 16D), z + d20, d16 / 3D, d18 / 3D, d20 / 3D, 7, 4, 2, automobile.gunFlakRange)); //wyjebałem stare properties DMG
-//                world.playSound(this, automobile.shootSound, 1.0F, 1.0F);
-//
-//                mod_SdkFlasher.LightEntity(world, this, 15, 2);
-//                removeStack(k2, 1);
+        if(automobile.antiAircraft){
+                /// KWEstia Ilości lóf dla FlakPanzera. chyba samo alternating fire (Z+-) nie wystarczy
 //                shellDelay = automobile.vehicleShellDelay;
 //                automobile.shellZOffset = -automobile.shellZOffset;
 //            }
@@ -760,43 +313,20 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         }
     }
 
+    @Override
     public void fireMachineGun(){
         if(clientFIRE){
-            if(world.isRemote || shootDelay > 0 || !automobile.hasGuns)
-            {
-                return;
-            }
-            int j = 0;
-            for(int i1 = slots_FirstBullet; i1 < slots_FirstShell; i1++)
-            {
-                if(cargoItems[i1] != null && cargoItems[i1].itemId == ww2Parts.tankBullet.id)
-                {
-                    j = i1;
-                    break;
-                }
-            }
+            if(world.isRemote || shootDelay > 0 || !automobile.hasGuns) {return;}
+            int ammoStackIndex = getStackIndexFromBulletSlots(ww2Parts.tankBullet.id);
 
-            if(j != 0)
-            {
-//                SdkEntityBulletMachineGun okurwa = new SdkEntityBulletMachineGun(world, this, ((SdkItemGun)automobile.gunMachineGun.getItem()), (float)(automobile.barrelX / 16D), (float)(automobile.barrelY / 16D), (float)(automobile.barrelZ / 16D), 90F, 0.0F);
-//                world.spawnEntity(okurwa); ///jest Git tyle, że bez dźwięku...
-                ///
-//                ((SdkItemGun)automobile.gunMachineGun.getItem()).onItemRightClickEntity(gunMachineGun, world, this, (float)(automobile.barrelX / 16D), (float)(automobile.barrelY / 16D), (float)(automobile.barrelZ / 16D), 90F, 0.0F, 0); //machine gun
+            if(ammoStackIndex > 0){
                 ((SdkItemGun)gunMachineGun.getItem()).onItemRightClickEntity(gunMachineGun, world, this, (float)(automobile.barrelX / 16D), (float)(automobile.barrelY / 16D), (float)(automobile.barrelZ / 16D), 90F, 0.0F, 0); //machine gun
-                removeStack(j, 1);
+                removeStack(ammoStackIndex, 1);
                 shootDelay = automobile.vehicleShootDelay;
             }else{
                 broadcastEventEmptyMGSound();
                 shootDelay = automobile.vehicleShootDelay;
             }
-        }
-    }
-
-    @Override
-    public void rocketKey() {
-        if(Objects.equals(automobile.specialWeapon, "haul"))
-        {
-            /// wyjebałem holowanie z czołgów
         }
     }
 
@@ -840,31 +370,15 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
         return VehEnum.TANK;
     }
 
-    private double lastTurnSpeed;
-    public boolean lastOnGround;
-    public boolean doorOpen;
-    public double prevMotionX;
-    public double prevMotionY;
-    public double prevMotionZ;
-    public Entity lastCollidedEntity;
+    public boolean doorOpen; //dla Rendera, bez funkcji aktualnie
     public int flakGunOff;
 
-    public int soundLoopTime;
     public float gunYaw;
     public float gunPitch;
-    public float prevRotationRoll;
     public EntityPassengerSeat[] seats;
     public RotatedAxes axes;
-    public int engineType;
-    public float wheelsAngle;
-    private int shellDelay;
-    private int shootDelay;
     public ItemStack gunMachineGun;
     public ItemStack gunSpecial;
-    public TankType automobile;
-    public int uphillTicks;
-    public boolean receivedP = false;
-    public boolean collPlayerDublet;
 
     public void sendPlayerCrash(PlayerEntity player, double x, double y, double z){
         if(SdkEnvTool.isEnvServ()) {
@@ -1073,4 +587,57 @@ public class EntityTank extends EntityVehicle implements WW2Tank, EntitySpawnDat
 //        message.write();
 //        checkAmmoPresence();
     }
+
+
+
+
+
+
+    //    @Override //STARY TICK TURRET - który napisałem kiedyś sam
+//    public void tickTurret(){
+//        if(passenger != null && automobile.hasTurret)
+//        {
+//            if(automobile.tankDestroyer)
+//            {
+//                gunYaw = -(180);
+//            }else{
+//                float passYaw = ((passenger.yaw + 90F) - yaw) % 360.0F;
+//                while (gunYaw > 360) gunYaw -= 360F;
+//                while (gunYaw < 0) gunYaw += 360F;
+//                while (passYaw < 0) passYaw += 360F;
+//                float checkYaw = Math.abs(gunYaw-passYaw);
+//                if(checkYaw < automobile.turretYawSpeed || checkYaw > (360.0F - automobile.turretYawSpeed)){
+//                    gunYaw = passYaw;
+//                }else{
+//                    if(gunYaw > passYaw){
+//                        if(gunYaw-passYaw <= 180F){
+//                            gunYaw -= automobile.turretYawSpeed;
+//                        }else{
+//                            gunYaw += automobile.turretYawSpeed;
+//                        }
+//                    }
+//                    if(gunYaw < passYaw){
+//                        if(passYaw-gunYaw >= 180F){
+//                            gunYaw -= automobile.turretYawSpeed;
+//                        }else{
+//                            gunYaw += automobile.turretYawSpeed;
+//                        }
+//                    }
+//                }
+//            }
+//            float passPitch = passenger.pitch - Math.abs(pitch);
+//            if(Math.abs(passPitch - gunPitch) < automobile.turretPitchSpeed){
+//                gunPitch = passPitch;
+//            }else{
+//                if(passPitch > gunPitch){
+//                    gunPitch += automobile.turretPitchSpeed;
+//                }
+//                if(passPitch < gunPitch){
+//                    gunPitch -= automobile.turretPitchSpeed;
+//                }
+//            }
+//            if(gunPitch > -automobile.bottomViewLimit) {gunPitch = -automobile.bottomViewLimit;}
+//            if(gunPitch < -automobile.topViewLimit) {gunPitch = -automobile.topViewLimit;}
+//        }
+//    }
 }

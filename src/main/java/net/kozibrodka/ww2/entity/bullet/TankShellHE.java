@@ -4,6 +4,7 @@ import net.kozibrodka.ww2.entity.EntityCannon;
 import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.properties.CannonType;
+import net.kozibrodka.ww2.properties.LandVehicleType;
 import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
@@ -22,7 +23,7 @@ public class TankShellHE extends SdkEntityTankShell implements EntitySpawnDataPr
 //        this.penetration = 0.0F;
     }
 
-    public TankShellHE(World world, EntityTank tankEntity, TankType tankType) {
+    public TankShellHE(World world, EntityTank tankEntity, LandVehicleType tankType) {
         super(world, tankEntity, tankType, ShellEnum.HE);
 //        this.penetration = 0.0F;
     }

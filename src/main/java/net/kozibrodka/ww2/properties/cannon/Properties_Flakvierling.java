@@ -12,7 +12,7 @@ import net.minecraft.item.ItemStack;
 public class Properties_Flakvierling extends Cannon_properties {
 
     public Properties_Flakvierling(){
-        name = "flakvierling";
+        name = "classic_Flakvierling";
         longName = "Flakvierling-38 AA Gun";
         if(SdkEnvTool.isEnvClient()) {
             model = new ModelFlakvierling();

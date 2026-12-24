@@ -5,6 +5,7 @@ import net.kozibrodka.sdk_api.utils.SdkEntityShell;
 import net.kozibrodka.ww2.entity.EntityCannon;
 import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.properties.CannonType;
+import net.kozibrodka.ww2.properties.LandVehicleType;
 import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.world.World;
 
@@ -16,7 +17,7 @@ public class ShellFactory {
 //        }
 //    }
 
-    public static SdkEntityBullet getShellBasedOnTank(World world, EntityTank tankEntity, TankType tankType, ShellEnum shellEnum){
+    public static SdkEntityBullet getShellBasedOnTank(World world, EntityTank tankEntity, LandVehicleType tankType, ShellEnum shellEnum){
         switch (shellEnum){
             case AP -> {
                 return new TankShellAP(world, tankEntity, tankType);

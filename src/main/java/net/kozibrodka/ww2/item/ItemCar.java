@@ -2,6 +2,7 @@ package net.kozibrodka.ww2.item;
 
 import net.kozibrodka.ww2.entity.EntityTruck;
 import net.kozibrodka.ww2.events.mod_Vehicles;
+import net.kozibrodka.ww2.properties.LandVehicleType;
 import net.kozibrodka.ww2.properties.TruckType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -13,9 +14,9 @@ import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.template.item.TemplateItem;
 
-public class ItemTruck extends TemplateItem {
+public class ItemCar extends TemplateItem {
 
-    public ItemTruck(Identifier i, String s)
+    public ItemCar(Identifier i, String s)
     {
         super(i);
         maxCount = 1;
@@ -51,11 +52,11 @@ public class ItemTruck extends TemplateItem {
             int i = movingobjectposition.blockX;
             int j = movingobjectposition.blockY;
             int k = movingobjectposition.blockZ;
-            TruckType vehicletype = mod_Vehicles.getTruckType(vehicleType);
+            LandVehicleType carType = mod_Vehicles.getTruckType(vehicleType);
             if(!world.isRemote)
             {
                 int engineTier = itemstack.getDamage();
-                world.spawnEntity(new EntityTruck(world, (double)i + 0.5D, (double)j + 1.5D, (double)k + 0.5D, entityplayer, engineTier, vehicletype));
+                world.spawnEntity(new EntityTruck(world, (double)i + 0.5D, (double)j + 1.5D, (double)k + 0.5D, entityplayer, engineTier, carType));
 //                                Class class1 = mod_Vehicles.getVehicleClass(vehicleType);
 //                Constructor constructor = null;
 //                try {

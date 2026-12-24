@@ -4,6 +4,7 @@ import net.kozibrodka.ww2.entity.EntityCannon;
 import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.properties.CannonType;
+import net.kozibrodka.ww2.properties.LandVehicleType;
 import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.util.Identifier;
@@ -21,7 +22,7 @@ public class TankShellAP extends SdkEntityTankShell {
 //        this.penetration = 3.5F;
     }
 
-    public TankShellAP(World world, EntityTank tankEntity, TankType tankType) {
+    public TankShellAP(World world, EntityTank tankEntity, LandVehicleType tankType) {
         super(world, tankEntity, tankType, ShellEnum.AP); ///od dupy strony logika troche sie zamieszało to wzystko....
 //        this.exploPower = 1.0F;
     }

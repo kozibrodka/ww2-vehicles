@@ -36,7 +36,6 @@ import net.modificationstation.stationapi.api.util.Null;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 public class mod_Vehicles {
 
@@ -80,24 +79,16 @@ public class mod_Vehicles {
     @EventListener
     public void registerItems(ItemRegistryEvent event) {
 
-//        vehicleFuel =  new TemplateItem(Identifier.of(MOD_ID, "vehicleFuel")).setTranslationKey(MOD_ID, "vehicleFuel");
-//        tankShell = new TemplateItem(Identifier.of(MOD_ID, "tankShell")).setTranslationKey(MOD_ID, "tankShell").setMaxCount(16);
-//        tankShellHE = new TemplateItem(Identifier.of(MOD_ID, "tankShellHE")).setTranslationKey(MOD_ID, "tankShellHE").setMaxCount(16);
-//        tankBullet = new TemplateItem(Identifier.of(MOD_ID, "tankBullet")).setTranslationKey(MOD_ID, "tankBullet");
-//        aaShellTank = new TemplateItem(Identifier.of(MOD_ID, "aaShellTank")).setTranslationKey(MOD_ID, "aaShellTank");
-//        vehicleBlowTorch = new TemplateItem(Identifier.of(MOD_ID, "vehicleBlowTorch")).setTranslationKey(MOD_ID, "vehicleBlowTorch").setMaxCount(1).setMaxDamage(64);;
-//        itemGunMachineGun = new SdkItemGunMachineGun(Identifier.of(MOD_ID, "itemGunMachineGun")).setTranslationKey(MOD_ID, "itemGunMachineGun");
-//        aaShell = new TemplateItem(Identifier.of(MOD_ID, "aaShell")).setTranslationKey(MOD_ID, "aaShell");
 
         boolean DEV_ENV = FabricLoader.getInstance().isDevelopmentEnvironment();
 
         /// Classic
         //tank
-        new TankType(new PropertiesClassic_Sherman());
-        new TankType(new PropertiesClassic_Panzer());
+        new LandVehicleType(new PropertiesClassic_Sherman());
+        new LandVehicleType(new PropertiesClassic_Panzer());
         //truck
-        new TruckType(new PropertiesClassic_Jeep());
-        new TruckType(new PropertiesClassic_Kubelwagen());
+        new LandVehicleType(new PropertiesClassic_Jeep());
+        new LandVehicleType(new PropertiesClassic_Kubelwagen());
         //cannon
         new CannonType(new Properties_Pak40());
         new CannonType(new Properties_Bofors());
@@ -127,32 +118,41 @@ public class mod_Vehicles {
         /// UPDATE! - dodajemy Itemy, ale ukrywamy w AMI + nie dodajemy recipes.
         /// Chyba że jedynie te itemyVehicles będą znikać - aby nie było spawnienia z ukrytych itemów dziwnych pojazdów?..?..?
 
-        for (int i = 0; i < TankType.types.size(); i++) {
-            TankType tankType = (TankType) TankType.types.get(i);
+        for (int i = 0; i < LandVehicleType.types_tank.size(); i++) {
+            LandVehicleType tankType = (LandVehicleType) LandVehicleType.types_tank.get(i);
             System.out.println("mod_WW2 added tank: " + tankType.name);
 
             tankMapping.put(tankType.name, tankType);
-            tankType.przedmiot = new ItemVehicle(Identifier.of(MOD_ID, tankType.name), tankType.name).setTranslationKey(MOD_ID, tankType.name).setMaxCount(1);
+            if(tankType.nationE != NationEnum.DEV || DEV_ENV) {
+                tankType.przedmiot = new ItemTank(Identifier.of(MOD_ID, tankType.name), tankType.name).setTranslationKey(MOD_ID, tankType.name).setMaxCount(1);
+                ItemModelRegistry.registerJsonVehicleIcons(Identifier.of(MOD_ID, tankType.name), Identifier.of(MOD_ID, "item/icon/tank/"+tankType.name));
+            }
         }
 
-        for (int i = 0; i < TruckType.types.size(); i++) {
-            TruckType truckType = (TruckType) TruckType.types.get(i);
+        for (int i = 0; i < LandVehicleType.types_car.size(); i++) {
+            LandVehicleType truckType = (LandVehicleType) LandVehicleType.types_car.get(i);
             System.out.println("mod_WW2 added truck: " + truckType.name);
 
             truckMapping.put(truckType.name, truckType);
-            truckType.przedmiot = new ItemTruck(Identifier.of(MOD_ID, truckType.name), truckType.name).setTranslationKey(MOD_ID, truckType.name).setMaxCount(1);
+            if(truckType.nationE != NationEnum.DEV || DEV_ENV) {
+                truckType.przedmiot = new ItemCar(Identifier.of(MOD_ID, truckType.name), truckType.name).setTranslationKey(MOD_ID, truckType.name).setMaxCount(1);
+                ItemModelRegistry.registerJsonVehicleIcons(Identifier.of(MOD_ID, truckType.name), Identifier.of(MOD_ID, "item/icon/car/"+truckType.name));
+            }
         }
 
-        for (int i = 0; i < CannonType.types.size(); i++) {
-            CannonType cannonType = (CannonType) CannonType.types.get(i);
+        for (int i = 0; i < CannonType.types_cannon.size(); i++) {
+            CannonType cannonType = (CannonType) CannonType.types_cannon.get(i);
             System.out.println("mod_WW2 added cannon: " + cannonType.name);
 
             cannonMapping.put(cannonType.name, cannonType);
-            cannonType.przedmiot = new ItemCannon(Identifier.of(MOD_ID, cannonType.name), cannonType.name).setTranslationKey(MOD_ID, cannonType.name).setMaxCount(1);
+            if(cannonType.nationE != NationEnum.DEV || DEV_ENV) {
+                cannonType.przedmiot = new ItemCannon(Identifier.of(MOD_ID, cannonType.name), cannonType.name).setTranslationKey(MOD_ID, cannonType.name).setMaxCount(1);
+                ItemModelRegistry.registerJsonVehicleIcons(Identifier.of(MOD_ID, cannonType.name), Identifier.of(MOD_ID, "item/icon/cannon/"+cannonType.name));
+            }
         }
 
-        for (int i = 0; i < PlaneTypeNew.types.size(); i++) {
-            PlaneTypeNew planetypenew = (PlaneTypeNew) PlaneTypeNew.types.get(i);
+        for (int i = 0; i < PlaneTypeNew.types_plane.size(); i++) {
+            PlaneTypeNew planetypenew = (PlaneTypeNew) PlaneTypeNew.types_plane.get(i);
             System.out.println("mod_WW2 added plane : " + planetypenew.name);
 
             planeMappingNew.put(planetypenew.name, planetypenew);
@@ -187,17 +187,17 @@ public class mod_Vehicles {
         /// Plane Registry....
     }
 
-    public static TankType getTankType(String s) {
-        return (TankType) tankMapping.get(s);
+    public static LandVehicleType getTankType(String s) {
+        return (LandVehicleType) tankMapping.get(s);
     }
-    public static TruckType getTruckType(String s) {
-        return (TruckType) truckMapping.get(s);
+    public static LandVehicleType getTruckType(String s) {
+        return (LandVehicleType) truckMapping.get(s);
     }
     public static CannonType getCannonType(String s) {return (CannonType) cannonMapping.get(s);}
     public static PlaneTypeNew getPlaneTypeNew(String s) {return (PlaneTypeNew) planeMappingNew.get(s);} //todo Rename all "new" later also "machineproperties to plane"
 
-    private static final Map<String, TankType> tankMapping = new HashMap<>();
-    private static final Map<String, TruckType> truckMapping = new HashMap<>();
+    private static final Map<String, LandVehicleType> tankMapping = new HashMap<>();
+    private static final Map<String, LandVehicleType> truckMapping = new HashMap<>();
     private static final Map<String, CannonType> cannonMapping = new HashMap<>();
     private static final Map<String, PlaneTypeNew> planeMappingNew = new HashMap<>();
 

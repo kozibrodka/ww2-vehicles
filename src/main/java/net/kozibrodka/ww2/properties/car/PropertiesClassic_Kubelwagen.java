@@ -1,35 +1,37 @@
 package net.kozibrodka.ww2.properties.car;
 
 import net.kozibrodka.sdk_api.utils.SdkEnvTool;
+import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.entity.SeatEnum;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model.car.ModelKubel_Classic;
+import net.kozibrodka.ww2.properties.LandVehicle_properties;
 import net.kozibrodka.ww2.properties.PassengerSeatData;
 import net.kozibrodka.ww2.properties.Truck_properties;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
-public class PropertiesClassic_Kubelwagen extends Truck_properties {
+public class PropertiesClassic_Kubelwagen extends LandVehicle_properties {
 
     public PropertiesClassic_Kubelwagen() {
         name = "classic_Kubel";
         longName = "Kubelwagen";
         texture = "kubelwagen.png";
         if(SdkEnvTool.isEnvClient()) {
-            model = new ModelKubel_Classic();
+            model_car = new ModelKubel_Classic();
         }
         SOUND_RIDING = "ww2:engine";
         shootSound = "ww2:tankshell";
         SOUND_LOOP_TIME_MAX = 20;
         przedmiot = mod_Vehicles.vehicleClassic_Kubelwagen;
+        vehEnum = VehEnum.TRUCK;
 
         MAX_HEALTH = 250;
         vehicleFuelAdd = 1000;
         numShellSlots = 5;
         autoWidth = 1.8F;
         autoHeight = 1.05F;
-        standingOko = 0F;
         playerXOffset = 2;
         playerYOffset = -2;
         playerZOffset = -8;

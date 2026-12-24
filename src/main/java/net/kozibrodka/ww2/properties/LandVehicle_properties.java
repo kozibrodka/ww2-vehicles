@@ -10,7 +10,7 @@ public class LandVehicle_properties {
     public String name;
     public String longName;
     public String texture;
-    public ModelTruck model_truck;
+    public ModelTruck model_car;
     public ModelTank model_tank;
     public String SOUND_RIDING;
     public String shootSound;
@@ -21,6 +21,8 @@ public class LandVehicle_properties {
     public int MAX_HEALTH;
     public float autoWidth;
     public float autoHeight;
+    public ContentEnum contentE;
+    public NationEnum nationE;
 
     public int vehicleFuelAdd;
     public int numCargoSlots;

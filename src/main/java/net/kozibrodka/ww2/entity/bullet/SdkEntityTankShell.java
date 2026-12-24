@@ -5,6 +5,7 @@ import net.kozibrodka.ww2.entity.EntityCannon;
 import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.properties.CannonType;
+import net.kozibrodka.ww2.properties.LandVehicleType;
 import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
@@ -37,7 +38,7 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
     public String clientExploSound = "";
     public String clientShootSound = "";
 
-    public SdkEntityTankShell(World world, EntityTank tankEntity, TankType tankType, ShellEnum shellEnum)
+    public SdkEntityTankShell(World world, EntityTank tankEntity, LandVehicleType tankType, ShellEnum shellEnum)
     {
         /// założenie Entity = Czołg, nie gracz
         this(world);
@@ -302,7 +303,7 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
 
             if(owner.vehicle instanceof SdkVehicle vehicleI){ // owner instanceof SdkVehicle ----> gdyby sam czołg był ownerem.
                 if(vehicleI.getTypeE() == VehEnum.TANK){
-                    TankType remoteTankType = mod_Vehicles.getTankType(message.strings[1]);
+                    LandVehicleType remoteTankType = mod_Vehicles.getTankType(message.strings[1]);
                     /// Potrzebne Clientowi Dane:
                     bulletDrop = remoteTankType.cannonBulletDrop;
                     exploPower = remoteTankType.cannonExploPower;

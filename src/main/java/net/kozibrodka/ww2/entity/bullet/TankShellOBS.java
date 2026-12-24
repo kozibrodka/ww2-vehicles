@@ -2,6 +2,7 @@ package net.kozibrodka.ww2.entity.bullet;
 
 import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.events.mod_Vehicles;
+import net.kozibrodka.ww2.properties.LandVehicleType;
 import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
@@ -19,7 +20,7 @@ public class TankShellOBS extends SdkEntityTankShell implements EntitySpawnDataP
         this.exploPower = 16.0F;
     }
 
-    public TankShellOBS(World world, EntityTank tankEntity, TankType tankType) {
+    public TankShellOBS(World world, EntityTank tankEntity, LandVehicleType tankType) {
         super(world, tankEntity, tankType, ShellEnum.OBS);
     }
 
