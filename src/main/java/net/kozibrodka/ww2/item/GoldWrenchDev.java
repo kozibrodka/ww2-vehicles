@@ -22,6 +22,9 @@ public class GoldWrenchDev extends TemplateItem implements UseOnEntityFirst {
     public boolean onUseOnEntityFirst(ItemStack itemStack, PlayerEntity playerEntity, World world, Entity entity) {
         if(entity instanceof EntityVehicle vehicle){
             if(playerEntity.isSneaking()){
+                if(world.isRemote){
+                    return false;
+                }
                 int engineMax = 3;
                 if(vehicle.guiData.vehicleE == VehEnum.PLANE){
                     engineMax = 4;
@@ -41,6 +44,7 @@ public class GoldWrenchDev extends TemplateItem implements UseOnEntityFirst {
 
     @Override
     public boolean preHit(ItemStack stack, Entity otherEntity, PlayerEntity player) {
+        if(player.world.isRemote){return false;}
         if(otherEntity instanceof EntityVehicle vehicle){
             if(player.isSneaking()){
                 vehicle.dropVehicleItemAndDissapear();

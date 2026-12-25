@@ -12,23 +12,23 @@ public class RenderTruck extends EntityRenderer {
         this.shadowRadius = 0.5F;
     }
 
-    public void renderTruck(EntityTruck vehicle, double d, double d1, double d2, float f, float f1) {
-        if(vehicle.automobile == null){
+    public void renderTruck(EntityTruck truck, double d, double d1, double d2, float f, float f1) {
+        if(truck.automobile == null){
             return;
         }
 
         GL11.glPushMatrix();
-        float f2 = vehicle.prevPitch + (vehicle.pitch - vehicle.prevPitch) * f1;
+        float f2 = truck.prevPitch + (truck.pitch - truck.prevPitch) * f1;
         GL11.glTranslatef((float)d, (float)d1, (float)d2);
         GL11.glRotatef(180F - f, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(-f2, 0.0F, 0.0F, 1.0F);
-        /// Move model (usefull for new Willy jeep)
-//        GL11.glTranslatef(4.0F, 0.0F, 0.0F);
+        /// przesunięcie samego rendera.
+        GL11.glTranslatef(truck.automobile.renderXoffset, truck.automobile.renderYoffset, truck.automobile.renderZoffset);
         ///
-        this.bindTexture("/assets/ww2/stationapi/textures/mob/truck/" + vehicle.automobile.texture);
-        ModelTruck modVehicle = vehicle.automobile.model_car;
+        this.bindTexture("/assets/ww2/stationapi/textures/mob/truck/" + truck.automobile.texture);
+        ModelTruck modVehicle = truck.automobile.model_car;
 //        if(modVehicle != null) {
-            modVehicle.render(0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F, vehicle);
+            modVehicle.render(0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F, truck);
 //        }
         GL11.glPopMatrix();
     }

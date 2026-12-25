@@ -6,7 +6,6 @@ import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model.tank.ModelPanzer_Classic;
 import net.kozibrodka.ww2.properties.LandVehicle_properties;
-import net.kozibrodka.ww2.properties.Tank_properties;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
@@ -38,13 +37,13 @@ public class PropertiesClassic_Panzer extends LandVehicle_properties {
         autoWidth = 2.5F;
         autoHeight = 3.0F;
 
-        playerXOffset = 30;
-        playerYOffset = 35;
-        playerZOffset = 30;
-        barrelLength = 75;
-        barrelX = -28;
-        barrelY = 5;
-        barrelZ = -10;
+        playerXOffset = 200;
+        playerYOffset = 63;
+        playerZOffset = 200;
+        barrelLength = 469;
+        barrelX = -175;
+        barrelY = 31;
+        barrelZ = -63;
         gunYawMin = -180;
         gunYawMax = 180;
         topViewLimit = 45;

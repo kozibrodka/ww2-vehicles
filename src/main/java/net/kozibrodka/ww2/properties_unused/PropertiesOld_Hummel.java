@@ -4,8 +4,7 @@ import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model_unused.ModelHummel_Old;
-import net.kozibrodka.ww2.properties.Tank_properties;
-import net.minecraft.item.Item;
+import net.kozibrodka.ww2.properties.unused.Tank_properties;
 import net.minecraft.item.ItemStack;
 
 public class PropertiesOld_Hummel extends Tank_properties {

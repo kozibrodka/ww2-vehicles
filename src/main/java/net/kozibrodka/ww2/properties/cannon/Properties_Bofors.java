@@ -23,28 +23,28 @@ public class Properties_Bofors extends Cannon_properties {
         overheatSound = "planes:barreload";
         isAntiAircraft = true;
         numBarrels = 1;
-        barrelLength = 47; ///44
-        barrelPivotXOffset = -6;
-        barrelPivotYOffset = 10;
-        barrelPivotZOffset = 4;
-        shellYOffset = new int[numBarrels];
-        shellZOffset = new int[numBarrels];
-        shellYOffset[0] = -2;
-        shellZOffset[0] = 0;
+        barrelLength = 294;
+        barrelPivotXOffset = -38;
+        barrelPivotYOffset = -38;
+        barrelPivotZOffset = 25;
+        shellYOffset = new double[numBarrels];
+        shellZOffset = new double[numBarrels];
+        shellYOffset[0] = -13  /100.0D;
+        shellZOffset[0] = 0    /100.0D;
 
         MAX_HEALTH = 100;
         artWidth = 2.0F;
         artHeight = 2.0F;
-        gunnerX = 6;
-        gunnerY = -1;
-        gunnerZ = -8;
+        playerXOffset = 0; ///6
+        playerYOffset = -106; /// -1
+        playerZOffset = -50;
         numCargoSlots = 5;
         numBulletSlots = 5;
         numShellSlots = 5;
 
         topViewLimit = 90.0F;
         bottomViewLimit = 0;
-        maxCannonDeviation = 0F;
+        maxCannonDeviation = 180F;
         cannonPitchSpeed = 2F;
         cannonYawSpeed = 2F;
         bodyTurnSpeed = 1F;
@@ -59,6 +59,8 @@ public class Properties_Bofors extends Cannon_properties {
         cannonMuzzleVelocity = 3.0F;
         cannonExploPower = 4.0F;
         cannonRange = 20;
+
+        renderYoffset = -artHeight/2.0F;
 
         recipelist[0] = "QW ";
         recipelist[1] = "ASD";

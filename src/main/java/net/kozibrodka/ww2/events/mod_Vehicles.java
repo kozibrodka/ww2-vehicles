@@ -16,6 +16,7 @@ import net.kozibrodka.ww2.properties.plane.PropertiesClassic_DevFokker;
 import net.kozibrodka.ww2.properties.plane.Properties_Fokker;
 import net.kozibrodka.ww2.properties.tank.PropertiesClassic_Panzer;
 import net.kozibrodka.ww2.properties.tank.PropertiesClassic_Sherman;
+import net.kozibrodka.ww2.properties.unused.TankType;
 import net.kozibrodka.ww2.properties_unused.*;
 import net.kozibrodka.ww2.block.BlockVehicleWorkbench;
 import net.kozibrodka.ww2.recipe.PlaneRecipeRegistry;

@@ -1,12 +1,9 @@
 package net.kozibrodka.ww2.properties;
 
 
-import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.model.ModelCannon;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-
-import java.util.Arrays;
 
 
 public class Cannon_properties {
@@ -26,9 +23,9 @@ public class Cannon_properties {
     public int numBarrels;
     public boolean isAntiAircraft;
     public int MAX_HEALTH;
-    public int gunnerX;
-    public int gunnerY;
-    public int gunnerZ;
+    public int playerXOffset;
+    public int playerYOffset;
+    public int playerZOffset;
     public int numCargoSlots;
     public int numBulletSlots;
     public int numShellSlots;
@@ -46,13 +43,17 @@ public class Cannon_properties {
     public float bodyTurnSpeed;
     public Item przedmiot;
 
-    public int shellYOffset[];
-    public int shellZOffset[];
+    public double shellYOffset[];
+    public double shellZOffset[];
 
     public int barrelLength;
     public int barrelPivotXOffset ;  /// Z modelu można przekopiować łatwo
     public int barrelPivotYOffset ;
     public int barrelPivotZOffset ;
+
+    public float renderXoffset;
+    public float renderYoffset;
+    public float renderZoffset;
 
     public ContentEnum contentE;
     public NationEnum nationE;

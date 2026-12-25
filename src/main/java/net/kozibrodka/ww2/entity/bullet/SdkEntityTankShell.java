@@ -6,12 +6,12 @@ import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.properties.CannonType;
 import net.kozibrodka.ww2.properties.LandVehicleType;
-import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.ClientWorld;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.network.packet.MessagePacket;
+import net.modificationstation.stationapi.api.util.math.Vec3d;
 
 import java.util.Arrays;
 
@@ -38,11 +38,11 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
     public String clientExploSound = "";
     public String clientShootSound = "";
 
-    public SdkEntityTankShell(World world, EntityTank tankEntity, LandVehicleType tankType, ShellEnum shellEnum)
+    public SdkEntityTankShell(World world, EntityTank tank, LandVehicleType tankType, ShellEnum shellEnum)
     {
         /// założenie Entity = Czołg, nie gracz
         this(world);
-        owner = tankEntity;
+        owner = tank;
         damage = tankType.cannonDamage;
         vehicleDamage = tankType.cannonVehicleDamage;
         penetration = tankType.cannonPenetration;
@@ -62,67 +62,54 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
             exploPower = 1.0F;
             penetration = tankType.cannonPenetration;
         }
-        /// optymalization - claudeAI
-        double pivotX = tankEntity.automobile.barrelPivotXOffset / 16.0;
-        double pivotY = tankEntity.automobile.barrelPivotYOffset / 16.0;
-        double pivotZ = tankEntity.automobile.barrelPivotZOffset / 16.0;
-        double barrelLength = tankEntity.automobile.barrelLength / 16.0;
+        /// optymalization - claudeAI - już nie
+        double pivotX = tank.automobile.barrelPivotXOffset;
+        double pivotY = tank.automobile.barrelPivotYOffset;
+        double pivotZ = tank.automobile.barrelPivotZOffset;
+        double barrelLength = tank.automobile.barrelLength;
 
-        double radYaw = Math.toRadians(-tankEntity.yaw);
-        double radGun = Math.toRadians(tankEntity.gunYaw - 180.0F);
-        double radPitch = Math.toRadians(tankEntity.pitch);
-        double radGunPitch = Math.toRadians(tankEntity.gunPitch);
+        // Lokalny wektor wylotu lufy względem osi obrotu wieży (pivot + długość lufy)
+        double localTipX = pivotX + barrelLength * tank.cosGP;
+        double localTipY = pivotY + barrelLength * tank.sinGP;
 
-        double cosG = Math.cos(radGun),  sinG = Math.sin(radGun);
-        double cosP = Math.cos(radPitch), sinP = Math.sin(radPitch);
-        double cosY = Math.cos(radYaw),  sinY = Math.sin(radYaw);
-        double cosGP = Math.cos(radGunPitch), sinGP = Math.sin(radGunPitch);
+        // 1. Pozycja wylotu lufy w świecie (jedno wywołanie zamiast dwóch)
+        Vec3d tipOffset = tank.getModelPointTurret(localTipX, localTipY, pivotZ);
 
-        // wektor lufy w lokalnym układzie wieży (po uniesieniu gunPitch)
-        double localBarrelX = barrelLength * cosGP;
-        double localBarrelY = barrelLength * sinGP;
+        // 2. Kierunek lotu pocisku (sam wektor lufy bez offsetu pivotu)
+        Vec3d dir = tank.getModelDirectionTurret(tank.cosGP, tank.sinGP, 0.0);
 
-        double[] dir = rotateTank(localBarrelX, localBarrelY, 0.0,
-                cosG, sinG, cosP, sinP, cosY, sinY);
-        double dirX = dir[0], dirY = dir[1], dirZ = dir[2];
-
-        double[] piv = rotateTank(pivotX, pivotY, pivotZ,
-                cosG, sinG, cosP, sinP, cosY, sinY);
-
-        double worldX = dirX + piv[0];
-        double worldY = dirY + piv[1];
-        double worldZ = dirZ + piv[2];
-
-        double horizontalDistance = Math.sqrt(dirX * dirX + dirZ * dirZ);
-        float bulletYaw   = (float)(Math.atan2(dirZ, dirX) * 180.0 / Math.PI) - 90.0F;
-        float bulletPitch = (float)-(Math.atan2(dirY, horizontalDistance) * 180.0 / Math.PI);
+        double horizontalDistance = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
+        float bulletYaw   = (float) Math.toDegrees(Math.atan2(dir.z, dir.x)) - 90.0F;
+        float bulletPitch = (float) -Math.toDegrees(Math.atan2(dir.y, horizontalDistance));
 
         setPositionAndAnglesKeepPrevAngles(
-                tankEntity.x + worldX,
-                tankEntity.y + worldY,
-                tankEntity.z + worldZ,
+                tipOffset.x,
+                tipOffset.y,
+                tipOffset.z,
                 bulletYaw,
                 bulletPitch
         );
+
         ///
         float f7 = spread;
-        if (!tankEntity.onGround) {
+        if (!tank.onGround) {
             f7 *= 2.0F;
         }
-        if (tankEntity.passenger instanceof PlayerEntity) {
-            owner = tankEntity.passenger;
+        if (tank.passenger instanceof PlayerEntity) {
+            owner = tank.passenger;
         }
-        velocityX = -MathHelper.sin((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
-        velocityZ = MathHelper.cos((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
-        velocityY = -MathHelper.sin((pitch / 180F) * 3.141593F);
-        setBulletHeading(velocityX, velocityY, velocityZ, tankType.cannonMuzzleVelocity, f7 / 2.0F);
+//        velocityX = -MathHelper.sin((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
+//        velocityZ = MathHelper.cos((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
+//        velocityY = -MathHelper.sin((pitch / 180F) * 3.141593F);
+//        setBulletHeading(velocityX, velocityY, velocityZ, tankType.cannonMuzzleVelocity, f7 / 2.0F);
+        setBulletHeading(dir.x, dir.y, dir.z, tankType.cannonMuzzleVelocity, f7 / 2.0F);
         doFlash(true);
     }
 
-    public SdkEntityTankShell(World world, EntityCannon cannonEntity, CannonType cannonType)
+    public SdkEntityTankShell(World world, EntityCannon cannon, CannonType cannonType)
     {
         this(world);
-        owner = cannonEntity;
+        owner = cannon;
         damage = cannonType.cannonDamage;
         vehicleDamage = cannonType.cannonVehicleDamage;
         penetration = cannonType.cannonPenetration;
@@ -137,71 +124,51 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
         clientExploSound = "random.explode";
         standingEyeHeight = 0.0F;
         /// claude AI optymized code
-        double pivotX = cannonEntity.cannonType.barrelPivotXOffset / 16.0;
-        double pivotY = cannonEntity.cannonType.barrelPivotYOffset / 16.0;
-        double pivotZ = cannonEntity.cannonType.barrelPivotZOffset / 16.0;
-        double barrelLength = cannonEntity.cannonType.barrelLength / 16.0;
+        double pivotX = cannon.cannonType.barrelPivotXOffset;
+        double pivotY = cannon.cannonType.barrelPivotYOffset;
+        double pivotZ = cannon.cannonType.barrelPivotZOffset;
+        double barrelLength = cannon.cannonType.barrelLength;
 
-        double shellOffsetY = cannonEntity.cannonType.shellYOffset[cannonEntity.currentBarrel] / 16.0;
-        double shellOffsetZ = -cannonEntity.cannonType.shellZOffset[cannonEntity.currentBarrel] / 16.0;
+        // Offset konkretnej lufy (np. działko wielolufowe / Flak / podwójna armata)
+        double shellOffsetY = cannon.cannonType.shellYOffset[cannon.currentBarrel];
+        double shellOffsetZ = -cannon.cannonType.shellZOffset[cannon.currentBarrel]; /// minus tutaj bo tablica
 
-        double radYaw = Math.toRadians(-cannonEntity.yaw);
-        double radGun = Math.toRadians(cannonEntity.gunYaw - 180.0F);
-        double radPitch = Math.toRadians(cannonEntity.pitch);
-        double radGunPitch = Math.toRadians(cannonEntity.gunPitch);
+        // Lokalny punkt wylotu lufy w układzie wieżyczki:
+        // pivot + długość lufy (po cosGP/sinGP) + pionowy offset lufy obrócony na kołysce (-sinGP/cosGP)
+        double localTipX = pivotX + (barrelLength * cannon.cosGP) - (shellOffsetY * cannon.sinGP);
+        double localTipY = pivotY + (barrelLength * cannon.sinGP) + (shellOffsetY * cannon.cosGP);
+        double localTipZ = pivotZ + shellOffsetZ;
 
-        double cosG = Math.cos(radGun),  sinG = Math.sin(radGun);
-        double cosP = Math.cos(radPitch), sinP = Math.sin(radPitch);
-        double cosY = Math.cos(radYaw),  sinY = Math.sin(radYaw);
-        double cosGP = Math.cos(radGunPitch), sinGP = Math.sin(radGunPitch);
+        // 1. Pozycja wylotu konkretnej lufy w świecie (jedno wywołanie zamiast trzech)
+        Vec3d tipOffset = cannon.getModelPointTurret(localTipX, localTipY, localTipZ);
 
-// --- 1) CZYSTY kierunek lufy (bez offsetu) - używany TYLKO do liczenia kąta lotu ---
-        double barrelDirX = barrelLength * cosGP;
-        double barrelDirY = barrelLength * sinGP;
+        // 2. Czysty kierunek lotu pocisku (bez offsetu lufy i bez pivotu)
+        Vec3d dir = cannon.getModelDirectionTurret(cannon.cosGP, cannon.sinGP, 0.0);
 
-        double[] dirOnly = rotateTank(barrelDirX, barrelDirY, 0.0,
-                cosG, sinG, cosP, sinP, cosY, sinY);
-
-// --- 2) Offset punktu wylotu (mocowanie lufy), osobno od kierunku ---
-// shellOffsetY obraca się razem z gunPitch (ta sama "kołyska" co lufa)
-        double offsetX = -shellOffsetY * sinGP;
-        double offsetY =  shellOffsetY * cosGP;
-
-        double[] offsetRotated = rotateTank(offsetX, offsetY, shellOffsetZ,
-                cosG, sinG, cosP, sinP, cosY, sinY);
-
-        double[] piv = rotateTank(pivotX, pivotY, pivotZ,
-                cosG, sinG, cosP, sinP, cosY, sinY);
-
-// --- 3) Pozycja = pivot + offset mocowania + kierunek lufy ---
-        double worldX = dirOnly[0] + offsetRotated[0] + piv[0];
-        double worldY = dirOnly[1] + offsetRotated[1] + piv[1];
-        double worldZ = dirOnly[2] + offsetRotated[2] + piv[2];
-
-// --- 4) Kąt lotu liczony WYŁĄCZNIE z czystego kierunku lufy (dirOnly) ---
-        double horizontalDistance = Math.sqrt(dirOnly[0] * dirOnly[0] + dirOnly[2] * dirOnly[2]);
-        float bulletYaw   = (float)(Math.atan2(dirOnly[2], dirOnly[0]) * 180.0 / Math.PI) - 90.0F;
-        float bulletPitch = (float)-(Math.atan2(dirOnly[1], horizontalDistance) * 180.0 / Math.PI);
+        double horizontalDistance = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
+        float bulletYaw   = (float) Math.toDegrees(Math.atan2(dir.z, dir.x)) - 90.0F;
+        float bulletPitch = (float) -Math.toDegrees(Math.atan2(dir.y, horizontalDistance));
 
         setPositionAndAnglesKeepPrevAngles(
-                cannonEntity.x + worldX,
-                cannonEntity.y + worldY,
-                cannonEntity.z + worldZ,
+                tipOffset.x,
+                tipOffset.y,
+                tipOffset.z,
                 bulletYaw,
                 bulletPitch
         );
         ///
         float f7 = spread;
-        if (!cannonEntity.onGround) {
+        if (!cannon.onGround) {
             f7 *= 2.0F;
         }
-        if (cannonEntity.passenger instanceof PlayerEntity) {
-            owner = cannonEntity.passenger;
+        if (cannon.passenger instanceof PlayerEntity) {
+            owner = cannon.passenger;
         }
-        velocityX = -MathHelper.sin((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
-        velocityZ = MathHelper.cos((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
-        velocityY = -MathHelper.sin((pitch / 180F) * 3.141593F);
-        setBulletHeading(velocityX, velocityY, velocityZ, cannonType.cannonMuzzleVelocity, f7 / 2.0F);
+//        velocityX = -MathHelper.sin((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
+//        velocityZ = MathHelper.cos((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
+//        velocityY = -MathHelper.sin((pitch / 180F) * 3.141593F);
+//        setBulletHeading(velocityX, velocityY, velocityZ, cannonType.cannonMuzzleVelocity, f7 / 2.0F);
+        setBulletHeading(dir.x, dir.y, dir.z, cannonType.cannonMuzzleVelocity, f7 / 2.0F);
         doFlash(true);
     }
 
@@ -287,7 +254,7 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
     @Override
     public void readFromMessage(MessagePacket message) {
         /// Int []
-        if (message.ints != null && message.ints.length > 5) { //tutaj zależy od ilości rozszerzeń które zrobiłem na write
+        if (message.ints != null && message.ints.length > 5) {
             int ownerID = message.ints[5];
             if(ownerID >= 0){
                 owner = ((ClientWorld)world).getEntity(ownerID);
@@ -323,6 +290,17 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
                 }
             }
         }
+    }
+
+    @Override
+    public void tick() {
+        if (timeInAir == 0 && mod_Vehicles.ww2Glass.dev_donfig.debugShellFreeze) { /// DEBUG for setting ShellPosParameters for Tanks. ^
+            velocityX = 0;
+            velocityY = 0;
+            velocityZ = 0;
+            return;
+        }
+        super.tick();
     }
 
 //    @Override

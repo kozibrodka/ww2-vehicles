@@ -43,9 +43,8 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         blocksSameBlockSpawning = true;
         setBoundingBoxSpacing(0.7F, 0.7F);
         standingEyeHeight = height/2.0F;
-        velocityX = 0.0D;
-        velocityY = 0.0D;
-        velocityZ = 0.0D;
+        //TODO DEBUG
+        seatTypeE = SeatEnum.LAND_VEHICLE;
     }
 
     public EntityPassengerSeat(World world, double d, double d1, double d2)

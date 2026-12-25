@@ -26,7 +26,7 @@ import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.TriState;
 
 @HasTrackingParameters(trackingDistance = 160, updatePeriod = 2, sendVelocity = TriState.TRUE)
-public class EntityTank extends EntityLandVehicle implements WW2Tank, EntitySpawnDataProvider {
+public class EntityTank extends EntityLandVehicle implements WW2Tank {
 
     public EntityTank(World world)
     {
@@ -191,34 +191,26 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank, EntitySpaw
 
     @Override
     public void updatePassengerPosition() { /// optymalization - claudeAI
-        double dX = automobile.playerXOffset / 16.0;
-        double dY = automobile.playerYOffset / 16.0 + passenger.getStandingEyeHeight() + getPassengerRidingHeight(); //TODO ustandaryzować
-        double dZ = automobile.playerZOffset / 16.0;
 
-        double cosG = Math.cos(Math.toRadians(gunYaw - 180.0F));
-        double sinG = Math.sin(Math.toRadians(gunYaw - 180.0F));
-        double cosP = Math.cos(Math.toRadians(pitch));
-        double sinP = Math.sin(Math.toRadians(pitch));
-        double cosY = Math.cos(Math.toRadians(-yaw));
-        double sinY = Math.sin(Math.toRadians(-yaw));
+        //TODO
 
-        // --- wektor siedzenia (dX, dY, dZ) ---
-        double sX1 = dX * cosG - dZ * sinG;
-        double sZ1 = dX * sinG + dZ * cosG;
+        double dX = automobile.playerXOffset;
+        double dY = automobile.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight();
+        double dZ = automobile.playerZOffset;
+
+        /// 1. Obrót z wieżyczką (gunYaw)
+        double sX1 = dX * cosGY - dZ * sinGY;
+        double sZ1 = dX * sinGY + dZ * cosGY;
+
+        /// 2. Pochylenie z kadłubem (pitch)
         double sX2 = sX1 * cosP - dY * sinP;
         double sY2 = sX1 * sinP + dY * cosP;
 
-        // --- wektor pochylenia siedzenia do przodu (0.4, 0, 0) ---
-        // x1 = 0.4*cosG, z1 = 0.4*sinG  (bo lokalny y=0, z=0 na starcie)
-        double lX1 = 0.4 * cosG;
-        double lZ1 = 0.4 * sinG;
-        double lX2 = lX1 * cosP;          // -0*sinP pominięte
-        double lY2 = lX1 * sinP;          // +0*cosP pominięte
-
+        /// 3. Obrót z kadłubem czołgu (yaw)
         passenger.setPosition(
-                x + (sX2 * cosY + sZ1 * sinY) + (lX2 * cosY + lZ1 * sinY),
-                y + sY2 + lY2,
-                z + (-sX2 * sinY + sZ1 * cosY) + (-lX2 * sinY + lZ1 * cosY)
+                x + sX2 * cosY + sZ1 * sinY,
+                y + sY2,
+                z - sX2 * sinY + sZ1 * cosY
         );
     }
 
@@ -320,7 +312,7 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank, EntitySpaw
             int ammoStackIndex = getStackIndexFromBulletSlots(ww2Parts.tankBullet.id);
 
             if(ammoStackIndex > 0){
-                ((SdkItemGun)gunMachineGun.getItem()).onItemRightClickEntity(gunMachineGun, world, this, (float)(automobile.barrelX / 16D), (float)(automobile.barrelY / 16D), (float)(automobile.barrelZ / 16D), 90F, 0.0F, 0); //machine gun
+                ((SdkItemGun)gunMachineGun.getItem()).onItemRightClickEntity(gunMachineGun, world, this, (float)(automobile.barrelX), (float)(automobile.barrelY), (float)(automobile.barrelZ), 90F, 0.0F, 0); //machine gun
                 removeStack(ammoStackIndex, 1);
                 shootDelay = automobile.vehicleShootDelay;
             }else{
@@ -373,8 +365,8 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank, EntitySpaw
     public boolean doorOpen; //dla Rendera, bez funkcji aktualnie
     public int flakGunOff;
 
-    public float gunYaw;
-    public float gunPitch;
+//    public float gunYaw;
+//    public float gunPitch;
     public EntityPassengerSeat[] seats;
     public RotatedAxes axes;
     public ItemStack gunMachineGun;
@@ -430,15 +422,15 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank, EntitySpaw
         }
     }
 
-    @Override
-    protected void initDataTracker()
-    {
-        dataTracker.startTracking(16, (byte) 0); //onGround
-        dataTracker.startTracking(17, 0); //Yaw
-        dataTracker.startTracking(18, 0); //Fuel
-
-        dataTracker.startTracking(29, 0); //HEALTH
-    }
+//    @Override
+//    protected void initDataTracker()
+//    {
+//        dataTracker.startTracking(16, (byte) 0); //onGround
+//        dataTracker.startTracking(17, 0); //Yaw
+//        dataTracker.startTracking(18, 0); //Fuel
+//
+//        dataTracker.startTracking(29, 0); //HEALTH
+//    }
 
     /// CLIENT TICK
     public void remoteTick(){
@@ -582,11 +574,11 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank, EntitySpaw
         return Identifier.of(mod_Vehicles.MOD_ID, "Tank");
     }
 
-    @Override
-    public void writeToMessage(MessagePacket message) {
-//        message.write();
-//        checkAmmoPresence();
-    }
+//    @Override
+//    public void writeToMessage(MessagePacket message) {
+////        message.write();
+////        checkAmmoPresence();
+//    }
 
 
 

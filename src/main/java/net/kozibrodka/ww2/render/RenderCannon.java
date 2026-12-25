@@ -19,6 +19,9 @@ public class RenderCannon extends EntityRenderer {
         GL11.glRotatef(180F - f, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(-f2, 0.0F, 0.0F, 1.0F);
 
+        /// przesunięcie samego rendera.
+        GL11.glTranslatef(cannon.cannonType.renderXoffset, cannon.cannonType.renderYoffset, cannon.cannonType.renderZoffset);
+
         bindTexture("/assets/ww2/stationapi/textures/mob/cannon/" + cannon.cannonType.texture);
         GL11.glScalef(1.0F, 1.0F, 1.0F);
 //        GL11.glScalef(0.5F, 0.5F, 0.5F); ///mogę powiększyć/pomniejszyć...

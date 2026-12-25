@@ -2,12 +2,9 @@ package net.kozibrodka.ww2.properties_unused;
 
 
 import net.kozibrodka.sdk_api.utils.SdkEnvTool;
-import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model_unused.ModelVWType82;
-import net.kozibrodka.ww2.properties.Truck_properties;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
+import net.kozibrodka.ww2.properties.unused.Truck_properties;
 
 public class Properties_VWType82 extends Truck_properties {
 

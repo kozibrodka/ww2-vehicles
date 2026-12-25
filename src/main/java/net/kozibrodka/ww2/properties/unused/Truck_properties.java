@@ -1,7 +1,7 @@
-package net.kozibrodka.ww2.properties;
+package net.kozibrodka.ww2.properties.unused;
 
-import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.model.ModelTruck;
+import net.kozibrodka.ww2.properties.PassengerSeatData;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 

@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
-import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.gui.InventoryVehicle;
 import net.kozibrodka.ww2.network.PassengerEnterPacket;
 import net.kozibrodka.ww2.network.PassengerLivingEnterPacket;
@@ -24,15 +23,18 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.gui.screen.container.GuiHelper;
+import net.modificationstation.stationapi.api.network.packet.MessagePacket;
 import net.modificationstation.stationapi.api.network.packet.PacketHelper;
+import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.Namespace;
 import net.modificationstation.stationapi.api.util.math.Vec3d;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-public abstract class EntityVehicle extends Entity implements Inventory, SdkVehicle {
+public abstract class EntityVehicle extends Entity implements Inventory, SdkVehicle, EntitySpawnDataProvider {
 
     public EntityVehicle(World world) {
         super(world);
@@ -43,8 +45,11 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     /// Universal Data
     public int health; //todo nie uzywam jeszcze
     public int engineType;
+    public int camoIndex;
     /// Common Data
     public float rotationRoll;
+    public float gunYaw;
+    public float gunPitch;
     public Entity lastCollidedEntity;
     public int numberOfSeats = 0;
     public EntityPassengerSeat seats[];
@@ -60,6 +65,11 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public int slots_FirstBullet;
     public int slots_FirstShell;
     public int slots_Last;
+    /// Remote data
+    public String remoteTypeName = "";
+    public String remotePassName = "";
+    public int remotePassID;
+    public boolean remoteCheckedPassExistence;
 
     /// INIT DATA ----------------------------------------------------------------------------------------------------------------------------------------------------------------
     public void setDataFromTruck(LandVehicleType truckType){
@@ -70,6 +80,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         inventorySize = slots_Last;
         numberOfSeats = truckType.numPassengers;
         renderYHeight = truckType.renderYoffset;
+        remoteTypeName = truckType.name;
     }
 
     public void setDataFromTank(LandVehicleType tankType){
@@ -122,48 +133,6 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     {
         return cargoItems[i];
     }
-
-//    @Override
-//    public ItemStack removeStack(int i, int j)
-//    {
-//        if(cargoItems[i] != null)
-//        {
-//            if(cargoItems[i].count <= j)
-//            {
-//                ItemStack itemstack = cargoItems[i];
-//                cargoItems[i] = null;
-//                System.out.println("usuwam Stack");
-//                checkAmmoPresence();
-//                return itemstack;
-//            }
-//            ItemStack itemstack1 = cargoItems[i].split(j);
-//            if(cargoItems[i].count == 0)
-//            {
-//                cargoItems[i] = null;
-//            }
-//            return itemstack1;
-//        } else
-//        {
-//            return null;
-//        }
-//    }
-//
-//    @Override
-//    public void setStack(int i, ItemStack itemstack)
-//    {
-//        cargoItems[i] = itemstack;
-//        if(itemstack != null && itemstack.count > getMaxCountPerStack())
-//        {
-//            itemstack.count = getMaxCountPerStack();
-//        }
-//        if(itemstack != null && itemstack.itemId == 263 && i == 0 && passenger != null && (passenger instanceof PlayerEntity))
-//        { /// cargo slots paliwko za 1wszym razem, 263 to pewnie węgiel.
-////            ((PlayerBase)passenger).increaseStat(mod_Planes.startPlane, 1); //TODO: achievementsy - overrite setStack dla poszczególnych, daj super() i dodaj kod achievementa
-//        }
-//        if(itemstack != null && !world.isRemote){
-//            checkAmmoPresence();
-//        }
-//    }
 
 /// wyczyszczone do testu najpierw - żeby nie było faila jakiegoś.
     @Override
@@ -348,7 +317,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         clientZ = z;
         clientYaw = pitch;
         clientPitch = yaw;
-        clientInterpolationSteps = interpolationSteps + 1;
+        clientInterpolationSteps = interpolationSteps + 1; /// Samo interpolationSteps = 3
     }
 
     @Override
@@ -698,8 +667,8 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     /// TRIGONOMETRY -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
     /// Pola pomocnicze do cache'owania trygonometrii
-    private double cachedYaw, cachedPitch, cachedRoll;
-    private double cosR = 1.0D, sinR, cosP = 1.0D, sinP, cosY = 1.0D, sinY;
+    private double cachedYaw, cachedPitch, cachedRoll, cachedGunYaw, cachedGunPitch;
+    public double cosR = 1.0D, sinR, cosP = 1.0D, sinP, cosY = 1.0D, sinY, cosGY = -1.0D, sinGY, cosGP = 1.0D, sinGP;
 
     public void calculateTrigonometryRoll(){
         if (yaw != cachedYaw || pitch != cachedPitch || rotationRoll != cachedRoll) {
@@ -735,6 +704,29 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         }
     }
 
+    public void calculateTrigonometryGun() {
+        if (yaw != cachedYaw || pitch != cachedPitch || cachedGunYaw != gunYaw || cachedGunPitch != gunPitch) {
+            cachedYaw = yaw;
+            cachedPitch = pitch;
+            cachedGunYaw = gunYaw;
+            cachedGunPitch = gunPitch;
+
+            double radPitch = Math.toRadians(pitch);
+            double radYaw = Math.toRadians(-yaw);
+            double radGunYaw = Math.toRadians(gunYaw - 180.0F);
+            double radGunPitch = Math.toRadians(gunPitch);
+
+            cosP = Math.cos(radPitch);
+            sinP = Math.sin(radPitch);
+            cosY = Math.cos(radYaw);
+            sinY = Math.sin(radYaw);
+            cosGY = Math.cos(radGunYaw);
+            sinGY = Math.sin(radGunYaw);
+            cosGP = Math.cos(radGunPitch);
+            sinGP = Math.sin(radGunPitch);
+        }
+    }
+
     public Vec3d getModelPointRoll(double modelX, double modelY, double modelZ) {
 
         /// 1. Obrót ROLL (wokół lokalnej osi X - przechylenie na skrzydła)
@@ -762,6 +754,39 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         double worldX = this.x + afterPitchX * cosY + modelZ * sinY;
         double worldY = this.y + afterPitchY;
         double worldZ = this.z - afterPitchX * sinY + modelZ * cosY;
+
+        return new Vec3d(worldX, worldY, worldZ);
+    }
+
+    public Vec3d getModelPointTurret(double modelX, double modelY, double modelZ) {
+        /// 1. Obrót z wieżyczką (gunYaw)
+        double sX1 = modelX * cosGY - modelZ * sinGY;
+        double sZ1 = modelX * sinGY + modelZ * cosGY;
+
+        /// 2. Pochylenie z kadłubem (pitch)
+        double sX2 = sX1 * cosP - modelY * sinP;
+        double sY2 = sX1 * sinP + modelY * cosP;
+
+        /// 3. Obrót z kadłubem czołgu (yaw)
+        double worldX = this.x + sX2 * cosY + sZ1 * sinY;
+        double worldY = this.y + sY2; //TODO modelPoint
+        double worldZ = this.z - sX2 * sinY + sZ1 * cosY;
+
+        return new Vec3d(worldX, worldY, worldZ);
+    }
+
+    public Vec3d getModelDirectionTurret(double modelX, double modelY, double modelZ) {
+        /// 1. Obrót z wieżyczką (gunYaw)
+        double sX1 = modelX * cosGY - modelZ * sinGY;
+        double sZ1 = modelX * sinGY + modelZ * cosGY;
+
+        /// 2. Pochylenie z kadłubem (pitch)
+        double sX2 = sX1 * cosP - modelY * sinP;
+        double worldY = sX1 * sinP + modelY * cosP;
+
+        /// 3. Obrót z kadłubem czołgu (yaw)
+        double worldX = sX2 * cosY + sZ1 * sinY;
+        double worldZ = -sX2 * sinY + sZ1 * cosY;
 
         return new Vec3d(worldX, worldY, worldZ);
     }
@@ -850,7 +875,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         }
     }
 
-    /// PASSENGER SEATS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    /// PASSENGER SEATS --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
     public void occupySeatsWithPupils(PlayerEntity player){
         if(numberOfSeats == 0){return;}
@@ -895,4 +920,81 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
             j++;
         }
     }
+
+    /// CLIENT REMOTE logic  --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    @Override
+    protected void initDataTracker(){
+        dataTracker.startTracking(16, (byte) 0); /// onGround
+        dataTracker.startTracking(17, 0); /// Fuel
+        dataTracker.startTracking(29, 0); /// Health
+    }
+
+    @Override
+    public boolean syncTrackerAtSpawn() {
+        return true;
+    }
+
+    @Override
+    public void writeToMessage(MessagePacket message) {
+        /// String []
+        int stringExtraData = message.strings.length; // zawsze 1 - vanilla
+        message.strings = Arrays.copyOf(message.strings, stringExtraData + 2); /// + ile dodatkowych danych potrzebuje
+        message.strings[stringExtraData] = remoteTypeName;    /// [1] : Name Type (zmapowana)
+        String pilotName = "";
+        if(passenger instanceof PlayerEntity playerOwner){
+            pilotName = playerOwner.name;
+        }
+        message.strings[stringExtraData + 1] = pilotName;  /// [2] : Pilot/Driver Name (player)
+
+        /// Int []
+        int intExtraData = message.ints.length;  // (indeksy 0-4 zajmuje StationAPI) lenght = 5
+        message.ints = Arrays.copyOf(message.ints, intExtraData + 3); /// + ile dodatkowych danych potrzebuje
+        int passID = 0;
+        if(passenger != null){
+            passID = passenger.id;
+        }
+        message.ints[intExtraData] = (passenger != null) ? passenger.id : -1; /// [5] : Pilot/Driver ID (entity)
+        message.ints[intExtraData + 1] = engineType; /// [6] : EngineTier
+        message.ints[intExtraData + 2] = camoIndex; /// [7] : Camo Index
+
+        if(getTypeE() == VehEnum.TANK || getTypeE() == VehEnum.CANNON){
+            /// Float []
+            message.floats = new float[2];
+            message.floats[0] = gunYaw;
+            message.floats[1] = gunPitch;
+        }
+    }
+
+    /// Data-Tracker getters, setters -----------------
+    public int getRemoteHealth(){
+        return dataTracker.getInt(29);
+    }
+
+    public void setRemoteHealth(){
+        dataTracker.set(29, health);
+    }
+
+    public boolean getRemoteOnGround()
+    {
+        return (dataTracker.getByte(16) & 1) != 0;
+    }
+
+    public void setRemoteOnGround()
+    {
+        dataTracker.set(16, onGround ? (byte) 1 : (byte) 0);
+    }
+
+    public int getRemoteFuel()
+    {
+        return dataTracker.getInt(17);
+    }
+
+    public void setRemoteFuel()
+    {
+        dataTracker.set(17, vehicleFuel);
+    }
+
+
+
 }

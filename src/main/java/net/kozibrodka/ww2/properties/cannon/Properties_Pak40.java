@@ -27,17 +27,17 @@ public class Properties_Pak40 extends Cannon_properties {
         barrelPivotXOffset = 0;
         barrelPivotYOffset = 16;
         barrelPivotZOffset = 0;
-        shellYOffset = new int[numBarrels];
-        shellZOffset = new int[numBarrels];
+        shellYOffset = new double[numBarrels];
+        shellZOffset = new double[numBarrels];
         Arrays.fill(shellYOffset, 0);
         Arrays.fill(shellZOffset, 0);
 
         MAX_HEALTH = 100;
         artWidth = 2.0F;
         artHeight = 1.0F;
-        gunnerX = -8;
-        gunnerY = 28;
-        gunnerZ = -8;
+        playerXOffset = -8;
+        playerYOffset = 28;
+        playerZOffset = -8;
         numCargoSlots = 0;
         numBulletSlots = 0;
         numShellSlots = 5;

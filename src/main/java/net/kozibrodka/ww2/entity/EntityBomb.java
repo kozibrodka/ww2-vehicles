@@ -188,5 +188,5 @@ public class EntityBomb extends Entity
 
     public int bombType;
     public int fallTime;
-    public BombEnum bombEnum;
+    public BombEnum bombEnum = BombEnum.NULL;
 }

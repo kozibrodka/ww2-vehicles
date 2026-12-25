@@ -14,7 +14,6 @@ import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -25,7 +24,7 @@ import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.math.Vec3d;
 
 
-public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProvider, WW2Plane
+public class EntityPlaneNew extends EntityVehicle implements WW2Plane
 //        WW2Plane
 {
 
@@ -375,7 +374,7 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
             damage(this, 1);
         }
         if(passenger != null && (passenger instanceof LivingEntity) && !(passenger instanceof PlayerEntity))
-        {
+        { /// A co za logika do kurwy nędzy... Pilot nie gracz???
             double d12 = (propellerSpeed + (double)engineType) - (double) planeType.takeOffSpeed;
             if(d12 < 0.0D)
             {
@@ -493,6 +492,7 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
             damage(lastCollidedEntity, 50);
         }
         lastCollidedEntity = null;
+        ///
         if(passenger != null && passenger.dead)
         {
             passenger = null;
@@ -605,7 +605,6 @@ public class EntityPlaneNew extends EntityVehicle implements EntitySpawnDataProv
     @Override
     public double getPassengerRidingHeight()
     {
-//        return (planeType.playerYOffset / 16.0D) - 0.2D;
         return 0.0D;
         /// ewentualnie dla różnych Entity różne wartośći (np. psa podnieść, tygrysa upuścic)
     }

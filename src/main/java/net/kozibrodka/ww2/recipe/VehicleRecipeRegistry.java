@@ -4,8 +4,6 @@ import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.properties.CannonType;
 import net.kozibrodka.ww2.properties.LandVehicleType;
-import net.kozibrodka.ww2.properties.TruckType;
-import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.block.Block;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;

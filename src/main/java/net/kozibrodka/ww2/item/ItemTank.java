@@ -1,9 +1,10 @@
 package net.kozibrodka.ww2.item;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.events.mod_Vehicles;
+import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.properties.LandVehicleType;
-import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.hit.HitResult;
@@ -55,22 +56,24 @@ public class ItemTank extends TemplateItem {
             LandVehicleType tankType = mod_Vehicles.getTankType(vehicleType);
             if(!world.isRemote)
             {
-                int l = itemstack.getDamage();
-                world.spawnEntity(new EntityTank(world, (double)i + 0.5D, (double)j + 1.5D, (double)k + 0.5D, entityplayer, l, tankType));
-//                                Class class1 = mod_Vehicles.getVehicleClass(vehicleType);
-//                Constructor constructor = null;
-//                try {
-//                    constructor = class1.getConstructor(Level.class, Double.TYPE, Double.TYPE, Double.TYPE, Integer.TYPE);
-//                } catch (NoSuchMethodException e) {
-//                    e.printStackTrace();
-//                }
-//                try {
-//                    world.spawnEntity((EntityBase)constructor.newInstance(new Object[] {
-//                            world, (float) i + 0.5D, (float) j + 1.5D, (float) k + 0.5D, 1
-//                    }));
-//                } catch (InstantiationException | IllegalAccessException | InvocationTargetException e) {
-//                    e.printStackTrace();
-//                }
+                int engineTier = itemstack.getDamage();
+                EntityTank newTank = new EntityTank(world, (double)i + 0.5D, (double)j + 1.5D, (double)k + 0.5D, entityplayer, engineTier, tankType);
+                world.spawnEntity(newTank);
+                if(FabricLoader.getInstance().isDevelopmentEnvironment()){
+                    ItemStack devFuel = new ItemStack(ww2Parts.vehicleFuel,64,0);
+                    newTank.cargoItems[0] = devFuel;
+
+                    for (int c = 0; c < newTank.guiData.numBulletSlots; c++) {
+                        newTank.cargoItems[newTank.slots_FirstBullet + c] = new ItemStack(ww2Parts.tankBullet, 64, 0);
+                    }
+                    for (int b = 0; b < newTank.guiData.numShellSlots; b++) {
+                        switch (b){
+                            case 0, 3, 4: newTank.cargoItems[newTank.slots_FirstShell+ b] = new ItemStack(ww2Parts.tankShell, 64, 0); break;
+                            case 1: newTank.cargoItems[newTank.slots_FirstShell+ b] = new ItemStack(ww2Parts.tankShellHE, 64, 0); break;
+                            case 2: newTank.cargoItems[newTank.slots_FirstShell+ b] = new ItemStack(ww2Parts.aaShellTank, 64, 0); break;
+                        }
+                    }
+                }
 
             }
             itemstack.count--;

@@ -35,9 +35,9 @@ public class LandVehicleType {
         numBulletSlots = klasa.numBulletSlots;
         numShellSlots = klasa.numShellSlots;
 
-        playerXOffset = -klasa.playerXOffset; /// Przód(x), Prawo(y) = wartość na plus
-        playerYOffset = klasa.playerYOffset;
-        playerZOffset = -klasa.playerZOffset;
+        playerXOffset = -klasa.playerXOffset/100.0D; /// Przód(x), Prawo(y) = wartość na plus
+        playerYOffset = klasa.playerYOffset/100.0D;
+        playerZOffset = -klasa.playerZOffset/100.0D;
 
         numPassengers = klasa.numPassengers;
         passengerSeats = klasa.passengerSeats;
@@ -49,13 +49,13 @@ public class LandVehicleType {
         specialWeapon = klasa.specialWeapon;
         vehEnum = klasa.vehEnum;
 
-        barrelLength = -klasa.barrelLength; /// -
-        barrelPivotXOffset = -klasa.barrelPivotXOffset; /// Przód(x), Prawo(y) = wartość na plus
-        barrelPivotYOffset = klasa.barrelPivotYOffset;
-        barrelPivotZOffset = -klasa.barrelPivotZOffset;
-        barrelX = -klasa.barrelX; /// Przód(x), Prawo(y) = wartość na plus
-        barrelY = klasa.barrelY;
-        barrelZ = -klasa.barrelZ;
+        barrelLength = -klasa.barrelLength/100.0D; /// -
+        barrelPivotXOffset = -klasa.barrelPivotXOffset/100.0D; /// Przód(x), Prawo(y) = wartość na plus   /// Z modelu można przekopiować łatwo
+        barrelPivotYOffset = klasa.barrelPivotYOffset/100.0D;
+        barrelPivotZOffset = -klasa.barrelPivotZOffset/100.0D;
+        barrelX = -klasa.barrelX/100.0D; /// Przód(x), Prawo(y) = wartość na plus
+        barrelY = klasa.barrelY/100.0D;
+        barrelZ = -klasa.barrelZ/100.0D;
         gunYawMin = klasa.gunYawMin;
         gunYawMax = klasa.gunYawMax;
         topViewLimit = klasa.topViewLimit;
@@ -136,9 +136,9 @@ public class LandVehicleType {
     public int numBulletSlots;
     public int numShellSlots;
 
-    public int playerXOffset;
-    public int playerYOffset;
-    public int playerZOffset;
+    public double playerXOffset;
+    public double playerYOffset;
+    public double playerZOffset;
 
     public int numPassengers;
     public PassengerSeatData passengerSeats[];
@@ -150,13 +150,13 @@ public class LandVehicleType {
     public String specialWeapon;
     public VehEnum vehEnum;
 
-    public int barrelLength;
-    public int barrelPivotXOffset ;  /// Z modelu można przekopiować łatwo
-    public int barrelPivotYOffset ;
-    public int barrelPivotZOffset ;
-    public int barrelX;
-    public float barrelY;
-    public int barrelZ;
+    public double barrelLength;
+    public double barrelPivotXOffset ;  /// Z modelu można przekopiować łatwo
+    public double barrelPivotYOffset ;
+    public double barrelPivotZOffset ;
+    public double barrelX;
+    public double barrelY;
+    public double barrelZ;
     public float gunYawMin;
     public float gunYawMax;
     public float topViewLimit;

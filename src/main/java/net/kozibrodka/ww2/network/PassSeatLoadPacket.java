@@ -113,9 +113,9 @@ public class PassSeatLoadPacket extends Packet implements ManagedPacket<PassSeat
 
 
     public void setPropsFromType(EntityPassengerSeat seat, PassengerSeatData data){
-        seat.relativeX = data.offSetX / 16D;
-        seat.relativeY = data.offSetY / 16D;
-        seat.relativeZ = data.offSetZ / 16D;
+        seat.relativeX = data.offSetX;
+        seat.relativeY = data.offSetY;
+        seat.relativeZ = data.offSetZ;
     }
 
     @Environment(EnvType.SERVER)
@@ -134,6 +134,10 @@ public class PassSeatLoadPacket extends Packet implements ManagedPacket<PassSeat
                 sPass = plPass.name;
             } else if(passSeat.passenger instanceof LivingEntity livPass){
                 ePass = livPass.id;
+            }
+
+            if(passSeat.mother == null){
+                return;
             }
 
             PacketHelper.sendTo(player, new PassSeatLoadPacket(passSeat.id, passSeat.mother.id, sPass, ePass, passSeat.seatNumber));

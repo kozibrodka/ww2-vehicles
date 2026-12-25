@@ -140,7 +140,7 @@ public class VehicleLoadPacket extends Packet implements ManagedPacket<VehicleLo
         if(vehicleEntity instanceof EntityTruck truck){
             truck.automobile = mod_Vehicles.getTruckType(this.typeName);
             truck.setDataFromTruck(truck.automobile);
-            truck.setOnGround(this.entityGround);
+//            truck.setOnGround(this.entityGround);
             truck.getDataTracker().set(29, this.entityHealth);
             truck.setClientYaw(this.entityYaw);
             truck.setBoundingBoxSpacing(truck.automobile.autoWidth, truck.automobile.autoHeight);

@@ -1,12 +1,10 @@
 package net.kozibrodka.ww2.entity.bullet;
 
 import net.kozibrodka.sdk_api.utils.SdkEntityBullet;
-import net.kozibrodka.sdk_api.utils.SdkEntityShell;
 import net.kozibrodka.ww2.entity.EntityCannon;
 import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.properties.CannonType;
 import net.kozibrodka.ww2.properties.LandVehicleType;
-import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.world.World;
 
 public class ShellFactory {

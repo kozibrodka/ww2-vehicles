@@ -3,7 +3,6 @@ package net.kozibrodka.ww2.entity.bullet;
 import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.properties.LandVehicleType;
-import net.kozibrodka.ww2.properties.TankType;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
 import net.modificationstation.stationapi.api.util.Identifier;

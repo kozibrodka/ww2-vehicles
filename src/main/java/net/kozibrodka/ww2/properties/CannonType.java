@@ -27,10 +27,10 @@ public class CannonType {
         cannonShootSound = klasa.shootSound;
         shellYOffset = klasa.shellYOffset;
         shellZOffset = klasa.shellZOffset;
-        barrelLength = -klasa.barrelLength;
-        barrelPivotXOffset = -klasa.barrelPivotXOffset;
-        barrelPivotYOffset = klasa.barrelPivotYOffset;
-        barrelPivotZOffset = -klasa.barrelPivotZOffset;  ///
+        barrelLength = -klasa.barrelLength/100.0D;
+        barrelPivotXOffset = -klasa.barrelPivotXOffset/100.0D; /// Przód(x), Prawo(y) = wartość na plus
+        barrelPivotYOffset = klasa.barrelPivotYOffset/100.0D;
+        barrelPivotZOffset = -klasa.barrelPivotZOffset/100.0D;
 
         shootDelay = klasa.shootDelay;
         numBarrels = klasa.numBarrels;
@@ -39,9 +39,9 @@ public class CannonType {
         numShellSlots = klasa.numShellSlots;
         isAntiAircraft = klasa.isAntiAircraft;
         MAX_HEALTH = klasa.MAX_HEALTH;
-        gunnerX = -klasa.gunnerX;  /// Przód(x), Prawo(y) = wartość na plus
-        gunnerY = klasa.gunnerY;
-        gunnerZ = -klasa.gunnerZ;
+        playerXOffset = -klasa.playerXOffset/100.0D;  /// Przód(x), Prawo(y) = wartość na plus
+        playerYOffset = klasa.playerYOffset/100.0D;
+        playerZOffset = -klasa.playerZOffset/100.0D;
         overheatSound = klasa.overheatSound;
         model = klasa.model;
         texture = klasa.texture;
@@ -54,6 +54,9 @@ public class CannonType {
         maxCannonDeviation = klasa.maxCannonDeviation;
         bodyTurnSpeed = klasa.bodyTurnSpeed;
         przedmiot = klasa.przedmiot;
+        renderXoffset = klasa.renderXoffset;
+        renderYoffset = klasa.renderYoffset;
+        renderZoffset = klasa.renderZoffset;
         recipeItem = klasa.recipeItem;
         recipelist = klasa.recipelist;
         types_cannon.add(this);
@@ -72,22 +75,22 @@ public class CannonType {
     public float cannonExploPower;
     public int cannonRange;
 
-    public int shellXOffset[];
-    public int shellYOffset[];
-    public int shellZOffset[];
+    public double shellXOffset[];
+    public double shellYOffset[];
+    public double shellZOffset[];
 
-    public int barrelLength;
-    public int barrelPivotXOffset ;  /// Z modelu można przekopiować łatwo
-    public int barrelPivotYOffset ;
-    public int barrelPivotZOffset ;
+    public double barrelLength;
+    public double barrelPivotXOffset ;  /// Z modelu można przekopiować łatwo
+    public double barrelPivotYOffset ;
+    public double barrelPivotZOffset ;
 
     public int shootDelay;
     public int numBarrels;
     public boolean isAntiAircraft;
     public int MAX_HEALTH;
-    public int gunnerX;
-    public int gunnerY;
-    public int gunnerZ;
+    public double playerXOffset;
+    public double playerYOffset;
+    public double playerZOffset;
     public int numCargoSlots;
     public int numBulletSlots;
     public int numShellSlots;
@@ -106,7 +109,11 @@ public class CannonType {
     public Item przedmiot;
     public ContentEnum contentE;
     public NationEnum nationE;
-    public static List<CannonType> types_cannon = new ArrayList();
+    public static List<CannonType> types_cannon = new ArrayList<>();
+
+    public float renderXoffset;
+    public float renderYoffset;
+    public float renderZoffset;
 
     public ItemStack[] recipeItem;
     public String[] recipelist;

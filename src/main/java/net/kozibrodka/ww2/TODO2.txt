@@ -1,27 +1,30 @@
 plik todo stworzony przed integracją PLANES. do wypełniania na bieżąco.
- * remove standingOKOfrom Props.! - done dla planes jedynie
 
-//todo next - czwartek
-^ car intergrated, but passSeats.
-^ co z calculate trigonometry - czy można zoptymalizować - na pewno
-^ zweryfikować updatePassengerPosition
-^ Cannon ogarnąć
-^ czy są jakieś funkcje które WSZYSCY używają i można do Vehicle? -> pewnie ta, te broadcasty niektóre np.
-^ przenieś klasy TankP/CarProps do unused/old cokolwiek
+usuń implelemnts te Interfejsy potem. (ww2TANK itd.)
 
 
+*** GEOMETRIA OD box.minY - zamiast od Y !!!!!!!!!!!
+//todo next piątek:
+- pierwszy "preset" interpolazji pozycji ogarnięty, przejdź do Yaw (zagadka data-track) oraz Pitch.
+- packetData spawn wstępnie działa - gracz zasiada za kierownicą
+- preset Enum nazwy Default/HighPing - reszta to jakieś tam experimentale.
+* remote Ticka chciałbym wjebać do Vehicle z podTickami dla Tanka, Plane. żeby modyfikacje interpelacji były łatwe in future.
+** getModelPointTurret w updatePassPosition dla Tanka, użyc api.
+
+
+** jeden pakiet mounting.
+** w pierwszym ticku aplikuje gracza - zobaczymy jak to będzie funkcjonować, zawsze mogę zmienić na packetASK...
+
+
+
+
+^ czy są jakieś funkcje które WSZYSCY używają i można do Vehicle? -> pewnie ta, te broadcasty niektóre np. (są takie pojedyńcze na pewno jesszze) (normalize angle)
+* klase planes można na pewno jeszcze wyczyścić częściowo.
 
 
 * przenieś do Vehicle - "interract" i rozbij na metody. -> daj leczenie tylko w Dev Enviroment na razie może? - done dla samolotu
-* może kolizje udało by się przenieść? - done dla plane
-* AUTO-GEN Json Files for Icons! - done for planes, need names change in future.
-** Destroy vehicle (damage też) do EntityVEhicle przenieść. - done dla plane
 
 
-
-** landVehicle potem? - wpierw wyczyszczenie klas Car/Tank/Cannon pewnie...
-** wspólny klasa Type dla pojazdów naziemnych (Tank-Car) - bo to w 90% te same klasy. odzielne listy zostaw - ale jedne properties.
---- z dwoma listami types w klasie, osobnymi.
 
 ** clean up- contructor datas
 *** broadCastEvents - ogólne do EntityVehicle!

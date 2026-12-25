@@ -2,35 +2,25 @@ package net.kozibrodka.ww2.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.entity.bullet.ShellEnum;
 import net.kozibrodka.ww2.entity.bullet.ShellFactory;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
-import net.kozibrodka.ww2.network.PassengerEnterPacket;
-import net.kozibrodka.ww2.network.VehicleLoadPacket;
 import net.kozibrodka.ww2.properties.CannonType;
-import net.kozibrodka.ww2.utils.WW2Utils;
 import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.Monster;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
-import net.modificationstation.stationapi.api.network.packet.PacketHelper;
 import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
 import net.modificationstation.stationapi.api.server.entity.HasTrackingParameters;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.TriState;
+import net.modificationstation.stationapi.api.util.math.Vec3d;
 
 @HasTrackingParameters(trackingDistance = 160, updatePeriod = 2, sendVelocity = TriState.TRUE)
-public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpawnDataProvider {
-    public float gunYaw;
-    public float gunPitch;
+public class EntityCannon extends EntityVehicle implements WW2Cannon {
+
     public float[] barrelRecoil;
     public CannonType cannonType;
     protected int barrelHeat;
@@ -38,22 +28,15 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
 //    public Entity towedByEntity;
     public int shellDelay;
     public int currentBarrel;
-    public boolean receivedP = false;
 
     public EntityCannon(World world) {
         super(world);
-        standingEyeHeight = 0.0F;
         gunYaw = 180.0F;
-        gunPitch = 0.0F;
-        currentBarrel = 0;
     }
 
     public EntityCannon(World world, double d, double d1, double d2) {
         this(world);
         setPosition(d, d1 + (double)standingEyeHeight, d2);
-        velocityX = 0.0D;
-        velocityY = 0.0D;
-        velocityZ = 0.0D;
         prevX = d;
         prevY = d1;
         prevZ = d2;
@@ -64,6 +47,7 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
         cannonType = type1;
         setDataFromCannon(cannonType);
         setBoundingBoxSpacing(cannonType.artWidth, cannonType.artHeight);
+        standingEyeHeight = cannonType.artHeight / 2F;
         setPosition(d, d1 + (double)standingEyeHeight, d2);
         health = cannonType.MAX_HEALTH;
         cargoItems = new ItemStack[inventorySize];
@@ -76,11 +60,6 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
     }
 
     @Override
-    public double getPassengerRidingHeight() {
-        return 0.0D;
-    }
-
-    @Override
     public float getShadowRadius() {
         return 0.0F;
     }
@@ -89,13 +68,12 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
     public void tick() {
         super.tick();
         if(world.isRemote){
-            if(!receivedP){
-                receivedP = true;
-                PacketHelper.send(new VehicleLoadPacket(this.id));
-            }
             remoteTick();
             return;
         }
+        ///
+        checkForDeadPassenger();
+        ///
         if(passenger != null) {
             tickTurret();
             /// Body Yaw
@@ -105,13 +83,21 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
             if(clientLEFT){
                 this.yaw -= cannonType.bodyTurnSpeed;
             }
-            if(clientFIRE){
-                fireCannon();
-            }
             if(mod_Vehicles.ww2Glass.dev_donfig.debugCarPitch){
                 devDebugTick();
             }
+            setRotation(yaw, pitch);
         }
+        velocityX *= 0.5D;
+        velocityZ *= 0.5D;
+        move(velocityX, velocityY, velocityZ);
+        ///
+        calculateTrigonometryGun();
+        ///
+        if(clientFIRE){
+            fireCannon();
+        }
+        ///
         int i;
         for(i = 0; i < cannonType.numBarrels; ++i) {
             barrelRecoil[i] *= 0.9F;
@@ -132,68 +118,39 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
         if(!onGround) {
             velocityY -= 0.0245D;
         }
-        velocityX *= 0.5D;
-        velocityZ *= 0.5D;
-        setRotation(yaw, pitch);
-        move(velocityX, velocityY, velocityZ);
-        if(passenger != null && passenger.dead) {
-            passenger = null;
-        }
+    }
+
+    private float normalizeAngle360(float angle) {
+        angle %= 360.0F;
+        return angle < 0.0F ? angle + 360.0F : angle;
     }
 
     public void tickTurret(){
-        if(passenger!=null){
-            float passYaw = ((passenger.yaw + 90F) - yaw) % 360.0F;
-            while (gunYaw > 360) gunYaw -= 360F;
-            while (gunYaw < 0) gunYaw += 360F;
-            while (passYaw < 0) passYaw += 360F;
-            float checkYaw = Math.abs(gunYaw-passYaw);
-            if(checkYaw < cannonType.cannonYawSpeed || checkYaw > (360.0F - cannonType.cannonYawSpeed)){
-                gunYaw = passYaw;
-            }else{
-                if(gunYaw > passYaw){
-                    if(gunYaw-passYaw <= 180F){
-                        gunYaw -= cannonType.cannonYawSpeed;
-                    }else{
-                        gunYaw += cannonType.cannonYawSpeed;
-                    }
-                }
-                if(gunYaw < passYaw){
-                    if(passYaw-gunYaw >= 180F){
-                        gunYaw -= cannonType.cannonYawSpeed;
-                    }else{
-                        gunYaw += cannonType.cannonYawSpeed;
-                    }
-                }
-            }
-            /// Max Deviation
-            if(cannonType.maxCannonDeviation > 0) {
-                if (gunYaw > 180) {
-                    if (gunYaw > (180 + cannonType.maxCannonDeviation)) {
-                        gunYaw = 180 + cannonType.maxCannonDeviation;
-                    }
-                }
-                if (gunYaw < 180) {
-                    if (gunYaw < (180 - cannonType.maxCannonDeviation)) {
-                        gunYaw = 180 - cannonType.maxCannonDeviation;
-                    }
-                }
+        if (passenger == null) {return;}
+        /// Gun Yaw
+        float targetYaw = ((passenger.yaw + 90.0F) - yaw) % 360.0F;
+        if (targetYaw < 0.0F) targetYaw += 360.0F;
+        gunYaw = normalizeAngle360(gunYaw);
 
-            }
-            /// Pitch
-            float passPitch = passenger.pitch - Math.abs(pitch);
-            if(Math.abs(passPitch - gunPitch) < cannonType.cannonPitchSpeed){
-                gunPitch = passPitch;
-            }else{
-                if(passPitch > gunPitch){
-                    gunPitch += cannonType.cannonPitchSpeed;
-                }
-                if(passPitch < gunPitch){
-                    gunPitch -= cannonType.cannonPitchSpeed;
-                }
-            }
-            if(gunPitch > -cannonType.bottomViewLimit) {gunPitch = -cannonType.bottomViewLimit;}
-            if(gunPitch < -cannonType.topViewLimit) {gunPitch = -cannonType.topViewLimit;}
+        float yawDiff = targetYaw - gunYaw; // Różnica kątów z przedziału [-180, 180]
+        if (yawDiff > 180.0F) yawDiff -= 360.0F;
+        if (yawDiff < -180.0F) yawDiff += 360.0F;
+        gunYaw = normalizeAngle360(gunYaw + Math.max(-cannonType.cannonYawSpeed, Math.min(cannonType.cannonYawSpeed, yawDiff))); // Dodanie yawDiff z ograniczeniem turretYawSpeed +-
+        /// ewentualnie dodać "desired yaw" - aby łapalo kont gracza, jedynie gdy jest z przedziale Yaw działa (aby obrócenie się plecami do lufy nie mogło obracać)
+        gunYaw = Math.max(180.0F - cannonType.maxCannonDeviation, Math.min(180.0F + cannonType.maxCannonDeviation, gunYaw)); // Ograniczenie wychylenia lufy lewo/prawo
+
+        /// Gun Pitch
+        float targetPitch = passenger.pitch - Math.abs(pitch);
+        float pitchDiff = targetPitch - gunPitch;
+        gunPitch += Math.max(-cannonType.cannonPitchSpeed, Math.min(cannonType.cannonPitchSpeed, pitchDiff)); // Ograniczenie prędkości depresji/elewacji do turretPitchSpeed
+        gunPitch = Math.max(-cannonType.topViewLimit, Math.min(-cannonType.bottomViewLimit, gunPitch)); // Ograniczenie wychylenia lufy góra/dół
+    }
+
+    public void checkForDeadPassenger(){
+        if(passenger != null && (passenger.dead || !passenger.isAlive()))
+        {
+            passenger = null;
+            broadcastEventExit();
         }
     }
 
@@ -218,38 +175,21 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
     }
 
     @Override
+    public double getPassengerRidingHeight()
+    {
+        return 0.0D;
+    }
+
+    @Override
     public void updatePassengerPosition(){
-        /// 1. OffSety z int na pixele. (1=0.0625 kratki = 1pixel w grze na bloku)
-        double dX = cannonType.gunnerX / 16.0;
-        double dY = cannonType.gunnerY / 16.0 + passenger.standingEyeHeight;
-        double dZ = cannonType.gunnerZ / 16.0;
 
-        /// 2. Kąty w radianach
-        double cosG = Math.cos(Math.toRadians(gunYaw - 180.0F));
-        double sinG = Math.sin(Math.toRadians(gunYaw - 180.0F));
-        double cosP = Math.cos(Math.toRadians(pitch));
-        double sinP = Math.sin(Math.toRadians(pitch));
-        double cosY = Math.cos(Math.toRadians(-yaw));
-        double sinY = Math.sin(Math.toRadians(-yaw));
-
-        /// --- wektor siedzenia (dX, dY, dZ) ---
-        double sX1 = dX * cosG - dZ * sinG;
-        double sZ1 = dX * sinG + dZ * cosG;
-        double sX2 = sX1 * cosP - dY * sinP;
-        double sY2 = sX1 * sinP + dY * cosP;
-
-        /// --- wektor pochylenia siedzenia do przodu (0.4, 0, 0) ---
-        /// x1 = 0.4*cosG, z1 = 0.4*sinG  (bo lokalny y=0, z=0 na starcie)
-        double lX1 = 0.4 * cosG;
-        double lZ1 = 0.4 * sinG;
-        double lX2 = lX1 * cosP;          // -0*sinP pominięte
-        double lY2 = lX1 * sinP;          // +0*cosP pominięte
-
-        passenger.setPosition(
-                x + (sX2 * cosY + sZ1 * sinY) + (lX2 * cosY + lZ1 * sinY),
-                y + sY2 + lY2,
-                z + (-sX2 * sinY + sZ1 * cosY) + (-lX2 * sinY + lZ1 * cosY)
+        Vec3d vec3d = getModelPointTurret(
+                cannonType.playerXOffset,
+                cannonType.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
+                cannonType.playerZOffset
         );
+        passenger.setPosition(vec3d.x, vec3d.y, vec3d.z);
+
     }
 
     @Override
@@ -264,6 +204,7 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
     protected void readNbt(NbtCompound nbttagcompound) {
         cannonType = mod_Vehicles.getCannonType(nbttagcompound.getString("Type"));
         setDataFromCannon(cannonType);
+        standingEyeHeight = cannonType.artHeight/2F;
         setBoundingBoxSpacing(cannonType.artWidth, cannonType.artHeight);
         setPosition(x, y, z);
         super.readNbt(nbttagcompound);
@@ -279,7 +220,6 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon, EntitySpaw
             shellDelay = cannonType.shootDelay;
         }
         if(shellDelay > 0  || currentShellE == ShellEnum.NULL) {return;}
-
 
         int ammoStackIndex = getStackIndexFromBombSlots(getAmmoID(currentShellE));
         if(ammoStackIndex == 0) {return;}

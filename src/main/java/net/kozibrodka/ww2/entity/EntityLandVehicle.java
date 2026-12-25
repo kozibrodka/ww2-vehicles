@@ -3,16 +3,22 @@ package net.kozibrodka.ww2.entity;
 import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.sdk_api.utils.WW2Tank;
+import net.kozibrodka.ww2.events.glasscfg.enums.InterpEnum;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.properties.LandVehicleType;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.world.ClientWorld;
 import net.minecraft.world.World;
+import net.modificationstation.stationapi.api.server.entity.HasTrackingParameters;
+import net.modificationstation.stationapi.api.util.TriState;
 import net.modificationstation.stationapi.api.util.math.MathHelper;
 
-public class EntityLandVehicle extends EntityVehicle{
+@HasTrackingParameters(trackingDistance = 160, updatePeriod = 2, sendVelocity = TriState.TRUE)
+public abstract class EntityLandVehicle extends EntityVehicle{
 
     public EntityLandVehicle(World world) {
         super(world);
@@ -24,7 +30,7 @@ public class EntityLandVehicle extends EntityVehicle{
     public double prevMotionY;
     public double prevMotionZ;
     // do TICKA:
-    public float wheelsAngle;
+    public float wheelsAngle; // dla obracających się kół, ale zepsute na razie - Tank też
     public int shellDelay;
     public int shootDelay;
     public boolean lastOnGround;
@@ -71,11 +77,17 @@ public class EntityLandVehicle extends EntityVehicle{
         isMovingForward = isAcceleratingForward ? 1 : -1;
         isFueled = vehicleFuel > 0;
         ///
+//        calculateTrigonometry();
+        ///
         tickMovement();
         ///
         move(velocityX, velocityY, velocityZ);
         ///
         handleHills();
+        ///
+        if(mod_Vehicles.ww2Glass.dev_donfig.debugCarPitch){
+            debugDevTick();
+        }
         ///
         updateEntityCollisionList();
         ///
@@ -86,19 +98,23 @@ public class EntityLandVehicle extends EntityVehicle{
         prevMotionZ = velocityZ;
         ///
         checkForDeadPassenger();
+        ///
+        ///
+        if(isCar){ //TODO!
+            calculateTrigonometry(); // Pozycja Po Movemencie, przed Strzelaniem oraz UpdatemPass na początku następnego ticka. WAŻNE!
+        }else{
+            tickTurret(); /// Turret, Cannon Yaw/Pitch
+            calculateTrigonometryGun(); // Pozycja Po Movemencie, przed Strzelaniem oraz UpdatemPass na początku następnego ticka. WAŻNE!
+        }
+        ///
         if(!isCar) {
-            ///
             if (shootDelay > 0) {
                 shootDelay--;
             }
             if (shellDelay > 0) {
                 shellDelay--;
             }
-            ///
-            tickTurret(); /// Turret, Cannon Yaw/Pitch
-            ///
             fireMachineGun(); ///M-G FIRE
-            ///
         }
         tickFuel();
         ///
@@ -119,10 +135,6 @@ public class EntityLandVehicle extends EntityVehicle{
         ///
         if(SdkEnvTool.isEnvClient()){
             tickEffects(); /// Particles + Driving Sound
-        }
-        ///
-        if(mod_Vehicles.ww2Glass.dev_donfig.debugCarPitch){
-            debugDevTick();
         }
         ///
         if(isCar && !spawnedSeats){ /// Pass-Seat Spawn
@@ -333,13 +345,6 @@ public class EntityLandVehicle extends EntityVehicle{
         }
     }
 
-    public void tickDataTracking(){
-        setOnGround(this.onGround);
-        setClientYaw(yaw);
-        setClientFuel(vehicleFuel);
-        this.dataTracker.set(29, health);
-    }
-
     public void addPassengerSeats(){
 
     }
@@ -348,12 +353,9 @@ public class EntityLandVehicle extends EntityVehicle{
     /// TICKI NIEAKTYWNE
     public void fireMachineGun(){};
     public void tickTurret(){};
-    public void remoteTick(){};
+
     /// KOMENDY NIEAKTYWNE
     public void sendPlayerCrash(PlayerEntity player, double x, double y, double z){}
-    public void setOnGround(boolean flag){}
-    public void setClientYaw(float age){}
-    public void setClientFuel(int fuel){}
 
     /// Tick Dodatkowe --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -395,37 +397,7 @@ public class EntityLandVehicle extends EntityVehicle{
     {
         return (Math.toDegrees(Math.atan2(velocityZ, velocityX)) + 180.0D) % 360.0D;
 
-//        double d;
-//        if(velocityX >= 0.0D && velocityZ >= 0.0D)
-//        {
-//            d = Math.atan(Math.abs(velocityZ / velocityX)) * 57.295779513082323D + 180D;
-//        } else
-//        if(velocityX >= 0.0D && velocityZ <= 0.0D)
-//        {
-//            d = Math.atan(Math.abs(velocityX / velocityZ)) * 57.295779513082323D + 90D;
-//        } else
-//        if(velocityX <= 0.0D && velocityZ >= 0.0D)
-//        {
-//            d = Math.atan(Math.abs(velocityX / velocityZ)) * 57.295779513082323D + 270D;
-//        } else
-//        {
-//            d = Math.atan(Math.abs(velocityZ / velocityX)) * 57.295779513082323D;
-//        }
-//        return d;
     }
-
-//    public void projectMotion(double d)
-//    {
-//        double d1 = (d * 3.1415926535897931D) / 180D;
-//        double d2 = Math.cos(d1) * velocityX - Math.sin(d1) * velocityZ;
-//        double d3 = Math.sin(d1) * velocityX + Math.cos(d1) * velocityZ;
-//        double d4 = getSpeed();
-//        double d5 = d4 * Math.cos(d1);
-//        d2 *= d5 / d4;
-//        d3 *= d5 / d4;
-//        velocityX = d2;
-//        velocityZ = d3;
-//    }
 
     public void projectMotion(double angleDegrees) {
         double angleRad = Math.toRadians(angleDegrees);
@@ -480,18 +452,6 @@ public class EntityLandVehicle extends EntityVehicle{
 
     public void setRotationPitch(float f) /// To jest limiter aby w jednym ticku kąt Pitch nie mógł przeskoczyć o więcej niż "ROTATION_PITCH_DELTA_MAX"
     {
-//        if((double)(f - pitch) > automobile.ROTATION_PITCH_DELTA_MAX)
-//        {
-//            pitch += (float) automobile.ROTATION_PITCH_DELTA_MAX;
-//        } else
-//        if((double)(pitch - f) > automobile.ROTATION_PITCH_DELTA_MAX)
-//        {
-//            pitch -= (float) automobile.ROTATION_PITCH_DELTA_MAX;
-//        } else
-//        {
-//            pitch = f;
-//        }
-
         float maxDelta = (float) automobile.ROTATION_PITCH_DELTA_MAX;
         pitch += MathHelper.clamp(f - pitch, -maxDelta, maxDelta);
     }
@@ -519,6 +479,171 @@ public class EntityLandVehicle extends EntityVehicle{
     public void broadcastEventReload(Enum<?> type) {}
     @Override
     public void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal) {}
+
+
+    /// REMOTE CLIENT -----------------------------------------------------------------------------------------------------------------------------------------------------------
+
     @Override
-    protected void initDataTracker() {}
+    protected void initDataTracker() {
+        super.initDataTracker();
+        dataTracker.startTracking(19, 0); //Fuel
+    }
+
+    public void tickDataTracking(){
+        setRemoteHealth();
+        setRemoteOnGround();
+        setRemoteFuel();
+
+        setClientYaw(yaw);
+    }
+
+    //TODO... zobaczymy...
+    public void setClientYaw(float age)
+    {
+        dataTracker.set(19, Float.floatToRawIntBits(age));
+    }
+    public float getClientYaw()
+    {
+        return Float.intBitsToFloat(dataTracker.getInt(19));
+    }
+
+    public void checkRemotePassExistence(){
+        PlayerEntity remotePassP = world.getPlayer(remotePassName);
+        if(remotePassP != null){
+            remotePassP.setVehicle(this);
+        }else{
+            Entity remotePassE = ((ClientWorld)world).getEntity(remotePassID);
+            if(remotePassE != null){
+                remotePassE.setVehicle(this);
+            }
+        }
+    }
+
+
+    public void remoteTick(){
+        if(clientInterpolationSteps == 0 || automobile == null){return;}
+
+        if(!remoteCheckedPassExistence){
+            checkRemotePassExistence();
+            remoteCheckedPassExistence = true;
+        }
+
+        onGround = getRemoteOnGround();
+        vehicleFuel = getRemoteFuel();
+        health = getRemoteHealth();
+        isFueled = vehicleFuel > 0;
+        calculateTrigonometry();
+
+        ///
+        double magicX = 0;
+        double magicY = 0;
+        double magicZ = 0;
+        double magicYaw = 0;
+        if(mod_Vehicles.ww2Glass.dev_donfig.interp_mode == InterpEnum.OLD_P2){
+            magicX = 0.5D; // przy (updatePeriod:3) wiadomo będzie przycinać kompletnie bo zeruje wartości
+            magicY = 2.5D; // (period:2) Yaw troche tnie
+            magicZ = 0.5D;
+            magicYaw = 2.0D;
+        }else if(mod_Vehicles.ww2Glass.dev_donfig.interp_mode == InterpEnum.OLD_P3){ //TODO to będzie preset High Ping.
+            magicX = 0.5D; // W miare gładka jazda nawet z dużą prędkością (period 2), Yaw też nieźle (czasami na mikrosekunde zeruje Yaw modelu)
+            magicY = 1.5D; // (period:3) Czuć mocno to przyspieszenie/spowalnianie ciągle
+            magicZ = 0.5D;
+            magicYaw = 0.5D; // vs 1.5D  (0.5D wygrywa) (period:2)
+        }else if(mod_Vehicles.ww2Glass.dev_donfig.interp_mode == InterpEnum.NEW_P3){
+            magicX = 1.0D; // (period:3) Szarpie mocno i model znika na milisekundy co chwile
+            magicY = 1.0D;  // (period:2) Płynnie ogólnie
+            magicZ = 1.0D;
+            magicYaw = 1.0D;
+        }else if(mod_Vehicles.ww2Glass.dev_donfig.interp_mode == InterpEnum.NEW_KK){
+            magicX = 1.5D; // (period:2) Nie mam specjalnych zastrzeżeń, wydaje się płynnie. Nigdy Yaw modelu się nie zbuguje
+            magicY = 1.5D;
+            magicZ = 1.5D;
+            magicYaw = 1.5D;
+        }
+
+
+        ///
+            //TODO - double divisor = Math.max(0.5D, clientInterpolationSteps - 1.5D); ....
+        /// 1. Interpolacja pozycji (X, Y, Z)
+        double interpX = x + (clientX - x) / (clientInterpolationSteps - magicX);
+        double interpY = y + (clientY - y) / (clientInterpolationSteps - magicY); // UŻYWAM 2.5D przy (updatePeriod = 2)
+        double interpZ = z + (clientZ - z) / (clientInterpolationSteps - magicZ);
+
+        /// 2. Kierunek jazdy (przód / tył) i przechył (pitch)
+        boolean isMovingForward = true;
+        double clientSpeed = getClientSpeed();
+        if (clientSpeed > 0.001D) { ///
+            double yawRad = Math.toRadians(yaw);
+            double forwardDot = (-Math.cos(yawRad) * clientVelocityX) + (-Math.sin(yawRad) * clientVelocityZ);
+            isMovingForward = forwardDot >= 0.0D;
+//            double cosYaw = Math.cos(Math.toRadians(yaw));
+//            isMovingForward = (-cosYaw > 0.0D && clientVelocityX > 0.0D) || (-cosYaw < 0.0D && clientVelocityX < 0.0D);
+        }
+        int forwOrBack = isMovingForward ? 1 : -1;
+
+        if (onGround && lastOnClientGround) {
+            double deltaY = clientPrevY - clientY;
+            if (deltaY > 0.2D) {
+                pitch = 45.0F * forwOrBack;
+            } else if (deltaY < -0.2D) {
+                pitch = -45.0F * forwOrBack;
+            } else {
+                pitch = 0.0F;
+            }
+        } else if(clientSpeed > 0.001D){
+            float airPitch = (float) ((-90.0D * clientVelocityY) / clientSpeed) * forwOrBack;
+            setRotationPitch(Math.max(-90.0F, Math.min(90.0F, airPitch)) / 2.0F);
+        }
+        lastOnClientGround = onGround;
+        clientPrevY = clientY;
+
+        /// 3. Interpolacja obrotu (yaw) najkrótszą drogą
+        float targetYaw = getClientYaw() % 360.0F;
+        float prevYaw = yaw;
+
+        double yawDiff = targetYaw - yaw;
+        while (yawDiff < -180.0D) yawDiff += 360.0D; // Zauważ: w oryginale było < 180F, co zostawiam niżej 1:1 jeśli wolisz
+        while (yawDiff > 180.0D) yawDiff -= 360.0D;
+
+        yaw += (float) (yawDiff / (clientInterpolationSteps - magicYaw)); ///  -2  dla: (updatePeriod = 2) ,,,    (kiedyś napisałem 0)
+        double yawChange = yaw - prevYaw;
+
+        setPosition(interpX, interpY, interpZ);
+        setRotation(yaw, pitch);
+
+        while (this.yaw - this.prevYaw < -180.0F) this.prevYaw -= 360.0F;
+        while (this.yaw - this.prevYaw >= 180.0F) this.prevYaw += 360.0F;
+
+        clientInterpolationSteps--;
+
+        /// 4. Animacja skrętu przednich kół (wheelsYaw)
+        if (yawChange != 0.0D) {
+            double turnSign = (yawChange > 0.0D) ? 1.0D : -1.0D;
+            wheelsYaw += (float) (turnSign * 0.5D * getClientTurnSpeedRender() * forwOrBack);
+        }
+        wheelsYaw = Math.max(-10.0F, Math.min(10.0F, wheelsYaw * 0.8F));
+
+        tickEffects();
+
+    }
+
+    /// Api client MOTION - może coś do Vehicle potem
+
+    public double getClientSpeed()
+    {
+        return Math.sqrt(clientVelocityX * clientVelocityX + clientVelocityZ * clientVelocityZ);
+    }
+
+    public double getClientTurnSpeedRender()
+    {
+        return scaleOnClientSpeed(
+                automobile.TURN_SPEED_STOPPED + engineType*0.5D,
+                automobile.TURN_SPEED_FULL + engineType*0.25D
+        );
+    }
+
+    public double scaleOnClientSpeed(double stoppedSpeed, double fullSpeed)
+    {
+        return stoppedSpeed - (stoppedSpeed - fullSpeed) * (getClientSpeed() / (automobile.MAX_SPEED + engineType*0.03D));
+    }
 }

@@ -24,41 +24,39 @@ public class Properties_Flakvierling extends Cannon_properties {
         isAntiAircraft = true;
         numBarrels = 4;
 
-        barrelLength = 30; ///debug 30
-        barrelPivotXOffset = 0;  /// 1
-        barrelPivotYOffset = 14; /// 15
+        barrelLength = 188;
+        barrelPivotXOffset = 0;
+        barrelPivotYOffset = 88;
         barrelPivotZOffset = 0;
-        shellYOffset = new int[numBarrels];
-        shellZOffset = new int[numBarrels];
 
-//        Arrays.fill(shellYOffset, -6);
-//        Arrays.fill(shellZOffset, 0);
+        shellYOffset = new double[numBarrels];
+        shellZOffset = new double[numBarrels];
 
-        shellYOffset[0] = -2;
-        shellZOffset[0] = 4;
+        shellYOffset[0] = -13    /100.0D;
+        shellZOffset[0] = 25     /100.0D;
 
-        shellYOffset[1] = -10;
-        shellZOffset[1] = 4;
+        shellYOffset[1] = -63    /100.0D;
+        shellZOffset[1] = 25     /100.0D;
 
-        shellYOffset[2] = -2;
-        shellZOffset[2] = -4;
+        shellYOffset[2] = -81    /100.0D;
+        shellZOffset[2] = -25    /100.0D;
 
-        shellYOffset[3] = -10;
-        shellZOffset[3] = -4;
+        shellYOffset[3] = -63    /100.0D;
+        shellZOffset[3] = -25    /100.0D;
 
         MAX_HEALTH = 100;
         artWidth = 2.0F;
         artHeight = 1.0F;
-        gunnerX = -2;
-        gunnerY = 1;
-        gunnerZ = -8;
+        playerXOffset = -13;
+        playerYOffset = 6;
+        playerZOffset = -50;
         numCargoSlots = 0;
         numBulletSlots = 0;
         numShellSlots = 5;
 
         topViewLimit = 90F;
         bottomViewLimit = 0F;
-        maxCannonDeviation = 0F;
+        maxCannonDeviation = 180F;
         cannonPitchSpeed = 3F;
         cannonYawSpeed = 3F;
         bodyTurnSpeed = 3F;
@@ -73,6 +71,8 @@ public class Properties_Flakvierling extends Cannon_properties {
         cannonMuzzleVelocity = 3.0F;
         cannonExploPower = 4.0F;
         cannonRange = 20;
+
+        renderYoffset = -artHeight/2.0F;
 
         recipelist[0] = "QWQ";
         recipelist[1] = "ASD";

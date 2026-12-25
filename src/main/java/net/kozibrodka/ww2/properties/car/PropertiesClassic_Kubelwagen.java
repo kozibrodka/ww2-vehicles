@@ -8,7 +8,6 @@ import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model.car.ModelKubel_Classic;
 import net.kozibrodka.ww2.properties.LandVehicle_properties;
 import net.kozibrodka.ww2.properties.PassengerSeatData;
-import net.kozibrodka.ww2.properties.Truck_properties;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
@@ -32,9 +31,9 @@ public class PropertiesClassic_Kubelwagen extends LandVehicle_properties {
         numShellSlots = 5;
         autoWidth = 1.8F;
         autoHeight = 1.05F;
-        playerXOffset = 2;
-        playerYOffset = -2;
-        playerZOffset = -8;
+        playerXOffset = 25;
+        playerYOffset = -13;
+        playerZOffset = -50;
 
         numPassengers = 3;
         passengerSeats = new PassengerSeatData[numPassengers];

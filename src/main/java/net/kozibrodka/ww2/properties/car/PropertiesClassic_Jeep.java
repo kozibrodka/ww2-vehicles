@@ -8,7 +8,6 @@ import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model.car.ModelJeep_Classic;
 import net.kozibrodka.ww2.properties.LandVehicle_properties;
 import net.kozibrodka.ww2.properties.PassengerSeatData;
-import net.kozibrodka.ww2.properties.Truck_properties;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
@@ -32,9 +31,9 @@ public class PropertiesClassic_Jeep extends LandVehicle_properties {
         numCargoSlots = 5;
         autoWidth = 1.8F;
         autoHeight = 1.05F;
-        playerXOffset = 4; //todo z podzieleniem na 16
-        playerYOffset = -2;
-        playerZOffset = -8;
+        playerXOffset = 25;
+        playerYOffset = -16; //37
+        playerZOffset = -50;
 
 //        playerXOffset = 4; ///stare wartosci
 //        playerYOffset = 6;
@@ -78,6 +77,8 @@ public class PropertiesClassic_Jeep extends LandVehicle_properties {
         COLLISION_FLIGHT_PLAYER = true;
         COLLISION_FLIGHT_ENTITY = true;
         UPHILL_SLOWDOWN = 0.9D;
+
+        renderYoffset = -this.autoHeight/2.0F;
 
         recipelist[0] = "   ";
         recipelist[1] = "ASD";

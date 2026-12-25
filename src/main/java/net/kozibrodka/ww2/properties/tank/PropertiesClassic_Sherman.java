@@ -6,7 +6,6 @@ import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model.tank.ModelSherman_Classic;
 import net.kozibrodka.ww2.properties.LandVehicle_properties;
-import net.kozibrodka.ww2.properties.Tank_properties;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
@@ -37,16 +36,16 @@ public class PropertiesClassic_Sherman extends LandVehicle_properties {
         autoWidth = 2.5F;
         autoHeight = 3.0F;
 
-        playerXOffset = 8;
-        playerYOffset = 10; //30
-        playerZOffset = 6;
-        barrelLength = 65;
-        barrelPivotXOffset = 15;
-        barrelPivotYOffset = 42;
+        playerXOffset = 50;
+        playerYOffset = 63;
+        playerZOffset = 38;
+        barrelLength = 406;
+        barrelPivotXOffset = 94;
+        barrelPivotYOffset = 113;
         barrelPivotZOffset = 0;
-        barrelX = 28;
-        barrelY = 5;
-        barrelZ = 10;
+        barrelX = 175;
+        barrelY = 31; //5
+        barrelZ = 63;
         gunYawMin = -180;
         gunYawMax = 180;
         topViewLimit = 45;

@@ -1,0 +1,2 @@
+Wszystkie wartości properties są w centrymetrach (1 blok = 1metr = 100 cm)
+Wyjątkiem są wartości PropellerX/Y/Z dla Planes. Tam nadal dzielone są na 16. ponieważ w starych modelach model używa tych zmiennych. (może w przyszłości to zmienie po prostu)

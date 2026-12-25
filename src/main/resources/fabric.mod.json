@@ -39,6 +39,9 @@
     "gcapi3": [
       "net.kozibrodka.ww2.events.mod_Vehicles"
     ],
+    "gcapi3:factory_provider": [
+      "net.kozibrodka.ww2.events.glasscfg.enums.InterpEnumFactory"
+    ],
     "whatsthis": [
       "net.kozibrodka.ww2.events.WhatsThisListener"
     ]

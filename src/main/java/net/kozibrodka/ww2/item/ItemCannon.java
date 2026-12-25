@@ -1,7 +1,10 @@
 package net.kozibrodka.ww2.item;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.kozibrodka.ww2.entity.EntityCannon;
+import net.kozibrodka.ww2.entity.EntityTruck;
 import net.kozibrodka.ww2.events.mod_Vehicles;
+import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.properties.CannonType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -56,7 +59,14 @@ public class ItemCannon extends TemplateItem
             if(!world.isRemote)
             {
                 int l = itemstack.getDamage();
-                world.spawnEntity(new EntityCannon(world, cannonType, (double)i + 0.5D, (double)j + 1.5D, (double)k + 0.5D));
+
+                EntityCannon newCannon = new EntityCannon(world, cannonType, (double)i + 0.5D, (double)j + 1.5D, (double)k + 0.5D);
+                world.spawnEntity(newCannon);
+                if(FabricLoader.getInstance().isDevelopmentEnvironment()){
+                    for (int b = 0; b < newCannon.guiData.numShellSlots; b++) {
+                       newCannon.cargoItems[newCannon.slots_FirstShell+ b] = new ItemStack(ww2Parts.aaShell, 64, 0);
+                    }
+                }
             }
             itemstack.count--;
         }
