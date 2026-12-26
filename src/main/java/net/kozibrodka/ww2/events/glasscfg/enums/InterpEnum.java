@@ -2,9 +2,9 @@ package net.kozibrodka.ww2.events.glasscfg.enums;
 
 public enum InterpEnum {
     OLD_P2("Old Period:2"),
-    OLD_P3("Old Period:3"),
-    NEW_KK("INterp KK Period:2"),
-    NEW_P3("New Period:3");
+    HIGH_LATENCY("HIGH LATENCY"),
+    STANDARD("INterp STANDARD Period:2 1,5 magic"),
+    HIGH_LATENCY2("magic 1.0D");
 
     final String stringValue;
 

@@ -20,10 +20,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.network.packet.MessagePacket;
 import net.modificationstation.stationapi.api.network.packet.PacketHelper;
-import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
 import net.modificationstation.stationapi.api.server.entity.HasTrackingParameters;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.TriState;
+import net.modificationstation.stationapi.api.util.math.Vec3d;
 
 @HasTrackingParameters(trackingDistance = 160, updatePeriod = 2, sendVelocity = TriState.TRUE)
 public class EntityTank extends EntityLandVehicle implements WW2Tank {
@@ -192,26 +192,31 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank {
     @Override
     public void updatePassengerPosition() { /// optymalization - claudeAI
 
-        //TODO
-
-        double dX = automobile.playerXOffset;
-        double dY = automobile.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight();
-        double dZ = automobile.playerZOffset;
-
-        /// 1. Obrót z wieżyczką (gunYaw)
-        double sX1 = dX * cosGY - dZ * sinGY;
-        double sZ1 = dX * sinGY + dZ * cosGY;
-
-        /// 2. Pochylenie z kadłubem (pitch)
-        double sX2 = sX1 * cosP - dY * sinP;
-        double sY2 = sX1 * sinP + dY * cosP;
-
-        /// 3. Obrót z kadłubem czołgu (yaw)
-        passenger.setPosition(
-                x + sX2 * cosY + sZ1 * sinY,
-                y + sY2,
-                z - sX2 * sinY + sZ1 * cosY
+        Vec3d vec3d = getModelPointTurret(
+                automobile.playerXOffset,
+                automobile.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
+                automobile.playerZOffset
         );
+        passenger.setPosition(vec3d.x, vec3d.y, vec3d.z);
+
+//        double dX = automobile.playerXOffset;
+//        double dY = automobile.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight();
+//        double dZ = automobile.playerZOffset;
+//
+//        /// 1. Obrót z wieżyczką (gunYaw)
+//        double sX1 = dX * cosGY - dZ * sinGY;
+//        double sZ1 = dX * sinGY + dZ * cosGY;
+//
+//        /// 2. Pochylenie z kadłubem (pitch)
+//        double sX2 = sX1 * cosP - dY * sinP;
+//        double sY2 = sX1 * sinP + dY * cosP;
+//
+//        /// 3. Obrót z kadłubem czołgu (yaw)
+//        passenger.setPosition(
+//                x + sX2 * cosY + sZ1 * sinY,
+//                y + sY2,
+//                z - sX2 * sinY + sZ1 * cosY
+//        );
     }
 
 //    public boolean shouldRenderAtDistance(double d) {
@@ -455,7 +460,7 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank {
         }
         int forwOrBack = flag1 ? 1 : -1;
         /// /
-        if(onGround && lastOnClientGround)
+        if(onGround && remoteLastGround)
         {
             if(clientPrevY - clientY > 0.2D)
             {
@@ -483,7 +488,7 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank {
             setRotationPitch(Math.max(Math.min((float)((-90D * clientVelocityY) / getClientSpeed()) * (float)forwOrBack, 90F), -90F) / 2.0F);
         }
         ///
-        lastOnClientGround = onGround;
+        remoteLastGround = onGround;
         clientPrevY = clientY;
 
         float merkar2 = getClientYaw();
@@ -572,6 +577,31 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank {
     @Override
     public Identifier getHandlerIdentifier() {
         return Identifier.of(mod_Vehicles.MOD_ID, "Tank");
+    }
+
+    @Override
+    public void readFromMessage(MessagePacket message) {
+        /// String []
+        if (message.strings != null && message.strings.length > 1) {
+            /// Type and box position
+            String remoteTankType = message.strings[1];
+            automobile = mod_Vehicles.getTankType(remoteTankType);
+            setDataFromTank(automobile);
+            cargoItems = new ItemStack[inventorySize];
+            standingEyeHeight = automobile.autoHeight/2F;
+            setBoundingBoxSpacing(automobile.autoWidth, automobile.autoHeight);
+            setPosition(this.x, this.y, this.z);
+            /// Passenger (player)
+            remotePassName = message.strings[2];
+        }
+
+        if (message.ints != null && message.ints.length > 5) {
+            /// Passenger (entity)
+            remotePassID = message.ints[5];
+            /// Data
+            engineType = message.ints[6];
+            camoIndex = message.ints[7];
+        }
     }
 
 //    @Override

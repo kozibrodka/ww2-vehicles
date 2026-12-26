@@ -64,6 +64,10 @@ repositories {
 		name = 'Jitpack'
 		url = 'https://jitpack.io'
 	}
+	maven {
+		name = "Mojang"
+		url = "https://libraries.minecraft.net"
+	}
 	// Used for another StationAPI dependency
 	exclusiveContent {
 		forRepository {
@@ -89,6 +93,11 @@ dependencies {
 	implementation("org.slf4j:slf4j-api:1.8.0-beta4")
 	implementation("org.apache.logging.log4j:log4j-slf4j18-impl:2.17.2")
 	implementation("me.carleslc:Simple-Yaml:1.8.4")
+	// do betaEdita
+	implementation("com.mojang:brigadier:1.0.18")
+	runtimeOnly("org.jetbrains.kotlin:kotlin-stdlib:2.5.0")
+	runtimeOnly("org.jetbrains.kotlin:kotlin-reflect:2.5.0")
+	runtimeOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
 
 	modImplementation ("net.modificationstation:StationAPI:${project.stapi_version}") {
 		exclude group: "babric", module: "fabric-loader"
@@ -133,6 +142,16 @@ dependencies {
 	modImplementation ("maven.modrinth:turbo-model-thingy-babric:${project.turbo_model_thingy_version}") {
 		transitive = false
 	}
+//	modImplementation("net.glasslauncher.mods:GlassBrigadier:1.1.0"){
+//		transitive = false
+//	}
+//	modImplementation ("maven.modrinth:fabric-language-kotlin:${project.fabric_language_kotlin_version}") {
+//		transitive = false
+//	}
+//	modImplementation ("maven.modrinth:betaedit:${project.betaedit_version}") {
+//		transitive = false
+//	}
+
 
 //	compileOnlyApi(files("libs/sdk-api-0.8.4.jar"))
 	modImplementation(files("libs/sdk-api-0.9.6.jar"))

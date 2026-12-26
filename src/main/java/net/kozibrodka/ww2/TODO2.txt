@@ -9,7 +9,11 @@ usuń implelemnts te Interfejsy potem. (ww2TANK itd.)
 - packetData spawn wstępnie działa - gracz zasiada za kierownicą
 - preset Enum nazwy Default/HighPing - reszta to jakieś tam experimentale.
 * remote Ticka chciałbym wjebać do Vehicle z podTickami dla Tanka, Plane. żeby modyfikacje interpelacji były łatwe in future.
-** getModelPointTurret w updatePassPosition dla Tanka, użyc api.
+//todo sobota:
+^^ to na górze w miare zrobione.
+- wstępnie aby każdy pojazd na bazowej interpelacji można załadować na serwie + potem dodać extra. zarówno Dane SpawnPacket oraz Data-Tracker + interpolacja
+** nie zapomnij o passangerSeat
+*** jak to ogarne to raczej geometria minY - aby móc w ogóle rozpocząć potem dostosowanie passSeats dokładnie... (co z propellerXYZ) ???? - //fixme najlepiej by było model przerobić starych samolotów. - w miare łatwe?
 
 
 ** jeden pakiet mounting.

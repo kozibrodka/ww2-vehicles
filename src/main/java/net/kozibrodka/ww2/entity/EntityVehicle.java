@@ -4,6 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
+import net.kozibrodka.ww2.events.glasscfg.enums.InterpEnum;
+import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.gui.InventoryVehicle;
 import net.kozibrodka.ww2.network.PassengerEnterPacket;
 import net.kozibrodka.ww2.network.PassengerLivingEnterPacket;
@@ -21,6 +23,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.ClientWorld;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.gui.screen.container.GuiHelper;
 import net.modificationstation.stationapi.api.network.packet.MessagePacket;
@@ -54,18 +57,19 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public int numberOfSeats = 0;
     public EntityPassengerSeat seats[];
     public float renderYHeight;
+    public boolean isFueled;
     /// Gui stuff
     public VehicleData guiData;
     public int vehicleFuel;
     public ItemStack[] cargoItems;
     public int inventorySize;
-    ///
+    /// Slots indexes
     public int slots_Fuel = 0;
     public int slots_FirstCargo = 1;
     public int slots_FirstBullet;
     public int slots_FirstShell;
     public int slots_Last;
-    /// Remote data
+    /// Remote Spawn Packet Data
     public String remoteTypeName = "";
     public String remotePassName = "";
     public int remotePassID;
@@ -91,6 +95,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         inventorySize = slots_Last;
 //        numberOfSeats = tankType.numPassengers;
         renderYHeight = tankType.renderYoffset;
+        remoteTypeName = tankType.name;
     }
 
     public void setDataFromCannon(CannonType cannonType){
@@ -100,6 +105,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
 //        renderYHeight = cannonType.renderYoffset; //todo
+        remoteTypeName = cannonType.name;
     }
 
     public void setDataFromPlane(PlaneTypeNew planeType){
@@ -110,6 +116,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         inventorySize = slots_Last;
         numberOfSeats = planeType.numPassengers;
         renderYHeight = planeType.renderYoffset;
+        remoteTypeName = planeType.name;
     }
     /// INVENTORY ----------------------------------------------------------------------------------------------------------------------------------------------------------------
     public int getBurnTimeRemainingScaled(int i)
@@ -286,9 +293,9 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         }
     }
 
-    /// CLIENT INTERPOLATION ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+    /// VANILLA INTERPOLATION ----------------------------------------------------------------------------------------------------------------------------------------------------------------
     @Environment(EnvType.CLIENT)
-    protected int clientInterpolationSteps;
+    protected int clientInterpolationSteps; //TODO ustawić w jednej linii
     @Environment(EnvType.CLIENT)
     protected double clientX;
     @Environment(EnvType.CLIENT)
@@ -307,7 +314,6 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     protected double clientVelocityY;
     @Environment(EnvType.CLIENT)
     protected double clientVelocityZ;
-    protected boolean lastOnClientGround;
 
     @Override
     @Environment(EnvType.CLIENT)
@@ -328,13 +334,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         clientVelocityZ = z;
     }
     /// SDK INTERFACE ----------------------------------------------------------------------------------------------------------------------------------------------------------------
-    boolean clientFORWARD = false;
-    boolean clientBACK = false;
-    boolean clientLEFT = false;
-    boolean clientRIGHT = false;
-    boolean clientUP = false;
-    boolean clientDOWN = false;
-    boolean clientFIRE =false;
+    protected boolean clientFORWARD, clientBACK, clientLEFT, clientRIGHT, clientUP, clientDOWN, clientFIRE = false;
     int mouseLEFT = 0;
     int mouseRIGHT = 0;
     int mouseUP = 0;
@@ -921,6 +921,12 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         }
     }
 
+    /// MOTION API UNIVERSAL --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    public double getSpeedXZ() {
+        return Math.sqrt(velocityX * velocityX + velocityZ * velocityZ);
+    }
+
     /// CLIENT REMOTE logic  --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
     @Override
@@ -928,6 +934,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         dataTracker.startTracking(16, (byte) 0); /// onGround
         dataTracker.startTracking(17, 0); /// Fuel
         dataTracker.startTracking(29, 0); /// Health
+        // 18: Yaw, Pitch
     }
 
     @Override
@@ -967,6 +974,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     }
 
     /// Data-Tracker getters, setters -----------------
+    //TODO popakować do BAJTÓW
     public int getRemoteHealth(){
         return dataTracker.getInt(29);
     }
@@ -994,7 +1002,129 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     {
         dataTracker.set(17, vehicleFuel);
     }
+    public void setClientYaw(float age)
+    {
+        dataTracker.set(18, Float.floatToRawIntBits(age));
+    }
+    public float getClientYaw()
+    {
+        return Float.intBitsToFloat(dataTracker.getInt(18));
+    }
 
+    public void setClientPitch(float age)
+    {
+        dataTracker.set(19, Float.floatToRawIntBits(age));
+    }
+    public float getClientPitch()
+    {
+        return Float.intBitsToFloat(dataTracker.getInt(19));
+    }
 
+    /// Remote zmienne do interpolacji --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    protected double remoteMagicUniversal, remoteDivisorPos, remoteDivisorAngle, remoteInterpX, remoteInterpY, remoteInterpZ, remoteSpeedXZ;
+    protected float remoteInterpYaw, remoteInterpPitch;
+    protected boolean remoteLastGround;
+    protected int remoteAcceleratingForward;
 
+    /// Remote INTERPOLATION --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    public boolean isRemoteVehicleTypeNull(){
+        return false;
+    }
+
+    public void tickEffects(){}
+
+    public void checkRemotePassExistence(){
+        PlayerEntity remotePassP = world.getPlayer(remotePassName);
+        if(remotePassP != null){
+            remotePassP.setVehicle(this);
+        }else{
+            Entity remotePassE = ((ClientWorld)world).getEntity(remotePassID);
+            if(remotePassE != null){
+                remotePassE.setVehicle(this);
+            }
+        }
+    }
+
+    public void calcucateRemoteTrigonometry(){}
+
+    public void remoteTick(){
+        if(clientInterpolationSteps == 0 || isRemoteVehicleTypeNull()){return;}
+
+        if(!remoteCheckedPassExistence){
+            checkRemotePassExistence();
+            remoteCheckedPassExistence = true;
+        }
+
+        prevX = x;
+        prevY = y;
+        prevZ = z;
+        prevYaw = yaw;
+        prevPitch = pitch;
+        remoteLastGround = onGround;
+
+        onGround = getRemoteOnGround();
+        vehicleFuel = getRemoteFuel();
+        health = getRemoteHealth();
+        isFueled = vehicleFuel > 0;
+        calcucateRemoteTrigonometry();
+
+        if(mod_Vehicles.ww2Glass.dev_donfig.interp_mode == InterpEnum.HIGH_LATENCY){
+            remoteMagicUniversal = 0.5D;
+        }else{
+            remoteMagicUniversal = 1.5D;
+        }
+
+        /// 1. Interpolacja pozycji (X, Y, Z)
+        remoteDivisorPos = Math.max(0.5D, clientInterpolationSteps - remoteMagicUniversal);
+        remoteDivisorAngle = Math.max(1.0D, clientInterpolationSteps - remoteMagicUniversal);
+
+        remoteInterpX = x + (clientX - x) / (remoteDivisorPos);
+        remoteInterpY = y + (clientY - y) / (remoteDivisorPos); // UŻYWAM 2.5D przy (updatePeriod = 2)
+        remoteInterpZ = z + (clientZ - z) / (remoteDivisorPos);
+        remoteInterpYaw = getClientYaw();
+        remoteInterpPitch = 0.0F;
+
+        /// New logic
+        velocityX = remoteInterpX - x;
+        velocityY = remoteInterpY - y;
+        velocityZ = remoteInterpZ - z;
+
+        /// 2. Kierunek jazdy (przód / tył)
+        remoteAcceleratingForward = 1;
+        remoteSpeedXZ = getSpeedXZ();
+        if (remoteSpeedXZ > 0.001D) { ///
+            double yawRad = Math.toRadians(yaw);
+            double forwardDot = (-Math.cos(yawRad) * velocityX) + (-Math.sin(yawRad) * velocityZ);
+            remoteAcceleratingForward = forwardDot >= 0.0D ? 1 : -1;
+        }
+        /// 3. Pitch
+        remoteTickPitch();
+
+        /// 4. Interpolacja obrotu Yaw najkrótszą drogą
+        double yawDiff = (remoteInterpYaw - yaw) % 360.0D;
+        if (yawDiff > 180.0D) yawDiff -= 360.0D; /// Zamiast pętli while — natychmiastowe zawinięcie różnicy do [-180, 180]
+        if (yawDiff < -180.0D) yawDiff += 360.0D;
+        yaw += (float) (yawDiff / remoteDivisorAngle);
+
+        setPosition(remoteInterpX, remoteInterpY, remoteInterpZ);
+        setRotation(yaw, pitch);
+
+        /// Ochrona interpolacji klatek w OpenGL przed przeskokiem 360°
+        while (this.yaw - this.prevYaw < -180.0F) this.prevYaw -= 360.0F;
+        while (this.yaw - this.prevYaw >= 180.0F) this.prevYaw += 360.0F;
+
+        clientInterpolationSteps--;
+        remoteTickExtra();
+        tickEffects();
+    }
+
+    public void remoteTickPitch(){
+        remoteInterpPitch = getClientPitch();
+        pitch += (float) ((remoteInterpPitch - pitch) / remoteDivisorAngle);
+    }
+
+    public void remoteTickExtra(){
+
+    }
 }

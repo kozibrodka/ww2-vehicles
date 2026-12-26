@@ -2,6 +2,7 @@ package net.kozibrodka.ww2.events;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.glasslauncher.mods.gcapi3.api.ConfigRoot;
+import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.ww2.block.BlockPlaneWorkbench;
 import net.kozibrodka.ww2.events.glasscfg.VehiclesCFG;
 import net.kozibrodka.ww2.events.json.ItemModelRegistry;
@@ -49,6 +50,7 @@ public class mod_Vehicles {
     public static Block vehicleWorkbench;
     public static Block planeWorkbench;
     public static Item wrenchGoldDebug;
+    public static Item devGunDebug;
 
     /// Itemsy Pojazdów
 
@@ -80,8 +82,17 @@ public class mod_Vehicles {
     @EventListener
     public void registerItems(ItemRegistryEvent event) {
 
-
         boolean DEV_ENV = FabricLoader.getInstance().isDevelopmentEnvironment();
+
+        if(DEV_ENV){
+            Thread timerFix = new Thread(() -> {
+                try {
+                    Thread.sleep(Long.MAX_VALUE);
+                } catch (InterruptedException ignored) {}
+            }, "Windows-Timer-1ms-Fix");
+            timerFix.setDaemon(true);
+            timerFix.start();
+        }
 
         /// Classic
         //tank

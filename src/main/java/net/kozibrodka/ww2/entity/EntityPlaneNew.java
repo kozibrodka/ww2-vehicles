@@ -544,7 +544,7 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
             if(cargoItems[0] != null && cargoItems[0].itemId == ww2Parts.planeFuel.id)  //PALIWO
             {
                 vehicleFuel = planeType.planeFuelAdd;
-                removeStack(0, 1);
+                removeStack(slots_Fuel, 1);
             } else
             {
                 propellerSpeed -= 0.01D * planeType.decceleration;

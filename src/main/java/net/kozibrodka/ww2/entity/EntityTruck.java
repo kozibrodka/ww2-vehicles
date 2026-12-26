@@ -15,15 +15,10 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
-import net.minecraft.world.ClientWorld;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.network.packet.MessagePacket;
 import net.modificationstation.stationapi.api.network.packet.PacketHelper;
-import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
-import net.modificationstation.stationapi.api.server.entity.HasTrackingParameters;
 import net.modificationstation.stationapi.api.util.Identifier;
-import net.modificationstation.stationapi.api.util.TriState;
-import net.modificationstation.stationapi.api.util.math.Vec3d;
 
 import java.util.List;
 
@@ -343,7 +338,7 @@ public class EntityTruck extends EntityLandVehicle implements WW2Truck {
             String remoteTruckType = message.strings[1];
             automobile = mod_Vehicles.getTruckType(remoteTruckType);
             setDataFromTruck(automobile);
-            cargoItems = new ItemStack[inventorySize]; //todo czy to potrzebne?
+            cargoItems = new ItemStack[inventorySize];
             standingEyeHeight = automobile.autoHeight/2F;
             setBoundingBoxSpacing(automobile.autoWidth, automobile.autoHeight);
             setPosition(this.x, this.y, this.z);
@@ -398,14 +393,14 @@ public class EntityTruck extends EntityLandVehicle implements WW2Truck {
         double zt = z + (clientZ - z) / ((double) clientInterpolationSteps - 0.5D);
 
         boolean flag1 = true;
-        if(getClientSpeed() != 0.0D)
+        if(getSpeedXZ() != 0.0D)
         {
             double d2 = (yaw * 3.1415926535897931D) / 180D;
             double d6 = Math.cos(d2);
             flag1 = -d6 > 0.0D && clientVelocityX > 0.0D || -d6 < 0.0D && clientVelocityX < 0.0D;
         }
         int forwOrBack = flag1 ? 1 : -1;
-        if(onGround && lastOnClientGround)
+        if(onGround && remoteLastGround)
         {
             if(clientPrevY - clientY > 0.2D)
             {
@@ -420,9 +415,9 @@ public class EntityTruck extends EntityLandVehicle implements WW2Truck {
             }
         } else
         {
-            setRotationPitch(Math.max(Math.min((float)((-90D * clientVelocityY) / getClientSpeed()) * (float)forwOrBack, 90F), -90F) / 2.0F);
+            setRotationPitch(Math.max(Math.min((float)((-90D * clientVelocityY) / getSpeedXZ()) * (float)forwOrBack, 90F), -90F) / 2.0F);
         }
-        lastOnClientGround = onGround;
+        remoteLastGround = onGround;
         clientPrevY = clientY;
 
         float merkar2 = getClientYaw();
@@ -442,10 +437,10 @@ public class EntityTruck extends EntityLandVehicle implements WW2Truck {
         if(pyrd1 == 0.0D){
         }
         if(pyrd1 < 0.0D){ /// lewo-prawo??
-            wheelsYaw = (float)((double)wheelsYaw - 0.5D * getClientTurnSpeedRender() * forwOrBack);
+            wheelsYaw = (float)((double)wheelsYaw - 0.5D * getTurnSpeed() * forwOrBack);
         }
         if(pyrd1 > 0.0D){ // yrd
-            wheelsYaw = (float)((double)wheelsYaw + 0.5D * getClientTurnSpeedRender() * forwOrBack);
+            wheelsYaw = (float)((double)wheelsYaw + 0.5D * getTurnSpeed() * forwOrBack);
         }
         this.wheelsYaw *= 0.8F;
         if(this.wheelsYaw > 10.0F) {

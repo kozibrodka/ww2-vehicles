@@ -6,7 +6,10 @@ import net.kozibrodka.ww2.events.glasscfg.enums.InterpEnum;
 public class DevCFG {
 
     @ConfigEntry(name="Interpelation Remote setting", requiresRestart = false)
-    public InterpEnum interp_mode = InterpEnum.OLD_P2;
+    public InterpEnum interp_mode = InterpEnum.STANDARD;
+
+    @ConfigEntry(name="Smooth Pitch Interpolation", requiresRestart = false)
+    public Boolean smooth_pitch_interp = true;
 
     @ConfigEntry(name = "Shells Freeze at Start - properties debug helper", requiresRestart = false)
     public Boolean debugShellFreeze = false;
