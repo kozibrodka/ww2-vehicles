@@ -81,7 +81,7 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
         net.modificationstation.stationapi.api.util.math.Vec3d tipOffset = tank.getModelPointTurret(localTipX, localTipY, pivotZ);
 
         // 2. Kierunek lotu pocisku (sam wektor lufy bez offsetu pivotu)
-        net.modificationstation.stationapi.api.util.math.Vec3d dir = tank.getModelDirectionTurret(tank.cosGP, tank.sinGP, 0.0);
+        net.modificationstation.stationapi.api.util.math.Vec3d dir = tank.getModelDirectionTurret(-tank.cosGP, -tank.sinGP, 0.0);
 
         double horizontalDistance = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
         float bulletYaw   = (float) Math.toDegrees(Math.atan2(dir.z, dir.x)) - 90.0F;
@@ -142,7 +142,7 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
         net.modificationstation.stationapi.api.util.math.Vec3d tipOffset = cannon.getModelPointTurret(localTipX, localTipY, localTipZ);
 
         // 2. Czysty kierunek lotu pocisku (bez offsetu lufy i bez pivotu)
-        net.modificationstation.stationapi.api.util.math.Vec3d dir = cannon.getModelDirectionTurret(cannon.cosGP, cannon.sinGP, 0.0);
+        net.modificationstation.stationapi.api.util.math.Vec3d dir = cannon.getModelDirectionTurret(-cannon.cosGP, -cannon.sinGP, 0.0);
 
         double horizontalDistance = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
         float bulletYaw   = (float) Math.toDegrees(Math.atan2(dir.z, dir.x)) - 90.0F;
@@ -320,7 +320,7 @@ public class SdkEntityAAShell extends SdkEntityBullet { //todo rename bez sdk
         if(!list1.isEmpty()) //20
         {
             for (Object o : list1) {
-                Entity entityplane = (Entity) o; //TODO: czy to zadziała??
+                Entity entityplane = (Entity) o; //TODO: czy to zadziała??   --- //// DAJ TO NA POCZĄTKU TICKA + super.    żęby nie nadpisywać całości - bo to cała ExtraLogika w sumie
                 entityplane.damage(this, vehicleDamage);  //50
             }
             explode();

@@ -427,141 +427,20 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank {
         }
     }
 
-//    @Override
-//    protected void initDataTracker()
-//    {
-//        dataTracker.startTracking(16, (byte) 0); //onGround
-//        dataTracker.startTracking(17, 0); //Yaw
-//        dataTracker.startTracking(18, 0); //Fuel
-//
-//        dataTracker.startTracking(29, 0); //HEALTH
-//    }
-
-    /// CLIENT TICK
-    public void remoteTick(){
-        if(clientInterpolationSteps == 0 || automobile == null){
-            return;
-        }
-        onGround = getOnGround();
-        double xt = x + (clientX - x) / clientInterpolationSteps;
-        double yt = y + (clientY - y) / 2;
-        double zt = z + (clientZ - z) / clientInterpolationSteps;
-
-//        double xt = x + (clientX - x) / ((double) clientInterpolationSteps - 0.5D);
-//        double yt = y + (clientY - y) / ((double) clientInterpolationSteps - 2.5D);
-//        double zt = z + (clientZ - z) / ((double) clientInterpolationSteps - 0.5D);
-
-        boolean flag1 = true;
-        if(getClientSpeed() != 0.0D)
-        {
-            double d2 = (yaw * 3.1415926535897931D) / 180D;
-            double d6 = Math.cos(d2);
-            flag1 = -d6 > 0.0D && clientVelocityX > 0.0D || -d6 < 0.0D && clientVelocityX < 0.0D;
-        }
-        int forwOrBack = flag1 ? 1 : -1;
-        /// /
-        if(onGround && remoteLastGround)
-        {
-            if(clientPrevY - clientY > 0.2D)
-            {
-                pitch = 45 * forwOrBack;
-            } else
-            if(clientPrevY - clientY < -0.2D)
-            {
-                pitch = -45 * forwOrBack;
-                uphillTicks = 10;
-            } else
-            {
-                if(uphillTicks > 0){
-                    if(pitch > 0.0F){
-                        pitch -= 5.0F;
-                    }
-                    if(pitch < 0.0F){
-                        pitch += 5.0F;
-                    }
-                }else{
-                    pitch = 0.0F;
-                }
-            }
-        } else
-        {
-            setRotationPitch(Math.max(Math.min((float)((-90D * clientVelocityY) / getClientSpeed()) * (float)forwOrBack, 90F), -90F) / 2.0F);
-        }
-        ///
-        remoteLastGround = onGround;
-        clientPrevY = clientY;
-
-        float merkar2 = getClientYaw();
-        float angleYaw = merkar2 % 360.0F;
-
-        double yrd = angleYaw - yaw;
-        while (yrd < 180F) yrd += 360F;
-        while (yrd > 180.0F) yrd -= 360.0F;
-        yaw += (float) (yrd / (clientInterpolationSteps - 2)); /// 0
-
-        tickTurret();
-        setPosition(xt, yt, zt);
-        setRotation(yaw, pitch);
-        clientInterpolationSteps--;
-
-        vehicleFuel = getClientFuel();
-        health = dataTracker.getInt(29);
-        tickEffects();
+    @Override
+    protected void initDataTracker()
+    {
+        super.initDataTracker();
+        dataTracker.startTracking(18, 0); /// GunnerYaw/Roll, GunnerPitch
     }
 
-
-    public double getClientSpeed()
-    {
-        return Math.sqrt(clientVelocityX * clientVelocityX + clientVelocityZ * clientVelocityZ);
-    }
-
-    public double getClientTurnSpeedRender()
-    {
-        return scaleOnClientSpeed((automobile.TURN_SPEED_STOPPED + engineType*0.5D), (automobile.TURN_SPEED_FULL + engineType*0.25D));
-    }
-
-    public double scaleOnClientSpeed(double d, double d1)
-    {
-        return d - (d - d1) * (getClientSpeed() / (automobile.MAX_SPEED + engineType*0.03D));
-    }
-
-    //GROUND
-    public boolean getOnGround()
-    {
-        return (dataTracker.getByte(16) & 1) != 0;
-    }
-    public void setOnGround(boolean flag)
-    {
-        if(flag)
-        {
-            dataTracker.set(16, (byte) 1);
-        } else
-        {
-            dataTracker.set(16, (byte) 0);
+    @Override
+    public void tickDataTracking(){
+        super.tickDataTracking();
+        if(passenger != null) {
+            dataTracker.set(18, packRemoteFullAngles(passenger.yaw, passenger.pitch));
         }
     }
-
-    //YAW
-    public void setClientYaw(float age)
-    {
-        dataTracker.set(17, Float.floatToRawIntBits(age));
-    }
-    public float getClientYaw()
-    {
-        return Float.intBitsToFloat(dataTracker.getInt(17));
-    }
-
-    //Fuel
-    public void setClientFuel(int fuel)
-    {
-        dataTracker.set(18, fuel);
-    }
-
-    public int getClientFuel()
-    {
-        return dataTracker.getInt(18);
-    }
-
 
     @Override
     public void broadcastEventReload(Enum<?> type) {
@@ -587,7 +466,6 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank {
             String remoteTankType = message.strings[1];
             automobile = mod_Vehicles.getTankType(remoteTankType);
             setDataFromTank(automobile);
-            cargoItems = new ItemStack[inventorySize];
             standingEyeHeight = automobile.autoHeight/2F;
             setBoundingBoxSpacing(automobile.autoWidth, automobile.autoHeight);
             setPosition(this.x, this.y, this.z);
@@ -602,15 +480,82 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank {
             engineType = message.ints[6];
             camoIndex = message.ints[7];
         }
+
+        if(message.floats != null && message.floats.length > 0){
+            /// Cannon Angles
+            gunYaw = message.floats[0];
+            gunPitch = message.floats[1];
+        }
     }
 
-//    @Override
-//    public void writeToMessage(MessagePacket message) {
-////        message.write();
-////        checkAmmoPresence();
-//    }
+    @Override
+    public void calcucateRemoteTrigonometry(){
+        calculateTrigonometryGun();
+    }
 
+    @Override
+    public void remoteTickExtra(){
+        if(passenger != null && !(passenger instanceof PlayerEntity remotePlPass && SdkToolsRender.isPlayerClient(remotePlPass))){
+            passenger.yaw = getRemoteGunnerYaw();
+            passenger.pitch = getRemoteGunnerPitch();
+        }
+        tickTurret();
+        uphillTicks = Math.max(0, uphillTicks - 1);
+    }
 
+    @Override
+    public void remoteTickPitch(){
+        /// TANK EXCLUSIVE
+        boolean SMOOTH_PITCH_INTERP = mod_Vehicles.ww2Glass.dev_donfig.smooth_pitch_interp; /// TAML:true: wygładza również lądowanie (powrót do pitch zero)
+        boolean ignoreSmooth = false;
+        if (onGround && remoteLastGround) {
+            double deltaY = y - remoteInterpY;
+            if (deltaY > 0.2D) {
+                remoteInterpPitch = 45.0F * remoteAcceleratingForward;
+            } else if (deltaY < -0.2D) {
+                remoteInterpPitch = -45.0F * remoteAcceleratingForward;
+                uphillTicks = 10;
+            } else {
+
+                if(uphillTicks != 10){
+                    remoteInterpPitch = getRemotePitch();
+                }else{
+                    remoteInterpPitch = 0;
+                }
+//                /// OPCJA 2 (wygładzenie tylko wejścia pod górke)
+//                if(uphillTicks > 0 && uphillTicks < 10){
+//                    // Alternatywnie logika lokalna +- 5.0F manualnie
+//                    remoteInterpPitch = getRemotePitch();
+//                    pitch += (float) ((remoteInterpPitch - pitch) / remoteDivisorAngle);
+//                }else if(uphillTicks != 10){
+//                    remoteInterpPitch = 0.0F;
+//                    ignoreSmooth = true;
+//                    pitch = 0.0F;
+//                }
+            }
+//            if(!SMOOTH_PITCH_INTERP && (uphillTicks == 0 || uphillTicks == 10)){
+//                pitch = remoteInterpPitch;
+//            }
+            if(!SMOOTH_PITCH_INTERP){
+                if(uphillTicks == 0 || uphillTicks == 10){
+                    pitch = remoteInterpPitch;
+                }else{
+                    pitch += (float) ((remoteInterpPitch - pitch) / remoteDivisorAngle);
+                }
+
+            }
+        } else if(remoteSpeedXZ > 0.001D){
+            remoteInterpPitch = getRemotePitch();
+            if(!SMOOTH_PITCH_INTERP){
+                pitch += (float) ((remoteInterpPitch - pitch) / remoteDivisorAngle);
+            }
+        }
+
+        if(SMOOTH_PITCH_INTERP && !ignoreSmooth){
+            /// Płynna interpolacja pitcha - zawsze
+            pitch += (float) ((remoteInterpPitch - pitch) / remoteDivisorAngle);
+        }
+    }
 
 
 

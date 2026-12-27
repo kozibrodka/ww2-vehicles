@@ -17,6 +17,8 @@ TODO BEFORE RELEASE:
 - na pewno clean-up ask Packet logic - mam nowy sposób na spawn data syncing.
 - wykluczenia w build graddle dokładnie (resources)
 - BASE_EDIT camera float ... - look v16 src
+- Ikonka samolotu z przybliżenia
+- Przemyśl WIELKOŚĆI jednostek (ten filmik z Mausem gdzie wielkości porównywał) - może dla tych starych modeli to nie jest tak ważne (bo one nie są hiperrealistyczne) ale i tak warto sprawdzić co i jak, a dla nowszych warto skotygować.
 
 CANNON:
 - DropItems, Explode, DMG particles...

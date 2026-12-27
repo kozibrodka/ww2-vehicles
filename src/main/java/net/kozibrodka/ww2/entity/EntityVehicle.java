@@ -37,12 +37,23 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+import static net.modificationstation.stationapi.api.util.math.MathHelper.clamp;
+
 public abstract class EntityVehicle extends Entity implements Inventory, SdkVehicle, EntitySpawnDataProvider {
 
     public EntityVehicle(World world) {
         super(world);
         ignoreFrustumCull = true;
         blocksSameBlockSpawning = true;
+    }
+
+    public EntityVehicle(World world, double d, double d1, double d2)
+    {
+        this(world);
+        setPosition(d, d1 + (double)standingEyeHeight, d2); /// i tak zero na tym etapie (standingEyeHeight)
+        prevX = d;
+        prevY = d1;
+        prevZ = d2;
     }
 
     /// Universal Data
@@ -58,6 +69,10 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public EntityPassengerSeat seats[];
     public float renderYHeight;
     public boolean isFueled;
+    public boolean lastOnGround;
+    public double prevMotionX;
+    public double prevMotionY;
+    public double prevMotionZ;
     /// Gui stuff
     public VehicleData guiData;
     public int vehicleFuel;
@@ -82,6 +97,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
+        cargoItems = new ItemStack[inventorySize];
         numberOfSeats = truckType.numPassengers;
         renderYHeight = truckType.renderYoffset;
         remoteTypeName = truckType.name;
@@ -93,6 +109,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
+        cargoItems = new ItemStack[inventorySize];
 //        numberOfSeats = tankType.numPassengers;
         renderYHeight = tankType.renderYoffset;
         remoteTypeName = tankType.name;
@@ -104,7 +121,8 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
-//        renderYHeight = cannonType.renderYoffset; //todo
+        cargoItems = new ItemStack[inventorySize];
+        renderYHeight = cannonType.renderYoffset;
         remoteTypeName = cannonType.name;
     }
 
@@ -114,6 +132,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
+        cargoItems = new ItemStack[inventorySize];
         numberOfSeats = planeType.numPassengers;
         renderYHeight = planeType.renderYoffset;
         remoteTypeName = planeType.name;
@@ -314,13 +333,31 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     protected double clientVelocityY;
     @Environment(EnvType.CLIENT)
     protected double clientVelocityZ;
+    protected boolean holdServerY = false;
+    protected double cachedServerY;
 
     @Override
     @Environment(EnvType.CLIENT)
     public void setPositionAndAnglesAvoidEntities(double x, double y, double z, float pitch, float yaw, int interpolationSteps) {
+        if(holdServerY && cachedServerY != y){
+            holdServerY = false;
+        }
         clientX = x;
-        clientY = y;
         clientZ = z;
+
+        if (onGround) {
+            double minY = y - standingEyeHeight;
+            double nearestStep = Math.round(minY * 16.0D) / 16.0D; /// Dokładność do 1/16 bloku (nawet na śniegu będzie stać ok)
+            double diff = nearestStep - minY;
+            if (diff > 0.0D && diff <= 0.032D) {
+                clientY = nearestStep + standingEyeHeight;
+            } else {
+                clientY = y;
+            }
+        } else if(!holdServerY){
+            clientY = y;
+        }
+
         clientYaw = pitch;
         clientPitch = yaw;
         clientInterpolationSteps = interpolationSteps + 1; /// Samo interpolationSteps = 3
@@ -475,9 +512,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
             checkAmmoBeforeBeingMounted();
             entityplayer.setVehicle(this);
             occupySeatsWithPupils(entityplayer);
-            if(SdkEnvTool.isEnvServ()) {
-                PacketHelper.sendToAllTracking(this, new PassengerEnterPacket(this.id, entityplayer.name));
-            }
+            WW2Utils.broadcastEntityMounted(this, entityplayer);
         }
         return true;
     }
@@ -573,10 +608,20 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
             SdkParticleFactory.addVanillaParticle(world, s, d, d1, d2, d3, d4, d5);
         }
     }
+    public void spawnParticles(String s, int i, double veloX, double veloY, double veloZ)
+    {
+        for(int j = 0; j < i; j++)
+        {
+            double d = (x + random.nextDouble() * (double)width * 1.5D) - (double)width * 0.75D;
+            double d1 = ((y + random.nextDouble() * (double)height) - (double)height * 0.5D) + this.height/2 + renderYHeight; //+1.5D
+            double d2 = (z + random.nextDouble() * (double)width) - (double)width * 0.5D;
+            SdkParticleFactory.addVanillaParticle(world, s, d, d1, d2, veloX, veloY, veloZ);
+        }
+    }
 
     /// ENUM AMMO LOGIC -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-    public abstract void checkAmmoPresence();
+    public abstract void checkAmmoPresence(); //TODO remove abstract
 
     public abstract int getAmmoID(Enum<?> type);
 
@@ -585,12 +630,6 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public abstract void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal);
 
     public boolean doesAmmoFitVehicle(Enum<?> type){
-        /// przykładowy kod tylko
-//        if(type instanceof EntityCannon.ArtShellType artShellType){
-//            if(artShellType.isAA){
-//                return true;
-//            }
-//        }
         return true;
     }
 
@@ -890,9 +929,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
                     if (seats[j].passenger == null) {
                         entitywolf.setVehicle(seats[j]);
                         entitywolf.setSitting(true);
-                        if (SdkEnvTool.isEnvServ()) {
-                            PacketHelper.sendToAllTracking(this, new PassengerLivingEnterPacket(this.id, entitywolf.id));
-                        }
+                        WW2Utils.broadcastEntityMounted(this, entitywolf);
                         seatFound  = true;
                         break;
                     }
@@ -927,20 +964,11 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         return Math.sqrt(velocityX * velocityX + velocityZ * velocityZ);
     }
 
+    public double getPrevSpeedXZ() {
+        return Math.sqrt(prevMotionX * prevMotionX + prevMotionZ * prevMotionZ);
+    }
+
     /// CLIENT REMOTE logic  --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-    @Override
-    protected void initDataTracker(){
-        dataTracker.startTracking(16, (byte) 0); /// onGround
-        dataTracker.startTracking(17, 0); /// Fuel
-        dataTracker.startTracking(29, 0); /// Health
-        // 18: Yaw, Pitch
-    }
-
-    @Override
-    public boolean syncTrackerAtSpawn() {
-        return true;
-    }
 
     @Override
     public void writeToMessage(MessagePacket message) {
@@ -957,10 +985,6 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         /// Int []
         int intExtraData = message.ints.length;  // (indeksy 0-4 zajmuje StationAPI) lenght = 5
         message.ints = Arrays.copyOf(message.ints, intExtraData + 3); /// + ile dodatkowych danych potrzebuje
-        int passID = 0;
-        if(passenger != null){
-            passID = passenger.id;
-        }
         message.ints[intExtraData] = (passenger != null) ? passenger.id : -1; /// [5] : Pilot/Driver ID (entity)
         message.ints[intExtraData + 1] = engineType; /// [6] : EngineTier
         message.ints[intExtraData + 2] = camoIndex; /// [7] : Camo Index
@@ -973,51 +997,121 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         }
     }
 
-    /// Data-Tracker getters, setters -----------------
-    //TODO popakować do BAJTÓW
-    public int getRemoteHealth(){
-        return dataTracker.getInt(29);
+    /// Data-Tracker getters, setters ---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    @Override
+    protected void initDataTracker(){
+        dataTracker.startTracking(16, 0); /// onGround, Health, Fuel
+        dataTracker.startTracking(17, 0); /// Yaw, Pitch
+//        dataTracker.startTracking(18, 0); /// GunnerYaw/Roll, GunnerPitch
+//        dataTracker.startTracking(19, 0); /// wheelsYaw, FlapsYaw, FlapsPitchLeft, FlapsPitchRight
     }
 
-    public void setRemoteHealth(){
-        dataTracker.set(29, health);
+    public void tickDataTracking(){
+        packRemoteHealthFuelGround();
+        dataTracker.set(17, packRemoteFullAngles(yaw, pitch));
+//        dataTracker.set(18, packRemoteFullAngles(passenger.yaw, passenger.pitch));
+//        dataTracker.set(18, packRemoteFullAngles(rotationRoll, 0));
+//        dataTracker.set(19, packRemoteNarrowAngles(0, 0, 0, 0));
     }
 
-    public boolean getRemoteOnGround()
-    {
-        return (dataTracker.getByte(16) & 1) != 0;
+    @Override
+    public boolean syncTrackerAtSpawn() {
+        return true;
     }
 
-    public void setRemoteOnGround()
-    {
-        dataTracker.set(16, onGround ? (byte) 1 : (byte) 0);
+    public void packRemoteHealthFuelGround(){
+        int packetHFG = ((clamp(health, 0, 32767) & 0x7FFF) << 17) /// 15 bitów
+                | ((clamp(vehicleFuel, 0, 32767) & 0x7FFF) << 2) /// 15 bitów
+                |  ((clamp(onGround ? 1:0, 0, 1) & 0x1) << 1); /// 1 bit
+        dataTracker.set(16, packetHFG);
     }
 
-    public int getRemoteFuel()
-    {
-        return dataTracker.getInt(17);
+    public static int packRemoteNarrowAngles(float wheels_yaw, float flaps_yaw, float flaps_pitchL, float flaps_pitchR) { /// 4 kąty w jeden int (32 bity) [-15,15] zakres
+        return (packAngle8Bits(wheels_yaw) << 24)
+                | (packAngle8Bits(flaps_yaw) << 16)
+                | (packAngle8Bits(flaps_pitchL) << 8)
+                |  (packAngle8Bits(flaps_pitchR));
     }
 
-    public void setRemoteFuel()
-    {
-        dataTracker.set(17, vehicleFuel);
-    }
-    public void setClientYaw(float age)
-    {
-        dataTracker.set(18, Float.floatToRawIntBits(age));
-    }
-    public float getClientYaw()
-    {
-        return Float.intBitsToFloat(dataTracker.getInt(18));
+    public static int packRemoteFullAngles(float angle1, float angle2){ /// 2 kąty w jeden int [0, 360] zakres
+        return (packAngle16Bits(angle1) << 16) | (packAngle16Bits(angle2));
     }
 
-    public void setClientPitch(float age)
-    {
-        dataTracker.set(19, Float.floatToRawIntBits(age));
+    protected int getRemoteHealth() {
+        return (dataTracker.getInt(16) >>> 17) & 0x7FFF;
     }
-    public float getClientPitch()
-    {
-        return Float.intBitsToFloat(dataTracker.getInt(19));
+
+    protected int getRemoteFuel() {
+        return (dataTracker.getInt(16) >>> 2) & 0x7FFF;
+    }
+
+    protected boolean getRemoteOnGround() {
+        return ((dataTracker.getInt(16) >>> 1) & 0x1) == 1;
+    }
+
+    private static final float ANGLE_MIN = -15.0F;
+    private static final float ANGLE_MAX = 15.0F;
+    private static final int ANGLE_STEPS = 254;
+
+    private static int packAngle8Bits(float angle) { /// Konwersja 1 kąta [-15, 15] -> 8 bitów (0..254)
+        float clamped = Math.max(ANGLE_MIN, Math.min(ANGLE_MAX, angle));
+        return Math.round(((clamped - ANGLE_MIN) / (ANGLE_MAX - ANGLE_MIN)) * ANGLE_STEPS) & 0xFF;
+    }
+
+    private static float unpackAngle8Bits(int packedByte) { /// Konwersja 8 bitów (0..254) -> kąt [-15, 15]
+        int val = Math.min(ANGLE_STEPS, packedByte & 0xFF);
+        return ANGLE_MIN + (val / (float) ANGLE_STEPS) * (ANGLE_MAX - ANGLE_MIN);
+    }
+
+    private static int packAngle16Bits(float angle) { /// pakowanie kąta na 16 bitów -> zawsze w [0, 360]
+        float normalized = ((angle % 360.0F) + 360.0F) % 360.0F;
+        return Math.round((normalized / 360.0F) * 65535.0F) & 0xFFFF;
+    }
+
+    private static float unpackAngle16Bits(int packedShort) { /// konwersja 16 bitów [0..65535] -> kąt [0, 360]
+        return ((packedShort & 0xFFFF) / 65535.0F) * 360.0F;
+    }
+
+    private static float unpackAngle16BitsMinus(int packedShort) { /// konwersja 16 bitów [0..65535] -> kąt [-180, 180]
+        float angle = unpackAngle16Bits(packedShort);
+        return (angle >= 180.0F) ? (angle - 360.0F) : angle;
+    }
+
+    protected float getRemoteYaw(){
+        return unpackAngle16Bits(dataTracker.getInt(17) >>> 16);
+    }
+
+    protected float getRemotePitch(){
+        return unpackAngle16BitsMinus(dataTracker.getInt(17));
+    }
+
+    protected float getRemoteGunnerYaw(){
+        return unpackAngle16Bits(dataTracker.getInt(18) >>> 16);
+    }
+
+    protected float getRemoteRoll(){
+        return unpackAngle16BitsMinus(dataTracker.getInt(18) >>> 16);
+    }
+
+    protected float getRemoteGunnerPitch(){
+        return unpackAngle16BitsMinus(dataTracker.getInt(18));
+    }
+
+    protected float getRemoteWheelsYaw(){
+        return unpackAngle8Bits(dataTracker.getInt(19) >>> 24);
+    }
+
+    protected float getRemoteFlapsYaw(){
+        return unpackAngle8Bits(dataTracker.getInt(19) >>> 16);
+    }
+
+    protected float getRemoteFlapsPitchLeft(){
+        return unpackAngle8Bits(dataTracker.getInt(19) >>> 8);
+    }
+
+    protected float getRemoteFlapsPitchRight(){
+        return unpackAngle8Bits(dataTracker.getInt(19));
     }
 
     /// Remote zmienne do interpolacji --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1034,7 +1128,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
     public void tickEffects(){}
 
-    public void checkRemotePassExistence(){
+    public void checkRemotePassExistenceAndSnapY(){ /// Odpalane tylko w 1 ticku remote
         PlayerEntity remotePassP = world.getPlayer(remotePassName);
         if(remotePassP != null){
             remotePassP.setVehicle(this);
@@ -1044,6 +1138,15 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
                 remotePassE.setVehicle(this);
             }
         }
+        /// Snap odpalam zawsze bo przy przelogowaniu onRemoteGround w pierwszym ticku jest jeszcze false
+        double minY = y - standingEyeHeight;
+        double nearestStep = Math.round(minY * 16.0D) / 16.0D;
+        double diff = nearestStep - minY;
+        if (diff > 0.0D && diff <= 0.032D) {
+              clientY = nearestStep + standingEyeHeight;
+              holdServerY = true;
+              cachedServerY = y; /// ta niepoprawna wartość
+        }
     }
 
     public void calcucateRemoteTrigonometry(){}
@@ -1052,7 +1155,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         if(clientInterpolationSteps == 0 || isRemoteVehicleTypeNull()){return;}
 
         if(!remoteCheckedPassExistence){
-            checkRemotePassExistence();
+            checkRemotePassExistenceAndSnapY();
             remoteCheckedPassExistence = true;
         }
 
@@ -1082,7 +1185,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         remoteInterpX = x + (clientX - x) / (remoteDivisorPos);
         remoteInterpY = y + (clientY - y) / (remoteDivisorPos); // UŻYWAM 2.5D przy (updatePeriod = 2)
         remoteInterpZ = z + (clientZ - z) / (remoteDivisorPos);
-        remoteInterpYaw = getClientYaw();
+        remoteInterpYaw = getRemoteYaw();
         remoteInterpPitch = 0.0F;
 
         /// New logic
@@ -1120,7 +1223,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     }
 
     public void remoteTickPitch(){
-        remoteInterpPitch = getClientPitch();
+        remoteInterpPitch = getRemotePitch();
         pitch += (float) ((remoteInterpPitch - pitch) / remoteDivisorAngle);
     }
 

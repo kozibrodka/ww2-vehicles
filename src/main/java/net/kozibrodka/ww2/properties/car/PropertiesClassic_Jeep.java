@@ -30,7 +30,7 @@ public class PropertiesClassic_Jeep extends LandVehicle_properties {
         vehicleFuelAdd = 1000;
         numCargoSlots = 5;
         autoWidth = 1.8F;
-        autoHeight = 1.05F;
+        autoHeight = 1.05F; /// 1.05F
         playerXOffset = 25;
         playerYOffset = -16; //37
         playerZOffset = -50;
@@ -62,7 +62,7 @@ public class PropertiesClassic_Jeep extends LandVehicle_properties {
         ACCEL_BACKWARD_STOPPED = 0.002D;
         ACCEL_BACKWARD_FULL = 0.0005D;
         ACCEL_BRAKE = 0.04D;
-        FALL_SPEED = 0.06D;
+        FALL_SPEED = 0.06D; /// 0.08 - w Vanilla jest żekomo
         ROTATION_PITCH_DELTA_MAX = 10D;
         SPEED_MULT_WATER = 0.85D;
 //        SPEED_MULT_UNMOUNTED = 0.13D; //0.95

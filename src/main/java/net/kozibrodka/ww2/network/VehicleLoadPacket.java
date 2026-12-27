@@ -135,6 +135,8 @@ public class VehicleLoadPacket extends Packet implements ManagedPacket<VehicleLo
 
         //TODO syncTrackerOnSpawn -> wiele będzie można wyjebać stąd!!!
 
+        //TODO pakiet do wyjebania + nie sugeruj się za mocno bo nazwy pozmianiane w między czasie i niektóre są Server-SIde do Tracker Sent
+
         Entity vehicleEntity = ((ClientWorld)player.world).getEntity(this.entityId);
         /// TRUCK
         if(vehicleEntity instanceof EntityTruck truck){
@@ -142,7 +144,7 @@ public class VehicleLoadPacket extends Packet implements ManagedPacket<VehicleLo
             truck.setDataFromTruck(truck.automobile);
 //            truck.setOnGround(this.entityGround);
             truck.getDataTracker().set(29, this.entityHealth);
-            truck.setClientYaw(this.entityYaw);
+//            truck.get(this.entityYaw);
             truck.setBoundingBoxSpacing(truck.automobile.autoWidth, truck.automobile.autoHeight);
             truck.setPosition(truck.x, truck.y, truck.z);
             truck.engineType = this.engineType;
@@ -156,9 +158,9 @@ public class VehicleLoadPacket extends Packet implements ManagedPacket<VehicleLo
         if(vehicleEntity instanceof EntityTank tank){
             tank.automobile = mod_Vehicles.getTankType(this.typeName);
             tank.setDataFromTank(tank.automobile);
-            tank.setOnGround(this.entityGround);
+//            tank.setRemoteOnGround();
             tank.getDataTracker().set(29, this.entityHealth);
-            tank.setClientYaw(this.entityYaw);
+//            tank.setClientYaw(this.entityYaw);
             tank.setBoundingBoxSpacing(tank.automobile.autoWidth, tank.automobile.autoHeight);
             tank.setPosition(tank.x, tank.y, tank.z);
             tank.gunYaw = this.cannonYaw;
@@ -176,7 +178,7 @@ public class VehicleLoadPacket extends Packet implements ManagedPacket<VehicleLo
         if(vehicleEntity instanceof EntityCannon cannon){
             cannon.cannonType = mod_Vehicles.getCannonType(this.typeName);
             cannon.setDataFromCannon(cannon.cannonType);
-            cannon.setOnGround(this.entityGround);
+//            cannon.setRemoteOnGround();
             cannon.getDataTracker().set(29, this.entityHealth);
             cannon.setBoundingBoxSpacing(cannon.cannonType.artWidth, cannon.cannonType.artHeight);
             cannon.setPosition(cannon.x, cannon.y, cannon.z);

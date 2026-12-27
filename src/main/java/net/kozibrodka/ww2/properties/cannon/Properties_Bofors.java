@@ -34,7 +34,7 @@ public class Properties_Bofors extends Cannon_properties {
 
         MAX_HEALTH = 100;
         artWidth = 2.0F;
-        artHeight = 2.0F;
+        artHeight = 2.10F; /// 2.0F OG
         playerXOffset = 0; ///6
         playerYOffset = -106; /// -1
         playerZOffset = -50;

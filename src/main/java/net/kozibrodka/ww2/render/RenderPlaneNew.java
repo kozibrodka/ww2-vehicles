@@ -25,9 +25,9 @@ public class RenderPlaneNew extends EntityRenderer {
 //        GL11.glPopMatrix();
 //    }
 
-    public void doRenderPlane(EntityPlaneNew plane, double d, double d1, double d2,
-                              float f, float f1)
-    {
+    public void doRenderPlane(EntityPlaneNew plane, double d, double d1, double d2, float f, float f1) {
+        if(plane.planeType == null){return;}
+
         GL11.glPushMatrix();
         float fV = plane.prevPitch + (plane.pitch - plane.prevPitch) * f1;
         GL11.glTranslatef((float)d, (float)d1, (float)d2);

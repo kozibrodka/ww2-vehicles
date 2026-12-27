@@ -97,17 +97,17 @@ public class PassSeatLoadPacket extends Packet implements ManagedPacket<PassSeat
             passSeat.mother = (EntityVehicle) ((ClientWorld)player.world).getEntity(this.motherId);
             if(passSeat.mother == null){return;}
 
-            PassengerSeatData passData = ((EntityTruck)passSeat.mother).automobile.passengerSeats[this.seatNr];
-            setPropsFromType(passSeat, passData);
-
-            PlayerEntity jokeyPl = player.world.getPlayer(this.playerPass);
-            if(jokeyPl != null){
-                jokeyPl.setVehicle(passSeat);
-            }
-            Entity jokeyLiv = ((ClientWorld)player.world).getEntity(this.passId);
-            if(jokeyLiv != null){
-                jokeyLiv.setVehicle(passSeat);
-            }
+//            PassengerSeatData passData = ((EntityTruck)passSeat.mother).automobile.passengerSeats[this.seatNr];
+//            setPropsFromType(passSeat, passData);
+//
+//            PlayerEntity jokeyPl = player.world.getPlayer(this.playerPass);
+//            if(jokeyPl != null){
+//                jokeyPl.setVehicle(passSeat);
+//            }
+//            Entity jokeyLiv = ((ClientWorld)player.world).getEntity(this.passId);
+//            if(jokeyLiv != null){
+//                jokeyLiv.setVehicle(passSeat);
+//            }
         }
     }
 

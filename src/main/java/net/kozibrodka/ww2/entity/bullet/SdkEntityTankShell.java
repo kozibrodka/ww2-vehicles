@@ -76,7 +76,7 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
         Vec3d tipOffset = tank.getModelPointTurret(localTipX, localTipY, pivotZ);
 
         // 2. Kierunek lotu pocisku (sam wektor lufy bez offsetu pivotu)
-        Vec3d dir = tank.getModelDirectionTurret(tank.cosGP, tank.sinGP, 0.0);
+        Vec3d dir = tank.getModelDirectionTurret(-tank.cosGP, -tank.sinGP, 0.0);
 
         double horizontalDistance = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
         float bulletYaw   = (float) Math.toDegrees(Math.atan2(dir.z, dir.x)) - 90.0F;
@@ -143,7 +143,7 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
         Vec3d tipOffset = cannon.getModelPointTurret(localTipX, localTipY, localTipZ);
 
         // 2. Czysty kierunek lotu pocisku (bez offsetu lufy i bez pivotu)
-        Vec3d dir = cannon.getModelDirectionTurret(cannon.cosGP, cannon.sinGP, 0.0);
+        Vec3d dir = cannon.getModelDirectionTurret(-cannon.cosGP, -cannon.sinGP, 0.0);
 
         double horizontalDistance = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
         float bulletYaw   = (float) Math.toDegrees(Math.atan2(dir.z, dir.x)) - 90.0F;

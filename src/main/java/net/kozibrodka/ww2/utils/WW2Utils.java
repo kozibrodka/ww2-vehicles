@@ -1,24 +1,45 @@
 package net.kozibrodka.ww2.utils;
 
+import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.sdk_api.utils.VehEnum;
+import net.kozibrodka.ww2.network.PassengerEnterPacket;
+import net.kozibrodka.ww2.network.PassengerLivingEnterPacket;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.modificationstation.stationapi.api.network.packet.PacketHelper;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class WW2Utils {
 
+
+    public static void broadcastEntityMounted(Entity entityVehicle, Entity entityPassenger){
+        if(!SdkEnvTool.isEnvServ()){return;}
+        if(entityVehicle == null || entityPassenger == null){return;}
+
+        if(entityPassenger instanceof PlayerEntity playerPass){
+            PacketHelper.sendToAllTracking(entityVehicle, new PassengerEnterPacket(entityVehicle.id, playerPass.name));
+        }else{
+            PacketHelper.sendToAllTracking(entityVehicle, new PassengerLivingEnterPacket(entityVehicle.id, entityPassenger.id));
+        }
+
+
+
+    }
+
+
     public static int countCharInRecipeList(String[] recipelist, char target) {
         int totalCount = 0;
 
-        // 1. Sprawdź, czy tablica w ogóle istnieje
         if (recipelist == null) {
             return 0;
         }
 
         // 2. Przejdź pętlą przez każdy tekst (przepis) w tablicy
         for (String recipe : recipelist) {
-            // 3. Zabezpiecz kod na wypadek, gdyby komórka tablicy była pusta (null)
+
             if (recipe != null) {
                 // 4. Przejdź przez każdy znak w danym przepisie
                 for (int i = 0; i < recipe.length(); i++) {

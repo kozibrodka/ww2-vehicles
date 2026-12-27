@@ -9,9 +9,11 @@ import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.properties.CannonType;
 import net.minecraft.block.Block;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
+import net.modificationstation.stationapi.api.network.packet.MessagePacket;
 import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
 import net.modificationstation.stationapi.api.server.entity.HasTrackingParameters;
 import net.modificationstation.stationapi.api.util.Identifier;
@@ -115,10 +117,18 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon {
             broadcastEventOverHeat();
             overHeat = 80;
         }
+        ///
+        if(onGround && lastOnGround){ /// stabilizacja onGround - aby było TRUE cały czas na ziemi (bez migania true-false zjebanego)
+            velocityY -= 0.001D;
+        }
+        lastOnGround = onGround;
+        ///
         if(!onGround) {
             velocityY -= 0.0245D;
         }
+        tickDataTracking();
     }
+
 
     private float normalizeAngle360(float angle) {
         angle %= 360.0F;
@@ -198,6 +208,7 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon {
         nbttagcompound.putString("Type", cannonType.name);
         nbttagcompound.putFloat("GunYaw", gunYaw);
         nbttagcompound.putFloat("GunPitch", gunPitch);
+        nbttagcompound.putInt("Shell", currentShellE.ordinal());
     }
 
     @Override
@@ -210,6 +221,7 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon {
         super.readNbt(nbttagcompound);
         gunYaw = nbttagcompound.getFloat("GunYaw");
         gunPitch = nbttagcompound.getFloat("GunPitch");
+        currentShellE = ShellEnum.values()[nbttagcompound.getInt("Shell")];
         barrelRecoil = new float[cannonType.numBarrels];
     }
 
@@ -363,59 +375,63 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon {
 
     @Override
     protected void initDataTracker() {
-        dataTracker.startTracking(16, (byte) 0); //onGround
-        dataTracker.startTracking(29, 0); //HEALTH
+        super.initDataTracker();
+        dataTracker.startTracking(18, 0); /// GunnerYaw/Roll, GunnerPitch
     }
 
-    private int field_9394_d;
-    private double field_9393_e;
-    private double field_9392_f;
-    private double field_9391_g;
-    private double field_9390_h;
-    private double field_9389_i;
-    private double field_9388_j;
-    private double field_9387_k;
-    private double field_9386_l;
-
-    /// CLIENT TICK
-    public void remoteTick(){
-//        if(field_9394_d > 0) { //todo interpolotaion stuff
-//            double var9 = x + (field_9393_e - x) / (double)field_9394_d;
-//            double d5 = y + (field_9392_f - y) / (double)field_9394_d;
-//            double d9 = z + (field_9391_g - z) / (double)field_9394_d;
-//
-//            double d12;
-//            for(d12 = field_9390_h - (double)yaw; d12 < -180.0D; d12 += 360.0D) {
-//            }
-//
-//            while(d12 >= 180.0D) {
-//                d12 -= 360.0D;
-//            }
-//
-//            yaw = (float)((double)yaw + d12 / (double)field_9394_d);
-//            pitch = (float)((double)pitch + (field_9389_i - (double)pitch) / (double)field_9394_d);
-//            --field_9394_d;
-//            setPosition(var9, d5, d9);
-//            setRotation(yaw, pitch);
-//        }
-    }
-
-    //GROUND
-    public boolean getOnGround()
-    {
-        return (dataTracker.getByte(16) & 1) != 0;
-    }
-    public void setOnGround(boolean flag)
-    {
-        if(flag)
-        {
-            dataTracker.set(16, (byte) 1);
-        } else
-        {
-            dataTracker.set(16, (byte) 0);
+    @Override
+    public void tickDataTracking(){
+        super.tickDataTracking();
+        if(passenger != null) {
+            dataTracker.set(18, packRemoteFullAngles(passenger.yaw, passenger.pitch));
         }
     }
 
+    @Override
+    public boolean isRemoteVehicleTypeNull(){
+        return  cannonType == null;
+    }
+
+    @Override
+    public void remoteTickExtra(){
+        if(passenger != null && !(passenger instanceof PlayerEntity remotePlPass && SdkToolsRender.isPlayerClient(remotePlPass))){
+            passenger.yaw = getRemoteGunnerYaw();
+            passenger.pitch = getRemoteGunnerPitch();
+        }
+        tickTurret();
+    }
+
+    @Override
+    public void readFromMessage(MessagePacket message) {
+        /// String []
+        if (message.strings != null && message.strings.length > 1) {
+            /// Type and box position
+            String remoteCannonType = message.strings[1];
+            cannonType = mod_Vehicles.getCannonType(remoteCannonType);
+            setDataFromCannon(cannonType);
+            standingEyeHeight = cannonType.artHeight/2F;
+            setBoundingBoxSpacing(cannonType.artWidth, cannonType.artHeight);
+            setPosition(this.x, this.y, this.z);
+            /// Passenger (player)
+            remotePassName = message.strings[2];
+            /// Data
+            barrelRecoil = new float[cannonType.numBarrels];
+        }
+
+        if (message.ints != null && message.ints.length > 5) {
+            /// Passenger (entity)
+            remotePassID = message.ints[5];
+            /// Data
+            engineType = message.ints[6];
+            camoIndex = message.ints[7];
+        }
+
+        if(message.floats != null && message.floats.length > 0){
+            /// Cannon Angles
+            gunYaw = message.floats[0];
+            gunPitch = message.floats[1];
+        }
+    }
 
     @Override
     public Identifier getHandlerIdentifier() {

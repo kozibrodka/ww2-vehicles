@@ -7,6 +7,7 @@ import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.network.PassSeatLoadPacket;
 import net.kozibrodka.ww2.network.PassengerEnterPacket;
 import net.kozibrodka.ww2.properties.PassengerSeatData;
+import net.kozibrodka.ww2.utils.WW2Utils;
 import net.minecraft.block.material.PassableMaterial;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -303,9 +304,7 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
             if(mother instanceof EntityTruck truck){
                 truck.occupySeatsWithPupils(entityplayer);
             }
-            if(SdkEnvTool.isEnvServ()) {
-                PacketHelper.sendToAllTracking(this, new PassengerEnterPacket(this.id, entityplayer.name));
-            }
+            WW2Utils.broadcastEntityMounted(this, entityplayer);
         }
         return true;
     }

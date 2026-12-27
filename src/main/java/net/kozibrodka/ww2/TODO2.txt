@@ -4,14 +4,19 @@ usuń implelemnts te Interfejsy potem. (ww2TANK itd.)
 
 
 *** GEOMETRIA OD box.minY - zamiast od Y !!!!!!!!!!!
-//todo next piątek:
-- pierwszy "preset" interpolazji pozycji ogarnięty, przejdź do Yaw (zagadka data-track) oraz Pitch.
-- packetData spawn wstępnie działa - gracz zasiada za kierownicą
-- preset Enum nazwy Default/HighPing - reszta to jakieś tam experimentale.
-* remote Ticka chciałbym wjebać do Vehicle z podTickami dla Tanka, Plane. żeby modyfikacje interpelacji były łatwe in future.
-//todo sobota:
-^^ to na górze w miare zrobione.
-- wstępnie aby każdy pojazd na bazowej interpelacji można załadować na serwie + potem dodać extra. zarówno Dane SpawnPacket oraz Data-Tracker + interpolacja
+
+//todo niedziela:
+- przetestować na serwie czy działają animacje.
+- Przerabianie modeli starych samolotów potem wyjebać ostatnie /16, potem modelY.
+- Ładowanie PassSeats na serwerze
+- Plane missing "propellerSpeed" for Remote effectsTick --->>> wariant z dodaniem do ROLL, sprytnie spakować do ROLL (z wyższą rozdzielczością)
+- Coś Rocketsy same się rozbijają na Plane... czemu?
+- *** WYSIADANIE do kurwy nędzy... to zablokowywanie się....
+- (ShellFactory.java:45) - > particlesy w klasie servera - EntityAA shell - super.tick i dodać tylko wykrywanie ekspozji dodatkowo, zostawić "vanilla" shell pozatym
+- SDK_API NIE MA particle "lava" - zastanowić się co tam można zupdatować w SDK_API ?? od razu by wszystko było... (interface WW2PLANE, emergencyExit, packet bity, **Kule WIELKOŚĆ - to ważne imo)
+
+
+old sobota
 ** nie zapomnij o passangerSeat
 *** jak to ogarne to raczej geometria minY - aby móc w ogóle rozpocząć potem dostosowanie passSeats dokładnie... (co z propellerXYZ) ???? - //fixme najlepiej by było model przerobić starych samolotów. - w miare łatwe?
 

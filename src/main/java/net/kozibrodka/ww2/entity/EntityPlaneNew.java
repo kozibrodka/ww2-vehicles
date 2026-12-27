@@ -3,9 +3,11 @@ package net.kozibrodka.ww2.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
+import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.entity.bullet.BombEnum;
 import net.kozibrodka.ww2.entity.bullet.RocketEnum;
+import net.kozibrodka.ww2.entity.bullet.ShellEnum;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.properties.PlaneTypeNew;
@@ -19,41 +21,38 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
-import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
+import net.modificationstation.stationapi.api.network.packet.MessagePacket;
+import net.modificationstation.stationapi.api.server.entity.HasTrackingParameters;
 import net.modificationstation.stationapi.api.util.Identifier;
+import net.modificationstation.stationapi.api.util.TriState;
 import net.modificationstation.stationapi.api.util.math.Vec3d;
 
-
+@HasTrackingParameters(trackingDistance = 160, updatePeriod = 2, sendVelocity = TriState.TRUE)
 public class EntityPlaneNew extends EntityVehicle implements WW2Plane
 //        WW2Plane
 {
+    //TODO no WW2PLANE interface
+    //TODO Klasa nie została jeszcze WYCZYSZCZONA , maxMaxy.... toRadians... ETC.
 
     public EntityPlaneNew(World world)
     {
-        super(world); //TODO wyczyść zbędne
+        super(world);
         boatRockDirection = 1;
-        blocksSameBlockSpawning = true;  //prevententityfromspawn
-        ignoreFrustumCull = true; //ignoreFrustumCheck
         gunAircraft = new ItemStack(ww2Parts.itemGunAircraft);
         gunRocketAircraft = new ItemStack(ww2Parts.itemGunAircraftRocket);
         gunRocketAircraftPanzer = new ItemStack(ww2Parts.itemGunAircraftRocketPanzer);
         lastCollidedEntity = null;
-        prevMotionX = 0.0D;
-        prevMotionY = 0.0D;
-        prevMotionZ = 0.0D;
     }
 
     public EntityPlaneNew(World world, double d, double d1, double d2)
     {
-        this(world);
-//        standingEyeHeight = height / 2.0F - 0.17F;
-        setPosition(d, d1 + (double)standingEyeHeight, d2); /// ?
-        velocityX = 0.0D;
-        velocityY = 0.0D;
-        velocityZ = 0.0D;
-        prevX = d;
-        prevY = d1;
-        prevZ = d2;
+        super(world, d, d1, d2);
+//        this(world);
+////        standingEyeHeight = height / 2.0F - 0.17F;
+//        setPosition(d, d1 + (double)standingEyeHeight, d2); /// ?
+//        prevX = d;
+//        prevY = d1;
+//        prevZ = d2;
     }
 
     public EntityPlaneNew(World world, double d, double d1, double d2,
@@ -65,9 +64,6 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
         setBoundingBoxSpacing(planeType.planeWidth, planeType.planeHeight);
         standingEyeHeight = height/2.0F;
         setPosition(d, d1 + (double)standingEyeHeight, d2);
-        velocityX = 0.0D;
-        velocityY = 0.0D;
-        velocityZ = 0.0D;
         yaw = entityplayer.yaw - 90F;
         prevX = d;
         prevY = d1;
@@ -106,29 +102,10 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
     @Override
     public Box getCollisionAgainstShape(Entity entity)
     {
+        /// DO MODYFIKACJI NA PEWNO
         return entity.boundingBox;
     }
 
-
-    public void spawnParticles(String s, int i, boolean flag)
-    { //todo nadpisuje particlesy bo inna logika - co w standingEye height update?
-        for(int j = 0; j < i; j++)
-        {
-            double d = (x + random.nextDouble() * 1.5D) - 0.75D;
-            double d1 = ((y + random.nextDouble() - 0.5D)) + 0.25D;
-            double d2 = (z + random.nextDouble() - 0.5D);
-            double d3 = flag ? random.nextDouble() - 0.5D : 0.0D;
-            double d4 = flag ? random.nextDouble() - 0.5D : 0.0D;
-            double d5 = flag ? random.nextDouble() - 0.5D : 0.0D;
-            if(Math.random() < 0.75D)
-            {
-                world.addParticle(s, d, d1, d2, d3, d4, d5);
-            } else
-            {
-                world.addParticle(s, d, d1, d2, d3, d4, d5);
-            }
-        }
-    }
 
     public void hurtAnimation(int damage)
     {
@@ -160,6 +137,9 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
             super.createVehicleExplosion();
 //            world.createExplosion(null, x, y, z, 5F * (float)Math.sqrt(velocityX * velocityX + velocityY * velocityY + velocityZ * velocityZ));
 //            spawnParticles("explode", 64, true);
+            if(world.isRemote){
+                return;
+            }
             for(int l = (int)x - 3; l < (int)x + 3; l++)
             {
                 for(int i1 = (int)y - 2; i1 < (int)y + 2; i1++)
@@ -184,16 +164,6 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
         markDead();
     }
 
-    public double getSpeed()
-    {
-        return Math.sqrt(velocityX * velocityX + velocityZ * velocityZ);
-    }
-
-    public double getPrevSpeed()
-    {
-        return Math.sqrt(prevMotionX * prevMotionX + prevMotionZ * prevMotionZ);
-    }
-
     public void handleControls(double propD){
         /// CONTROLS
         if(health < 0)return;
@@ -211,7 +181,7 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
             flapsPitchRight += 3F;
         }
         if(clientFORWARD){
-            if(vehicleFuel > 0 || world.isRemote)
+            if(isFueled || world.isRemote)
             {
                 propellerSpeed += 0.01D * (planeType.acceleration + (double)(engineType / 2));
                 vehicleFuel--;
@@ -221,14 +191,14 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
             propellerSpeed -= 0.02D * (planeType.decceleration + (double)(engineType / 4));
         }
         if(clientLEFT){
-            if(vehicleFuel > 0) {
+            if(isFueled) {
                 velocityYaw -= (float) (((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - propD) * planeType.turnLeftModifier) / 20D) * Math.cos((rotationRoll * 3.141593F) / 180F));
                 velocityPitch -= (float) (((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - propD) * planeType.turnLeftModifier) / 20D) * Math.sin((rotationRoll * 3.141593F) / 180F));
                 flapsYaw += 3F;
             }
         }
         if(clientRIGHT){
-            if(vehicleFuel > 0) {
+            if(isFueled) {
                 velocityYaw += (float) (((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - propD) * planeType.turnRightModifier) / 20D) * Math.cos((rotationRoll * 3.141593F) / 180F));
                 velocityPitch += (float) (((((double) (((planeType.maxPropSpeed + (float) engineType) - planeType.takeOffSpeed) * 2.0F) - propD) * planeType.turnRightModifier) / 20D) * Math.sin((rotationRoll * 3.141593F) / 180F));
                 flapsYaw -= 3F;
@@ -284,12 +254,17 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
     public void tick()
     {
         super.tick();
-        fallDistance = 0.0F;
+        if(world.isRemote){
+            remoteTick();
+            return;
+        }
+        fallDistance = 0.0F; /// usunąć być może?? -> żenby w onLanding było
+        isFueled = vehicleFuel > 0;
         hurtAnimationTick();
         prevX = x;
         prevY = y;
         prevZ = z;
-        if(!world.isRemote && passenger != null){
+        if(passenger != null){
             double propD = propellerSpeed - (double) planeType.takeOffSpeed;
             if(propD < 0.0D)
             {
@@ -319,62 +294,16 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
         {
             propellerSpeed = planeType.maxPropSpeed + (float)engineType;
         }
-        if(propellerSpeed > 0.0D && propellerSpeed < 1.0D && soundPosition == 0 && vehicleFuel > 0)
-        {
-            world.playSound(this, planeType.startSound, 0.5F, 1.0F); //oryg 1.0F
-            soundPosition = planeType.startSoundLength;
-        }
-        if(propellerSpeed > 1.0D && soundPosition == 0 && vehicleFuel > 0)
-        {
-            world.playSound(this, planeType.propSound, 0.5F, 1.0F); //oryg 1.0F
-            soundPosition = planeType.propSoundLength;
-        }
-        if(soundPosition > 0) {soundPosition--;}
 
-
-//        if(world.isRemote)
-//        {
-//            if(field_9394_d > 0)
-//            {
-//                double d10 = x + (field_9393_e - x) / (double)field_9394_d;
-//                double d14 = y + (field_9392_f - y) / (double)field_9394_d;
-//                double d17 = z + (field_9391_g - z) / (double)field_9394_d;
-//                double d20;
-//                for(d20 = field_9390_h - (double)yaw; d20 < -180D; d20 += 360D) { }
-//                for(; d20 >= 180D; d20 -= 360D) { }
-//                yaw += d20 / (double)field_9394_d;
-//                pitch += (field_9389_i - (double)pitch) / (double)field_9394_d;
-//                field_9394_d--;
-//                setPosition(d10, d14, d17);
-//                setRotation(yaw, pitch);
-//            } else
-//            {
-//                double d11 = x + velocityX;
-//                double d15 = y + velocityY;
-//                double d18 = z + velocityZ;
-//                setPosition(d11, d15, d18);
-//                if(onGround)
-//                {
-//                    velocityX *= 0.5D;
-//                    velocityY *= 0.5D;
-//                    velocityZ *= 0.5D;
-//                }
-//                velocityX *= 0.99000000953674316D;
-//                velocityY *= 0.94999998807907104D;
-//                velocityZ *= 0.99000000953674316D;
-//            }
-//            return;
-//        }
         calculateTrigonometryRoll();
 
-        particleTick(); /// Particle Logic
         fuelTick(); /// Fuel logic
         if((planeType.MAX_HEALTH-health) > (4.5 * planeType.MAX_HEALTH) / 5 && random.nextInt(30) == 0) //samoniszczenie
         {
             damage(this, 1);
         }
         if(passenger != null && (passenger instanceof LivingEntity) && !(passenger instanceof PlayerEntity))
-        { /// A co za logika do kurwy nędzy... Pilot nie gracz???
+        { /// A co za logika do kurwy nędzy... Pilot nie gracz??? //TODO co to właśnie jest
             double d12 = (propellerSpeed + (double)engineType) - (double) planeType.takeOffSpeed;
             if(d12 < 0.0D)
             {
@@ -439,7 +368,7 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
         {
             propellerSpeed -= 0.005D * planeType.decceleration; /// Spowalnianie bezwładnie bez kierowcy
         }
-        double d13 = getSpeed() * 0.9D + propellerSpeed;
+        double d13 = getSpeedXZ() * 0.9D + propellerSpeed;
         if(d13 < 0.0D)
         {
             d13 = 0.0D;
@@ -450,7 +379,7 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
         if(onGround && passenger == null)
         {
             velocityX = 0.0D;
-            velocityY = 0.0D;
+//            velocityY = 0.0D; //PODEJRZENIE MOJE +++ usunięte psuje onGround (miganie)
             velocityZ = 0.0D;
             if (!planeType.sloped) {
                 pitch *= 0.8F;
@@ -478,11 +407,17 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
         rotationRoll += velocityRoll;
         setRotation(yaw, pitch);
 
+
+        if(onGround && lastOnGround){ /// stabilizacja onGround - aby było TRUE cały czas na ziemi (bez migania true-false zjebanego)
+            velocityY -= 0.001D;
+        }
+        lastOnGround = onGround;
+
         /// Handling Collision
         updateEntityCollisionList();
 
         /// Jakiś ala RAMMING SYSTEM dla Plane ---
-        if(passenger != null && getPrevSpeed() - getSpeed() > COLLISION_MIN)
+        if(passenger != null && getPrevSpeedXZ() - getSpeedXZ() > COLLISION_MIN)
         {
             if(lastCollidedEntity != null && !(lastCollidedEntity instanceof ItemEntity))
             {
@@ -515,6 +450,13 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
         if(mod_Vehicles.ww2Glass.dev_donfig.debugCarPitch){
             devDebugTick();
         }
+        ///
+        if(SdkEnvTool.isEnvClient()){
+            tickEffects(); /// Particles + Driving Sound
+        }
+        ///
+        tickDataTracking();  /// Server Data-Tracker send
+        ///
     }
 
     public void devDebugTick(){
@@ -550,13 +492,15 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
                 propellerSpeed -= 0.01D * planeType.decceleration;
             }
         }
-        if(vehicleFuel > 0 && passenger != null)
+        if(isFueled && passenger != null)
         {
             vehicleFuel--;
         }
     }
 
-    public void particleTick(){
+    @Override
+    public void tickEffects(){
+        /// PARTICLE
         int particleAmmount = 0;
         if(propellerSpeed > 0.0D && propellerSpeed < 0.20000000000000001D)
         {
@@ -574,22 +518,97 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
         if(health < (0.5 * planeType.MAX_HEALTH) / 5) {
             addCriticalHealthParticles(particleAmmount);
         }
+        /// SOUND
+        if(propellerSpeed > 0.0D && propellerSpeed < 1.0D && soundPosition == 0 && isFueled)
+        {
+            world.playSound(this, planeType.startSound, 0.5F, 1.0F); //oryg 1.0F
+            soundPosition = planeType.startSoundLength;
+        }
+        if(propellerSpeed > 1.0D && soundPosition == 0 && isFueled)
+        {
+            world.playSound(this, planeType.propSound, 0.5F, 1.0F); //oryg 1.0F
+            soundPosition = planeType.propSoundLength;
+        }
+        if(soundPosition > 0) {soundPosition--;}
     }
 
-    public void addPropellerHealthParticles(int healthFactor, double particleX, double particleY, double particleZ){
-        for(int k = 0; k < healthFactor; k++)
+    public void particleTick(){
+
+    }
+
+    public void spawnParticles(String s, int i, boolean flag)
+    { //TODO - dlatego tu ładnie wygląda bo SDK_API nie ma particle LAVA LOLLL
+        for(int j = 0; j < i; j++)
         {
-            if(health < planeType.MAX_HEALTH / 5)
+            double d = (x + random.nextDouble() * 1.5D) - 0.75D;
+            double d1 = ((y + random.nextDouble() - 0.5D)) + 0.25D;
+            double d2 = (z + random.nextDouble() - 0.5D);
+            double d3 = flag ? random.nextDouble() - 0.5D : 0.0D;
+            double d4 = flag ? random.nextDouble() - 0.5D : 0.0D;
+            double d5 = flag ? random.nextDouble() - 0.5D : 0.0D;
+            if(Math.random() < 0.75D)
             {
-                world.addParticle("largesmoke", particleX, particleY, particleZ, velocityX, velocityY, velocityZ);
+                world.addParticle(s, d, d1, d2, d3, d4, d5);
             } else
             {
-                world.addParticle("smoke", particleX, particleY, particleZ, velocityX, velocityY, velocityZ);
+                world.addParticle(s, d, d1, d2, d3, d4, d5);
             }
         }
     }
 
+    public void spawnPropellerParticles(String name, int healthFactor, double particleX, double particleY, double particleZ){
+        for(int k = 0; k < healthFactor; k++) {
+            SdkParticleFactory.addVanillaParticle(world, name, particleX, particleY, particleZ, velocityX, velocityY, velocityZ);
+        }
+    }
+
+    public void addPropellerHealthParticles(int healthFactor, double particleX, double particleY, double particleZ){
+//        if(random.nextInt(planeType.MAX_HEALTH) > health * 2) /// Particles
+//        {
+//                if(health < planeType.MAX_HEALTH/8)
+//                    spawnPropellerParticles("flame", 2, particleX, particleY, particleZ);
+//                if(health < planeType.MAX_HEALTH/4)
+//                    spawnPropellerParticles("largesmoke", 2, particleX, particleY, particleZ);
+////                    spawnParticles("largesmoke", 2, false);
+//                if(health < planeType.MAX_HEALTH)
+//                    spawnPropellerParticles("smoke", 4, particleX, particleY, particleZ);
+////                    spawnParticles("smoke", 4, false);
+//        }
+
+
+        for(int k = 0; k < healthFactor; k++)
+        {
+            if(health < planeType.MAX_HEALTH / 5)
+            {
+//                world.addParticle("largesmoke", particleX, particleY, particleZ, velocityX, velocityY, velocityZ);
+                SdkParticleFactory.addVanillaParticle(world, "largesmoke", particleX, particleY, particleZ, velocityX, velocityY, velocityZ);
+            } else
+            {
+//                world.addParticle("smoke", particleX, particleY, particleZ, velocityX, velocityY, velocityZ);
+                SdkParticleFactory.addVanillaParticle(world, "smoke", particleX, particleY, particleZ, velocityX, velocityY, velocityZ);
+            }
+//            if(health < planeType.MAX_HEALTH/8){
+//                SdkParticleFactory.addVanillaParticle(world, "flame", particleX, particleY, particleZ, velocityX, velocityY, velocityZ);
+////                spawnParticles("flame", 2, false);
+//            }
+
+        }
+
+//        if(health < (0.5 * planeType.MAX_HEALTH) / 5) {
+//            addCriticalHealthParticles(particleAmmount);
+//        }
+//
+//        if(random.nextInt(planeType.MAX_HEALTH) > health * 2){
+//            if(health < automobile.MAX_HEALTH/8)
+//                spawnParticles("flame", 2, false);
+//        }
+
+    }
+
     public void addCriticalHealthParticles(int healthFactor){
+//        spawnParticles("flame", healthFactor, velocityX, velocityY, velocityZ);
+
+
         for(int k = 0; k < healthFactor; k++)
         {
             double ad = (x + random.nextDouble() * 1.5D) - 0.75D;
@@ -597,7 +616,9 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
             double ad2 = (z + random.nextDouble() - 0.5D);
 
                 if(Math.random() < 0.2D) {
-                    world.addParticle("flame", ad, ad1, ad2, velocityX, velocityY, velocityZ);
+                    SdkParticleFactory.addVanillaParticle(world, "flame", ad, ad1, ad2, velocityX, velocityY, velocityZ);
+//                    world.addParticle("flame", ad, ad1, ad2, velocityX, velocityY, velocityZ);
+//                    spawnParticles("flame", 1, velocityX, velocityY, velocityZ);
                 }
         }
     }
@@ -627,8 +648,9 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
     protected void writeNbt(NbtCompound nbttagcompound)
     {
         super.writeNbt(nbttagcompound);
-        nbttagcompound.putFloat("RotationYaw", yaw);
         nbttagcompound.putString("Type", planeType.name);
+        nbttagcompound.putInt("Rocket0", currentRocketE.ordinal());
+        nbttagcompound.putInt("Bomb0", currentBombE.ordinal());
     }
 
     @Override
@@ -636,12 +658,12 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
     {
         planeType = mod_Vehicles.getPlaneTypeNew(nbttagcompound.getString("Type"));
         setDataFromPlane(planeType);
+        standingEyeHeight = planeType.planeHeight/2.0F;
         setBoundingBoxSpacing(planeType.planeWidth, planeType.planeHeight);
-        standingEyeHeight = height/2.0F;
         setPosition(x, y, z);
         super.readNbt(nbttagcompound);
-        yaw = nbttagcompound.getFloat("RotationYaw");
-
+        currentRocketE = RocketEnum.values()[nbttagcompound.getInt("Rocket0")];
+        currentBombE = BombEnum.values()[nbttagcompound.getInt("Bomb0")];
     }
 
     @Override
@@ -820,15 +842,6 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
     public int boatCurrentDamage;
     public int boatTimeSinceHit;
     public int boatRockDirection;
-//    private int field_9394_d;
-//    private double field_9393_e;
-//    private double field_9392_f;
-//    private double field_9391_g;
-//    private double field_9390_h;
-//    private double field_9389_i;
-//    private double field_9388_j;
-//    private double field_9387_k;
-//    private double field_9386_l;
     public double propellerSpeed;
     private final double EXPLOSION_MIN  = 0.4D;
     private final double COLLISION_MIN  = 0.2D;
@@ -839,7 +852,6 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
     public float flapsPitchRight;
     private int shootDelay;
     private int rocketDelay;
-//    public float rotationRoll;
     private int soundPosition;
     private int bombDelay;
     public float angle;
@@ -847,21 +859,28 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
     public ItemStack gunRocketAircraft;
     public ItemStack gunRocketAircraftPanzer;
     public boolean spawnedSeats;
-//    public EntityPassengerSeat seats[];
     private double motionG;
     public float velocityYaw;
     public float velocityPitch;
     public float velocityRoll;
     public PlaneTypeNew planeType;
-    public double prevMotionX;
-    public double prevMotionY;
-    public double prevMotionZ;
+
 
     /// CLIENT - SERVER Sync Logic -----------------------------------------------------------------------------------------------------------------------------
 
     @Override
     protected void initDataTracker()
     {
+        super.initDataTracker();
+        dataTracker.startTracking(18, 0); /// GunnerYaw/Roll, GunnerPitch
+        dataTracker.startTracking(19, 0); /// wheelsYaw, FlapsYaw, FlapsPitchLeft, FlapsPitchRight
+    }
+
+    @Override
+    public void tickDataTracking(){
+        super.tickDataTracking();
+        dataTracker.set(18, packRemoteFullAngles(rotationRoll, 0));
+        dataTracker.set(19, packRemoteNarrowAngles(0, flapsYaw, flapsPitchLeft, flapsPitchRight));
     }
 
     @Override
@@ -876,12 +895,56 @@ public class EntityPlaneNew extends EntityVehicle implements WW2Plane
         }
     }
 
-    /// BroadCastedEvents
+    @Override
+    public void readFromMessage(MessagePacket message) {
+        /// String []
+        if (message.strings != null && message.strings.length > 1) {
+            /// Type and box position
+            String remotePlaneType = message.strings[1];
+            planeType = mod_Vehicles.getPlaneTypeNew(remotePlaneType);
+            setDataFromPlane(planeType);
+            standingEyeHeight = planeType.planeHeight/2F;
+            setBoundingBoxSpacing(planeType.planeWidth, planeType.planeHeight);
+            setPosition(x, y, z);
+            /// Passenger (player)
+            remotePassName = message.strings[2];
+        }
 
-    public void broadcastEventExplode(){
-
+        if (message.ints != null && message.ints.length > 5) {
+            /// Passenger (entity)
+            remotePassID = message.ints[5];
+            /// Data
+            engineType = message.ints[6];
+            camoIndex = message.ints[7];
+        }
     }
 
+    /// INTERPOLATION
+
+    @Override
+    public boolean isRemoteVehicleTypeNull(){
+        return planeType == null;
+    }
+
+    @Override
+    public void calcucateRemoteTrigonometry(){
+        calculateTrigonometryRoll();
+    }
+
+    @Override
+    public void remoteTickExtra(){
+        float remoteInterpRoll = getRemoteRoll();
+        float remoteInterpFlapsYaw = getRemoteFlapsYaw();
+        float remoteInterpFlapsPitchLeft = getRemoteFlapsPitchLeft();
+        float remoteInterpFlapsPitchRight = getRemoteFlapsPitchRight();
+        rotationRoll += (float) ((remoteInterpRoll - rotationRoll) / remoteDivisorAngle);
+        flapsYaw += (float) ((remoteInterpFlapsYaw - flapsYaw) / remoteDivisorAngle);
+        flapsPitchLeft += (float) ((remoteInterpFlapsPitchLeft - flapsPitchLeft) / remoteDivisorAngle);
+        flapsPitchRight += (float) ((remoteInterpFlapsPitchRight - flapsPitchRight) / remoteDivisorAngle);
+        hurtAnimationTick();
+    }
+
+    /// BroadCastedEvents
 
     @Override
     public void broadcastEventReload(Enum<?> type) {
