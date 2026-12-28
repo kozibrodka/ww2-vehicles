@@ -44,6 +44,15 @@ public class ModelClassic_DevFokker extends ModelPlaneNew
         propellerModels[2][0].addBox(0.0F, -7F, -1F, 2, 5, 2, 0.0F);
         propellerModels[2][1].addBox(0.0F, -7F, -1F, 2, 5, 2, 0.0F);
         propellerModels[2][2].addBox(0.0F, -7F, -1F, 2, 5, 2, 0.0F);
+        propellerModels[0][0].setRotationPoint(-29, 0, 0);
+        propellerModels[0][1].setRotationPoint(-29, 0, 0);
+        propellerModels[0][2].setRotationPoint(-29, 0, 0);
+        propellerModels[1][0].setRotationPoint(-29, 0, 30);
+        propellerModels[1][1].setRotationPoint(-29, 0, 30);
+        propellerModels[1][2].setRotationPoint(-29, 0, 30);
+        propellerModels[2][0].setRotationPoint(-29, 0, -30);
+        propellerModels[2][1].setRotationPoint(-29, 0, -30);
+        propellerModels[2][2].setRotationPoint(-29, 0, -30);
         ///
 
         yawFlapModel = new ModelRendererTurbo[1];

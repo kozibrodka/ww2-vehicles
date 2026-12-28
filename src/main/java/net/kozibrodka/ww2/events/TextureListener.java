@@ -111,10 +111,10 @@ public class TextureListener {
             ww2Parts.advancedMetalCockpit.setTexture(Identifier.of(MOD_ID, "item/part/AdvancedMetalCockpit"));
             ww2Parts.passengerBay.setTexture(Identifier.of(MOD_ID, "item/part/PassengerBay"));
             ww2Parts.metalPropeller.setTexture(Identifier.of(MOD_ID, "item/part/MetalPropeller"));
-            ww2Parts.metalWingpPropv4.setTexture(Identifier.of(MOD_ID, "item/part/MetalWingProp"));
-            ww2Parts.metalWingpPropv6.setTexture(Identifier.of(MOD_ID, "item/part/MetalWingProp"));
-            ww2Parts.metalWingpPropv8.setTexture(Identifier.of(MOD_ID, "item/part/MetalWingProp"));
-            ww2Parts.metalWingpPropRot.setTexture(Identifier.of(MOD_ID, "item/part/MetalWingProp"));
+            ww2Parts.metalWingPropv4.setTexture(Identifier.of(MOD_ID, "item/part/MetalWingProp"));
+            ww2Parts.metalWingPropv6.setTexture(Identifier.of(MOD_ID, "item/part/MetalWingProp"));
+            ww2Parts.metalWingPropv8.setTexture(Identifier.of(MOD_ID, "item/part/MetalWingProp"));
+            ww2Parts.metalWingPropRot.setTexture(Identifier.of(MOD_ID, "item/part/MetalWingProp"));
             ww2Parts.vehicleSeat.setTexture(Identifier.of(MOD_ID, "item/part/vehicleseat"));
 
     }

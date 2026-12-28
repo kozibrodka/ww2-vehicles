@@ -7,8 +7,6 @@ import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.events.glasscfg.enums.InterpEnum;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.gui.InventoryVehicle;
-import net.kozibrodka.ww2.network.PassengerEnterPacket;
-import net.kozibrodka.ww2.network.PassengerLivingEnterPacket;
 import net.kozibrodka.ww2.properties.*;
 import net.kozibrodka.ww2.utils.WW2Utils;
 import net.minecraft.entity.Entity;
@@ -27,7 +25,6 @@ import net.minecraft.world.ClientWorld;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.gui.screen.container.GuiHelper;
 import net.modificationstation.stationapi.api.network.packet.MessagePacket;
-import net.modificationstation.stationapi.api.network.packet.PacketHelper;
 import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.Namespace;
@@ -409,10 +406,6 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         exitWithPupils(playerEntity);
     }
 
-    public void broadcastEventExit(){
-        world.broadcastEntityEvent(this, (byte)6);
-    }
-
     @Override
     public void inventoryKey(PlayerEntity playerEntity) {
         GuiHelper.openGUI(
@@ -427,6 +420,8 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public void bombKey() {}
     @Override
     public void rocketKey() {}
+    @Override
+    public void emergencyKey(PlayerEntity playerEntity) {}
     @Override
     public int getPercentHealth() {return 0;}
     @Override
@@ -490,6 +485,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public abstract void dropVehicleItemAndDissapear();
 
     public void checkAmmoBeforeBeingMounted() { /// for Ammo checks
+        //TODO imo wysyła jedynie przy świeżej ARMACIE, jak zapamiętała swój nabój to nie wyśle!
     }
 
     @Override
@@ -512,7 +508,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
             checkAmmoBeforeBeingMounted();
             entityplayer.setVehicle(this);
             occupySeatsWithPupils(entityplayer);
-            WW2Utils.broadcastEntityMounted(this, entityplayer);
+            SdkMountTool.broadcastEntityMounted(this, entityplayer);
         }
         return true;
     }
@@ -528,8 +524,10 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
         performHurtAnimation(amount);
         health -= finalDamage;
-        playHurtSound();
-        System.out.println(getTypeE() + "DAMAGED from: " + attacker + " DMG: " + finalDamage);
+        broadCastEventHurt();
+        if(mod_Vehicles.DEV_ENV){
+            System.out.println(getTypeE() + " DAMAGED from: " + attacker + " DMG: " + finalDamage);
+        }
 
         if (health <= 0) {
             killVehicle();
@@ -538,14 +536,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         return true;
     }
 
-    public void broadcastEventExplode(){world.broadcastEntityEvent(this, (byte)8);}
-
     public void performHurtAnimation(int damage){}
-
-    public void playHurtSound(){
-        world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        world.broadcastEntityEvent(this, (byte)7);
-    }
 
     public void killVehicle(){
         createVehicleExplosion();
@@ -580,7 +571,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         boolean flagW = isSubmergedInWater();
         SdkExplosion explosion = new SdkExplosion(world, null, x, y, z, power, true, false, "random.explode", flagW);
         explosion.setVolume(6.0F);
-        explosion.fireChance = fireLuck;
+        explosion.setFireChance(fireLuck);
         explosion.explodeA();
         explosion.explodeB(true);
         if(SdkEnvTool.isEnvClient()) {
@@ -600,7 +591,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         for(int j = 0; j < i; j++)
         {
             double d = (x + random.nextDouble() * (double)width * 1.5D) - (double)width * 0.75D;
-            double d1 = ((y + random.nextDouble() * (double)height) - (double)height * 0.5D) + this.height/2 + renderYHeight; //+1.5D
+            double d1 = ((boundingBox.minY + random.nextDouble() * (double)height) - (double)height * 0.5D) + this.height/2 + renderYHeight; //+1.5D
             double d2 = (z + random.nextDouble() * (double)width) - (double)width * 0.5D;
             double d3 = flag ? random.nextDouble() - 0.5D : 0.0D;
             double d4 = flag ? random.nextDouble() - 0.5D : 0.0D;
@@ -613,7 +604,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         for(int j = 0; j < i; j++)
         {
             double d = (x + random.nextDouble() * (double)width * 1.5D) - (double)width * 0.75D;
-            double d1 = ((y + random.nextDouble() * (double)height) - (double)height * 0.5D) + this.height/2 + renderYHeight; //+1.5D
+            double d1 = ((boundingBox.minY + random.nextDouble() * (double)height) - (double)height * 0.5D) + this.height/2 + renderYHeight; //+1.5D
             double d2 = (z + random.nextDouble() * (double)width) - (double)width * 0.5D;
             SdkParticleFactory.addVanillaParticle(world, s, d, d1, d2, veloX, veloY, veloZ);
         }
@@ -624,10 +615,6 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public abstract void checkAmmoPresence(); //TODO remove abstract
 
     public abstract int getAmmoID(Enum<?> type);
-
-    public abstract void broadcastEventReload(Enum<?> type);
-
-    public abstract void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal);
 
     public boolean doesAmmoFitVehicle(Enum<?> type){
         return true;
@@ -767,7 +754,29 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     }
 
     public Vec3d getModelPointRoll(double modelX, double modelY, double modelZ) {
+        /// Pivot obrotu modelu w świecie (względem spodu hitboxa minY)
+        double pivotY = standingEyeHeight + renderYHeight;
 
+        /// 1. Przesunięcie wejściowego modelY (liczonego od minY) względem osi obrotu modelu
+        double localY = modelY - pivotY;
+
+        /// 2. Obrót ROLL (wokół lokalnej osi X - przechylenie na skrzydła)
+        double dY = localY * cosR - modelZ * sinR;
+        double dZ = localY * sinR + modelZ * cosR;
+
+        /// 3. Obrót PITCH (wokół lokalnej osi Z - dziób góra/dół)
+        double afterPitchX = modelX * cosP - dY * sinP;
+        double afterPitchY = modelX * sinP + dY * cosP;
+
+        /// 4. Obrót YAW (wokół globalnej osi Y - kurs lewo/prawo) + powrót z pivotu do świata
+        double worldX = this.x + afterPitchX * cosY + dZ * sinY;
+        double worldY = boundingBox.minY + pivotY + afterPitchY;
+        double worldZ = this.z - afterPitchX * sinY + dZ * cosY;
+
+        return new Vec3d(worldX, worldY, worldZ);
+    }
+
+    public Vec3d getModelPointRoll_OLD(double modelX, double modelY, double modelZ) { /// dla liczenia od Y (nie od box.minY)
         /// 1. Obrót ROLL (wokół lokalnej osi X - przechylenie na skrzydła)
         double dY = modelY * cosR - modelZ * sinR;
         double dZ = modelY * sinR + modelZ * cosR;
@@ -791,7 +800,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
         /// 2. Obrót YAW (wokół globalnej osi Y - kurs lewo/prawo)
         double worldX = this.x + afterPitchX * cosY + modelZ * sinY;
-        double worldY = this.y + afterPitchY;
+        double worldY = boundingBox.minY + afterPitchY;
         double worldZ = this.z - afterPitchX * sinY + modelZ * cosY;
 
         return new Vec3d(worldX, worldY, worldZ);
@@ -808,7 +817,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
         /// 3. Obrót z kadłubem czołgu (yaw)
         double worldX = this.x + sX2 * cosY + sZ1 * sinY;
-        double worldY = this.y + sY2; //TODO modelPoint
+        double worldY = boundingBox.minY + sY2;
         double worldZ = this.z - sX2 * sinY + sZ1 * cosY;
 
         return new Vec3d(worldX, worldY, worldZ);
@@ -929,7 +938,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
                     if (seats[j].passenger == null) {
                         entitywolf.setVehicle(seats[j]);
                         entitywolf.setSitting(true);
-                        WW2Utils.broadcastEntityMounted(this, entitywolf);
+                        SdkMountTool.broadcastEntityMounted(seats[j], entitywolf);
                         seatFound  = true;
                         break;
                     }
@@ -1038,6 +1047,13 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         return (packAngle16Bits(angle1) << 16) | (packAngle16Bits(angle2));
     }
 
+    public static int packRemateFullAndNarrowAngles(float angle360, float angle30) {
+        int packed360 = packAngle16Bits(angle360); /// full (0..65535)
+        int packed30 = packAngle8BitsZero(angle30); /// [0, 30]
+
+        return (packed360 << 16) | packed30;
+    }
+
     protected int getRemoteHealth() {
         return (dataTracker.getInt(16) >>> 17) & 0x7FFF;
     }
@@ -1062,6 +1078,16 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     private static float unpackAngle8Bits(int packedByte) { /// Konwersja 8 bitów (0..254) -> kąt [-15, 15]
         int val = Math.min(ANGLE_STEPS, packedByte & 0xFF);
         return ANGLE_MIN + (val / (float) ANGLE_STEPS) * (ANGLE_MAX - ANGLE_MIN);
+    }
+
+    private static int packAngle8BitsZero(float angle) { /// Konwersja 1 kąta [0, 30] -> 8 bitów (0..254)
+        float clamped30 = Math.max(0.0F, Math.min(30.0F, angle));
+        return Math.round((clamped30 / 30.0F) * 65535.0F) & 0xFFFF;
+    }
+
+    protected float unpackAngle8BitsZero(int packedByte) { /// [0, 30]
+        int packed30 = packedByte & 0xFFFF;
+        return (packed30 / 65535.0F) * 30.0F;
     }
 
     private static int packAngle16Bits(float angle) { /// pakowanie kąta na 16 bitów -> zawsze w [0, 360]
@@ -1092,6 +1118,10 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
     protected float getRemoteRoll(){
         return unpackAngle16BitsMinus(dataTracker.getInt(18) >>> 16);
+    }
+
+    protected float getRemotePropellerSpeed(){
+        return unpackAngle8BitsZero(dataTracker.getInt(18));
     }
 
     protected float getRemoteGunnerPitch(){
@@ -1230,4 +1260,47 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public void remoteTickExtra(){
 
     }
+
+    /// BROADCAST ENTITY EVENTS --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    @Override
+    @Environment(EnvType.CLIENT)
+    public void processServerEntityStatus(byte status) {
+        if (status == 4) { /// EXIT
+            passenger = null;
+        } else if (status == 5){ /// EXPLOSION
+            createVehicleExplosion();
+        } else if (status == 6){ /// HURT SOUND
+            world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+        } else if (status == 7){ /// HEAL SOUND 1
+
+        } else if (status == 8){ /// HEAL SOUND 2
+
+        } else if (status == 9){ /// HEAL SOUND 3
+
+        } else if (status == -10){
+
+        } else {
+            super.processServerEntityStatus(status);
+        }
+        /// od 10 niech same klasy sobie obsługują
+    }
+
+    public void broadcastEventExit(){
+        world.broadcastEntityEvent(this, (byte)4);
+    }
+
+    public void broadcastEventExplode(){
+        world.broadcastEntityEvent(this, (byte)5);
+    }
+
+    public void broadCastEventHurt(){
+        world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+        world.broadcastEntityEvent(this, (byte)6);
+    }
+
+    public abstract void broadcastEventReload(Enum<?> type);
+
+    public abstract void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal);
+
 }

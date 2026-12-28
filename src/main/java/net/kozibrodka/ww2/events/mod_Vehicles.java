@@ -77,12 +77,14 @@ public class mod_Vehicles {
     public static Item vehicle_Tiger1;
     public static Item vehicle_Tiger2;
 
+    public static boolean DEV_ENV;
+
 
 
     @EventListener
     public void registerItems(ItemRegistryEvent event) {
 
-        boolean DEV_ENV = FabricLoader.getInstance().isDevelopmentEnvironment();
+        DEV_ENV = FabricLoader.getInstance().isDevelopmentEnvironment();
 
         if(DEV_ENV){
             Thread timerFix = new Thread(() -> {

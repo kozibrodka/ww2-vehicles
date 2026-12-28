@@ -21,7 +21,7 @@ import net.modificationstation.stationapi.api.util.TriState;
 import net.modificationstation.stationapi.api.util.math.Vec3d;
 
 @HasTrackingParameters(trackingDistance = 160, updatePeriod = 2, sendVelocity = TriState.TRUE)
-public class EntityCannon extends EntityVehicle implements WW2Cannon {
+public class EntityCannon extends EntityVehicle {
 
     public float[] barrelRecoil;
     public CannonType cannonType;
@@ -252,6 +252,8 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon {
     public void checkAmmoBeforeBeingMounted() {
         if(currentShellE.ordinal() == 0){
             currentShellE = getFirstAmmo(currentShellE);
+        }
+        if(currentShellE.ordinal() != 0){
             broadcastEventAmmoChange(currentShellE, currentShellE.ordinal());
         }
     }
@@ -295,16 +297,6 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon {
     }
 
     @Override
-    public void broadcastEventReload(Enum<?> type) {
-
-    }
-
-    @Override
-    public void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal) {
-
-    }
-
-    @Override
     public void bombKey() {
         fireCannon();
     }
@@ -338,6 +330,8 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon {
         world.broadcastEntityEvent(this, (byte)(numer + 10));
     }
 
+
+
     public void broadcastEventEmptySound(){
         world.playSound(this, "ww2:tnkfireempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         world.broadcastEntityEvent(this, (byte)14);
@@ -349,25 +343,26 @@ public class EntityCannon extends EntityVehicle implements WW2Cannon {
     }
 
     @Override
+    public void broadcastEventReload(Enum<?> type) {
+        world.broadcastEntityEvent(this, (byte)16);
+    }
+
+    @Override
+    public void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal) {
+        world.broadcastEntityEvent(this, (byte)(ammoOrdinal + 10));
+    }
+
+    @Override
     @Environment(EnvType.CLIENT)
     public void processServerEntityStatus(byte status) {
-        if (status == 6) {
-            passenger = null;
-        } else if (status == 7) {
-            world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        } else if (status == 8) {
-            createVehicleExplosion();
-        } else if (status == 9){
-            world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        } else if (status >= 10 && status < 14) { //todo to powinno byc na koncu...
-//            currentShell = EntityTank.ShellType.values()[status - 10];
+        if (status >= 10 && status < 14) {
+            currentShellE = ShellEnum.values()[status - 10];
         }else if (status == 14) {
             world.playSound(this, "ww2:tnkfireempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         }else if (status == 15) {
-            world.playSound(this, "ww2:gunempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+            world.playSound(x, y, z, "random.fizz", 4F, (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F);
         }else if (status == 16) {
-            //  System.out.println("healing sound");
-//            world.playSound(this, "sdk:wrench", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+            world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         }else{
             super.processServerEntityStatus(status);
         }

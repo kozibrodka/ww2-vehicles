@@ -35,9 +35,9 @@ public class LandVehicleType {
         numBulletSlots = klasa.numBulletSlots;
         numShellSlots = klasa.numShellSlots;
 
-        playerXOffset = -klasa.playerXOffset/100.0D; /// Przód(x), Prawo(y) = wartość na plus
-        playerYOffset = klasa.playerYOffset/100.0D;
-        playerZOffset = -klasa.playerZOffset/100.0D;
+        playerXOffset = klasa.playerXOffset; /// Przód(x), Prawo(y) = wartość na plus
+        playerYOffset = klasa.playerYOffset;
+        playerZOffset = klasa.playerZOffset;
 
         numPassengers = klasa.numPassengers;
         passengerSeats = klasa.passengerSeats;
@@ -49,13 +49,13 @@ public class LandVehicleType {
         specialWeapon = klasa.specialWeapon;
         vehEnum = klasa.vehEnum;
 
-        barrelLength = -klasa.barrelLength/100.0D; /// -
-        barrelPivotXOffset = -klasa.barrelPivotXOffset/100.0D; /// Przód(x), Prawo(y) = wartość na plus   /// Z modelu można przekopiować łatwo
-        barrelPivotYOffset = klasa.barrelPivotYOffset/100.0D;
-        barrelPivotZOffset = -klasa.barrelPivotZOffset/100.0D;
-        barrelX = -klasa.barrelX/100.0D; /// Przód(x), Prawo(y) = wartość na plus
-        barrelY = klasa.barrelY/100.0D;
-        barrelZ = -klasa.barrelZ/100.0D;
+        barrelLength = klasa.barrelLength; ///
+        barrelPivotXOffset = klasa.barrelPivotXOffset; /// Przód(x), Prawo(y) = wartość na plus   /// Z modelu można przekopiować łatwo
+        barrelPivotYOffset = klasa.barrelPivotYOffset;
+        barrelPivotZOffset = klasa.barrelPivotZOffset;
+        mgBarrelX = klasa.mgBarrelX ; /// Przód(x), Prawo(y) = wartość na plus
+        mgBarrelY = klasa.mgBarrelY ;
+        mgBarrelZ = klasa.mgBarrelZ ;
         gunYawMin = klasa.gunYawMin;
         gunYawMax = klasa.gunYawMax;
         topViewLimit = klasa.topViewLimit;
@@ -154,9 +154,9 @@ public class LandVehicleType {
     public double barrelPivotXOffset ;  /// Z modelu można przekopiować łatwo
     public double barrelPivotYOffset ;
     public double barrelPivotZOffset ;
-    public double barrelX;
-    public double barrelY;
-    public double barrelZ;
+    public double mgBarrelX;
+    public double mgBarrelY;
+    public double mgBarrelZ;
     public float gunYawMin;
     public float gunYawMax;
     public float topViewLimit;

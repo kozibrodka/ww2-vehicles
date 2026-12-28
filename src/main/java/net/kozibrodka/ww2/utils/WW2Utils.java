@@ -2,8 +2,6 @@ package net.kozibrodka.ww2.utils;
 
 import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.sdk_api.utils.VehEnum;
-import net.kozibrodka.ww2.network.PassengerEnterPacket;
-import net.kozibrodka.ww2.network.PassengerLivingEnterPacket;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -13,21 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class WW2Utils {
-
-
-    public static void broadcastEntityMounted(Entity entityVehicle, Entity entityPassenger){
-        if(!SdkEnvTool.isEnvServ()){return;}
-        if(entityVehicle == null || entityPassenger == null){return;}
-
-        if(entityPassenger instanceof PlayerEntity playerPass){
-            PacketHelper.sendToAllTracking(entityVehicle, new PassengerEnterPacket(entityVehicle.id, playerPass.name));
-        }else{
-            PacketHelper.sendToAllTracking(entityVehicle, new PassengerLivingEnterPacket(entityVehicle.id, entityPassenger.id));
-        }
-
-
-
-    }
 
 
     public static int countCharInRecipeList(String[] recipelist, char target) {

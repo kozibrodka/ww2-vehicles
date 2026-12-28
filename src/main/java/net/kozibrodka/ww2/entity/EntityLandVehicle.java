@@ -1,14 +1,17 @@
 package net.kozibrodka.ww2.entity;
 
 import net.kozibrodka.sdk_api.utils.SdkEnvTool;
-import net.kozibrodka.sdk_api.utils.WW2Tank;
+import net.kozibrodka.sdk_api.utils.SdkVehicle;
+import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
+import net.kozibrodka.ww2.network.CarCrashPacket;
 import net.kozibrodka.ww2.properties.LandVehicleType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
+import net.modificationstation.stationapi.api.network.packet.PacketHelper;
 import net.modificationstation.stationapi.api.server.entity.HasTrackingParameters;
 import net.modificationstation.stationapi.api.util.TriState;
 import net.modificationstation.stationapi.api.util.math.MathHelper;
@@ -282,7 +285,7 @@ public abstract class EntityLandVehicle extends EntityVehicle{
             {
                 if(automobile.COLLISION_FLIGHT_ENTITY)
                 {
-                    if(lastCollidedEntity instanceof WW2Tank){
+                    if(lastCollidedEntity instanceof SdkVehicle panzer && panzer.getTypeE() == VehEnum.TANK){
                         if(!isCar){
                             lastCollidedEntity.addVelocity(prevMotionX/64, prevMotionY/64 + 0.1D, prevMotionZ/64);
                         }
@@ -346,7 +349,11 @@ public abstract class EntityLandVehicle extends EntityVehicle{
     public void tickTurret(){};
 
     /// KOMENDY NIEAKTYWNE
-    public void sendPlayerCrash(PlayerEntity player, double x, double y, double z){}
+    public void sendPlayerCrash(PlayerEntity player, double x, double y, double z){
+        if(SdkEnvTool.isEnvServ()) {
+            PacketHelper.sendTo(player, new CarCrashPacket(x,y,z));
+        }
+    }
 
     /// Tick Dodatkowe --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 

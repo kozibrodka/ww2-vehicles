@@ -14,13 +14,13 @@ public class Plane_properties {
     public double[] barrelX;
     public double[] barrelY;
     public double[] barrelZ;
-    public int bombXOffset;
-    public int bombYOffset;
-    public int bombZOffset;
+    public double bombXOffset;
+    public double bombYOffset;
+    public double bombZOffset;
     public int numPropellers;
-    public int[] propellerX;
-    public int[] propellerY;
-    public int[] propellerZ;
+    public double[] propellerX;
+    public double[] propellerY;
+    public double[] propellerZ;
     public String longName;
     public String name;
     public String texture;
@@ -45,9 +45,9 @@ public class Plane_properties {
     public int numBombSlots;
     public int numRocketSlots;
     public String bombSound;
-    public int playerYOffset;
-    public int playerXOffset;
-    public int playerZOffset;
+    public double playerYOffset;
+    public double playerXOffset;
+    public double playerZOffset;
     public int numPassengers;
     public PassengerSeatData passengerSeats[];
     public int planeFuelAdd;
@@ -69,16 +69,54 @@ public class Plane_properties {
     public ItemStack[] recipeItem = new ItemStack[8];
     public String[] recipelist = new String[3];
 
-//    recipelist[0] = "SSWMS";
-//    recipelist[1] = "TBCEP";
-//    recipelist[2] = "SSWMS";
-//    recipeItem[0] = new ItemStack(Item.DYE, 1, XXX); /// "S" | symbol-dye
-//    recipeItem[1] = new ItemStack(ww2Parts.XXXXX); /// "W" | wing
-//    recipeItem[2] = new ItemStack(ww2Parts.XXXXX); /// "M" | machine-gun
-//    recipeItem[3] = new ItemStack(ww2Parts.XXXXX); /// "T" | tail
-//    recipeItem[4] = new ItemStack(ww2Parts.XXXXX); /// "B" | bomb-bay
-//    recipeItem[5] = new ItemStack(ww2Parts.XXXXX); /// "C" | cockpit
-//    recipeItem[6] = new ItemStack(ww2Parts.XXXXX); /// "E" | engine
-//    recipeItem[7] = new ItemStack(ww2Parts.XXXXX); /// "P" | propeller
+    protected void setRenderOffsets(float[] renderOffsets) {
+        renderXoffset = renderOffsets[0];
+        renderYoffset = renderOffsets[1];
+        renderZoffset = renderOffsets[2];
+    }
+
+    protected void setBombs(int[] bombOffsets) {
+        bombXOffset = bombOffsets[0] / -100.D; /// Przód(x), Prawo(z) = wartość na plus WSZĘDZIE
+        bombYOffset = bombOffsets[1] / 100.D;
+        bombZOffset = bombOffsets[2] / -100.D;
+    }
+
+    protected void setPlayerPos(int[] passOffsets) {
+        playerXOffset = passOffsets[0] / -100.D;
+        playerYOffset = passOffsets[1] / 100.D;
+        playerZOffset = passOffsets[2] / -100.D;
+    }
+
+    protected void setBarrels(int[]... barrels) {
+        numBarrels = barrels.length;
+        barrelX = new double[numBarrels];
+        barrelY = new double[numBarrels];
+        barrelZ = new double[numBarrels];
+        for (int i = 0; i < numBarrels; i++) {
+            barrelX[i] = barrels[i][0] / -100.0D;
+            barrelY[i] = barrels[i][1] / 100.0D;
+            barrelZ[i] = barrels[i][2] / -100.0D;
+        }
+    }
+
+    protected void setPropellers(int[]... propellers) {
+        numPropellers = propellers.length;
+        propellerX = new double[numPropellers];
+        propellerY = new double[numPropellers];
+        propellerZ = new double[numPropellers];
+        for (int i = 0; i < numPropellers; i++) {
+            propellerX[i] = propellers[i][0] / -100.0D;
+            propellerY[i] = propellers[i][1] / 100.0D;
+            propellerZ[i] = propellers[i][2] / -100.0D;
+        }
+    }
+
+    protected static int[] tab(int x, int y, int z) {
+        return new int[] { x, y, z };
+    }
+
+    protected static float[] tab(float x, float y, float z) {
+        return new float[] { x, y, z };
+    }
 
 }

@@ -40,9 +40,13 @@ public class SdkEntityBulletAircraft extends SdkEntityBullet { //todo to może b
         vehicleDamage = sdkitemgun.panzerDamage;
         hsMultiplier = sdkitemgun.headshotMultiplier;
         spread = sdkitemgun.spread;
+        ricochetAngle = sdkitemgun.ricochetMaxAngle;
         itemGun = sdkitemgun;
         standingEyeHeight = 0.0F;
+        /// USUNIĘTA logika ustawiania kuli przed oczami gracza na postawie kątów... czyste kordy jedynie przychodzą.
+
         setPositionAndAnglesKeepPrevAngles(spawnX, spawnY, spawnZ, entity.yaw + addYaw, entity.pitch);
+        setBoundingBoxSpacing(sdkitemgun.bulletWidth, sdkitemgun.bulletHeight);
         setPosition(x, y, z);
 
         if (entity instanceof LivingEntity) {
@@ -102,8 +106,19 @@ public class SdkEntityBulletAircraft extends SdkEntityBullet { //todo to może b
         velocityX += d2;
         velocityY += d3;
         velocityZ += d4;
+        doFlash(true); /// Jednak jest potrzebne, to jedyne miejsce wywołania w całym API + konstruktor remote
     }
 
+    @Override
+    public void tick(){
+        if(timeInAir == 0  && mod_Vehicles.ww2Glass.dev_donfig.debugShellFreeze) { /// DEBUG for setting ShellPosParameters for Tanks. ^
+            velocityX = 0;
+            velocityY = 0;
+            velocityZ = 0;
+            return;
+        }
+        super.tick();
+    }
 
     @Override
     public Identifier getHandlerIdentifier() {

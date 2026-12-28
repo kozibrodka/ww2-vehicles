@@ -55,7 +55,7 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
         clientShootSound = tankType.cannonShootSound;
         clientExploSound = "random.explode";
         standingEyeHeight = 0.0F;
-        if(shellEnum == ShellEnum.HE){ //todo logika od dupy strony sie zrobila... - to jest poprawne podejście.
+        if(shellEnum == ShellEnum.HE){ //todo logika od dupy strony sie zrobila... - to jest poprawne podejście. - ale synchro z klientem leży, bo tych wartosci nie ma w tankType
             exploPower = 4.0F;
             penetration = 0.0F;
         }else if(shellEnum == ShellEnum.AP){
@@ -131,7 +131,7 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
 
         // Offset konkretnej lufy (np. działko wielolufowe / Flak / podwójna armata)
         double shellOffsetY = cannon.cannonType.shellYOffset[cannon.currentBarrel];
-        double shellOffsetZ = -cannon.cannonType.shellZOffset[cannon.currentBarrel]; /// minus tutaj bo tablica
+        double shellOffsetZ = cannon.cannonType.shellZOffset[cannon.currentBarrel];
 
         // Lokalny punkt wylotu lufy w układzie wieżyczki:
         // pivot + długość lufy (po cosGP/sinGP) + pionowy offset lufy obrócony na kołysce (-sinGP/cosGP)
@@ -266,7 +266,10 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
 
             if(owner == null){
                 owner = world.getPlayer(message.strings[2]);
+                if(owner == null){return;} ///FIXME tutaj był jedyny crash od Ownera.
             }
+
+            //FIXME po chuj tego ownera tu szukać, masz nazwe to wyślij bita jednego ala Enum (0,1) i chuj
 
             if(owner.vehicle instanceof SdkVehicle vehicleI){ // owner instanceof SdkVehicle ----> gdyby sam czołg był ownerem.
                 if(vehicleI.getTypeE() == VehEnum.TANK){
@@ -302,186 +305,6 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
         }
         super.tick();
     }
-
-//    @Override
-//    public void tick() {
-//        if(timeInAir == 0 && mod_Vehicles.ww2Glass.dev_donfig.debugShellFreeze) { /// DEBUG for setting ShellPosParameters for Tanks. ^
-//            velocityX = 0;
-//            velocityY = 0;
-//            velocityZ = 0;
-//            return;
-//        }
-//        baseTick();
-//        if (!serverSoundPlayed) {
-//            playServerSound(world);
-//            serverSoundPlayed = true;
-//        }
-//        if(y > 256 || timeInAir >= maxTimeAir || y < 0){ /// !world.isRemote && owner == null -> relog dead
-//            explode();
-//            return;
-//        }
-//        if(SdkEnvTool.isEnvClient())
-//        {
-//            addMoveParticle(timeInAir);
-//        }
-//        if (prevPitch == 0.0F && prevYaw == 0.0F) {
-//            float f = MathHelper.sqrt(velocityX * velocityX + velocityZ * velocityZ);
-//            prevYaw = yaw = (float) ((Math.atan2(velocityX, velocityZ) * 180D) / Math.PI);
-//            prevPitch = pitch = (float) ((Math.atan2(velocityY, f) * 180D) / Math.PI);
-//        }
-//        timeInAir++;
-//        Vec3d vecNc = Vec3d.createCached(x, y, z);
-//        Vec3d vecNc1 = Vec3d.createCached(x + velocityX, y + velocityY, z + velocityZ);
-//        HitResult nonColidableObjPos = world.raycast(vecNc, vecNc1, true);  /// {BEZ KOLIZJI - ON, LIQUID - ON}
-//
-//        Vec3d vec3d = Vec3d.createCached(x, y, z);
-//        Vec3d vec3d1 = Vec3d.createCached(x + velocityX, y + velocityY, z + velocityZ);
-////        HitResult movingobjectposition = world.raycast(vec3d, vec3d1);  /// {BEZ KOLIZJI - ON, LIQUID - OFF}
-////        HitResult movingobjectposition = world.raycast(vec3d, vec3d1, true);  /// {BEZ KOLIZJI - ON, LIQUID - ON}
-//        HitResult movingobjectposition = world.raycast(vec3d, vec3d1, false, true); /// {BEZ KOLIZJI - OFF, LIQUID - OFF}
-//
-//        vec3d = Vec3d.createCached(x, y, z);
-//        vec3d1 = Vec3d.createCached(x + velocityX, y + velocityY, z + velocityZ);
-//        if (movingobjectposition != null) {
-//            vec3d1 = Vec3d.createCached(movingobjectposition.pos.x, movingobjectposition.pos.y, movingobjectposition.pos.z);
-//        }
-//        Entity entity = null;
-//        List list = world.getEntities(this, boundingBox.stretch(velocityX, velocityY, velocityZ).expand(1.0D, 1.0D, 1.0D));
-//        double d = 0.0D;
-//        for (int j = 0; j < list.size(); j++) {
-//            Entity entity1 = (Entity) list.get(j);
-//            if (!entity1.isCollidable() || (entity1 == owner || owner != null && entity1 == owner.vehicle || owner != null && entity1 == owner.passenger) && timeInAir < 5) { //  || serverSpawned
-//                continue;
-//            }
-//            float f4 = 0.3F;
-//            Box axisalignedbb = entity1.boundingBox.expand(f4, f4, f4);
-//            HitResult movingobjectposition1 = axisalignedbb.raycast(vec3d, vec3d1);
-//            if (movingobjectposition1 == null) {
-//                continue;
-//            }
-//            double d1 = vec3d.distanceTo(movingobjectposition1.pos);
-//            if (d1 < d || d == 0.0D) {
-//                entity = entity1;
-//                d = d1;
-//            }
-//        }
-//        if (entity != null) {
-//            movingobjectposition = new HitResult(entity);
-//        }
-//        float fV = 1.0F; /// Prędkość  og 1.002557F; - rocket
-//        float fD = bulletDrop; /// Opad
-//        if(touchedWater){
-//            fV = 0.98F;
-//            fD = 0.025F;
-//        }
-//        /// ADVANCED HitResoult - LIQUID (still) + non-Colliding Block
-//        if(nonColidableObjPos != null){
-//            xTile = nonColidableObjPos.blockX;
-//            yTile = nonColidableObjPos.blockY;
-//            zTile = nonColidableObjPos.blockZ;
-//            int k = world.getBlockId(xTile, yTile, zTile);
-//            int kMeta = world.getBlockMeta(xTile, yTile, zTile);
-//            inTile = k;
-//            if (SdkMap.BREAK_NONCOLL_LIST.contains(inTile) && SdkGlass.sdk_apiGlass.bulletsDestroyGlass && !touchedWater) {
-//                if(SdkEnvTool.isEnvClient()){
-//                    destroyBlockClient(inTile, kMeta, 4.0F); // 8.0F też spoko
-//                }
-//                if(!world.isRemote) {
-//                    world.setBlock(xTile, yTile, zTile, 0);
-//                }
-//            }
-//            if(k == 9 && !touchedWater){ /// WODA still
-//                fV = 0.25F;
-//                fD = 0.03F;
-//                timeInAir += 35;
-//                playImpactSound(world, Material.WATER);
-//                touchedWater = true;
-//            }
-//            if(k == 11){ /// LAVA still
-//                world.playSound(this, "random.fizz", 0.5F, 1.0F / (random.nextFloat() * 0.1F + 0.95F));
-//                playImpactSound(world, Material.WATER);
-//                explode();
-//            }
-//        }
-//        /// BASIC HitResoult - Entity + Solid Block
-//        if (movingobjectposition != null) {
-//            int k = world.getBlockId(movingobjectposition.blockX, movingobjectposition.blockY, movingobjectposition.blockZ);
-//            int kMeta = world.getBlockMeta(movingobjectposition.blockX, movingobjectposition.blockY, movingobjectposition.blockZ);
-//            if (movingobjectposition.entity != null) {
-//                int l = (damage- ((timeInAir-1)/10)); /// Opad DMG z czasem
-//                int lV = (vehicleDamage- ((timeInAir-1)/10));
-//                if (movingobjectposition.entity instanceof LivingEntity) {
-//                    SdkTools.attackEntityIgnoreDelay((LivingEntity) movingobjectposition.entity, owner, l);
-//                    playImpactSound(world, Material.FIRE);
-//                } else {
-//                    if(movingobjectposition.entity instanceof SdkVehicle panzer)
-//                    {
-//                        if(penetration > panzer.getArmorFactor()){
-//                            movingobjectposition.entity.damage(this, l + lV); /// ADDICTIONAL DMG panzer
-//                            playImpactSound(world, Material.METAL);
-//                        }else{
-//                            playImpactSound(world, Material.AIR);
-//                        }
-//                    }else {
-//                        movingobjectposition.entity.damage(owner, l);
-//                        playImpactSound(world, Material.STONE);
-//                    }
-//                }
-//                noImpSound = true;
-//            }
-//            playImpactSound(world, Block.BLOCKS[inTile].material);
-//            explode();
-//        }
-//        x += velocityX;
-//        y += velocityY;
-//        z += velocityZ;
-//        float f1 = MathHelper.sqrt(velocityX * velocityX + velocityZ * velocityZ);
-//        yaw = (float) ((Math.atan2(velocityX, velocityZ) * 180D) / Math.PI);
-//        for (pitch = (float) ((Math.atan2(velocityY, f1) * 180D) / Math.PI); pitch - prevPitch < -180F; prevPitch -= 360F) {
-//        }
-//        for (; pitch - prevPitch >= 180F; prevPitch += 360F) {
-//        }
-//        for (; yaw - prevYaw < -180F; prevYaw -= 360F) {
-//        }
-//        for (; yaw - prevYaw >= 180F; prevYaw += 360F) {
-//        }
-//        pitch = prevPitch + (pitch - prevPitch) * 0.2F;
-//        yaw = prevYaw + (yaw - prevYaw) * 0.2F;
-//        if (checkWaterCollisions()) {
-//            for (int i1 = 0; i1 < 4; i1++) {
-//                float f6 = 0.25F;
-//                world.addParticle("bubble", x - velocityX * (double) f6, y - velocityY * (double) f6, z - velocityZ * (double) f6, velocityX, velocityY, velocityZ);
-//            }
-//            fV = 0.25F;
-//            fD = 0.03F;
-//            timeInAir += 50;
-//        }
-//        velocityX *= fV;
-//        velocityY *= fV;
-//        velocityZ *= fV;
-//        velocityY -= fD;
-//        setPosition(x, y, z);
-//    }
-
-//    @Override
-//    @Environment(EnvType.CLIENT)
-//    public void processServerEntityStatus(byte status) {
-//        if(status == 11){
-////            explode();
-//        }else{
-////            super.processServerEntityStatus(status);
-//        }
-//    }
-
-//    public String getServerExploSound(){
-//        return "random.explode";
-//    }
-//
-//    @Override
-//    public void playServerSound(World world) {
-//        world.playSound(this, "ww2:tankshell", 4.0F, 1.0F / (random.nextFloat() * 0.1F + 0.95F));
-//    }
-
 
 
 }

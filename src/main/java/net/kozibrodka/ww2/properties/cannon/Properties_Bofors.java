@@ -22,25 +22,43 @@ public class Properties_Bofors extends Cannon_properties {
         shootSound = "ww2:aafire";
         overheatSound = "planes:barreload";
         isAntiAircraft = true;
-        numBarrels = 1;
-        barrelLength = 294;
-        barrelPivotXOffset = -38;
-        barrelPivotYOffset = -38;
-        barrelPivotZOffset = 25;
-        shellYOffset = new double[numBarrels];
-        shellZOffset = new double[numBarrels];
-        shellYOffset[0] = -13  /100.0D;
-        shellZOffset[0] = 0    /100.0D;
+//        numBarrels = 1;
+//        barrelLength = 294;
+//        barrelPivotXOffset = -38;
+//        barrelPivotYOffset = -38;
+//        barrelPivotZOffset = 25;
+//        shellYOffset = new double[numBarrels];
+//        shellZOffset = new double[numBarrels];
+//        shellYOffset[0] = -13  /100.0D;
+//        shellZOffset[0] = 0    /100.0D;
 
         MAX_HEALTH = 100;
         artWidth = 2.0F;
         artHeight = 2.10F; /// 2.0F OG
-        playerXOffset = 0; ///6
-        playerYOffset = -106; /// -1
-        playerZOffset = -50;
+//        playerXOffset = 0; ///6
+//        playerYOffset = -106; /// -1
+//        playerZOffset = -50;
         numCargoSlots = 5;
         numBulletSlots = 5;
         numShellSlots = 5;
+
+        setShellOffsets( // (y, z)
+                tab(-13, 0)
+        );
+
+        setPlayerPos( // (x, y, z)
+                tab(0, -1, -50)
+        );
+
+        setCannonPos( // (x, y, z, lenght)
+                tab(-38, 67, 25, 294)
+        );
+
+        setRenderOffsets( // (x, y, z) - float
+                tab(0F, -artHeight/2.0F, 0F)
+        );
+
+
 
         topViewLimit = 90.0F;
         bottomViewLimit = 0;

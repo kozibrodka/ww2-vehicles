@@ -18,8 +18,6 @@ public class PacketListener {
     public void registerPacket(PacketRegisterEvent event) {
         Registry.register(PacketTypeRegistry.INSTANCE, MOD_ID.id("vehicleLoad"), VehicleLoadPacket.TYPE);
         Registry.register(PacketTypeRegistry.INSTANCE, MOD_ID.id("passSeatLoad"), PassSeatLoadPacket.TYPE);
-        Registry.register(PacketTypeRegistry.INSTANCE, MOD_ID.id("passEnter"), PassengerEnterPacket.TYPE);
-        Registry.register(PacketTypeRegistry.INSTANCE, MOD_ID.id("passLivingEnter"), PassengerLivingEnterPacket.TYPE);
         Registry.register(PacketTypeRegistry.INSTANCE, MOD_ID.id("carCrash"), CarCrashPacket.TYPE);
         Registry.register(PacketTypeRegistry.INSTANCE, MOD_ID.id("antiExitStuck"), ExitAntiStuckPacket.TYPE);
 

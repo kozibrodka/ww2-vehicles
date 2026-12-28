@@ -31,9 +31,13 @@ public class PropertiesClassic_Jeep extends LandVehicle_properties {
         numCargoSlots = 5;
         autoWidth = 1.8F;
         autoHeight = 1.05F; /// 1.05F
-        playerXOffset = 25;
-        playerYOffset = -16; //37
-        playerZOffset = -50;
+//        playerXOffset = 25;
+//        playerYOffset = -16; //37
+//        playerZOffset = -50;
+
+        setPlayerPos( // (x, y, z)
+                tab(25, 37, -50)
+        );
 
 //        playerXOffset = 4; ///stare wartosci
 //        playerYOffset = 6;
@@ -41,9 +45,9 @@ public class PropertiesClassic_Jeep extends LandVehicle_properties {
 
         numPassengers = 3;
         passengerSeats = new PassengerSeatData[numPassengers];
-        passengerSeats[0] = new PassengerSeatData(0,25, 37, 50, SeatEnum.LAND_VEHICLE); /// Przód(x), Prawo(z) = wartość na plus
-        passengerSeats[1] = new PassengerSeatData(1,-69, 37, -50, SeatEnum.LAND_VEHICLE);
-        passengerSeats[2] = new PassengerSeatData(2, -69, 37, 50, SeatEnum.LAND_VEHICLE);
+        passengerSeats[0] = new PassengerSeatData(0,25, 90, 50, SeatEnum.LAND_VEHICLE); /// Przód(x), Prawo(z) = wartość na plus
+        passengerSeats[1] = new PassengerSeatData(1,-69, 90, -50, SeatEnum.LAND_VEHICLE);
+        passengerSeats[2] = new PassengerSeatData(2, -69, 90, 50, SeatEnum.LAND_VEHICLE);
 
 
 //        passengerSeats[0] = new PassengerSeatData(0,4D, 6D, 8D); /// Przód(x), Prawo(z) = wartość na plus

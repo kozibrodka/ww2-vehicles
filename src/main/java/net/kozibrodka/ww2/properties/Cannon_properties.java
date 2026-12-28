@@ -23,9 +23,9 @@ public class Cannon_properties {
     public int numBarrels;
     public boolean isAntiAircraft;
     public int MAX_HEALTH;
-    public int playerXOffset;
-    public int playerYOffset;
-    public int playerZOffset;
+    public double playerXOffset;
+    public double playerYOffset;
+    public double playerZOffset;
     public int numCargoSlots;
     public int numBulletSlots;
     public int numShellSlots;
@@ -46,10 +46,10 @@ public class Cannon_properties {
     public double shellYOffset[];
     public double shellZOffset[];
 
-    public int barrelLength;
-    public int barrelPivotXOffset ;  /// Z modelu można przekopiować łatwo
-    public int barrelPivotYOffset ;
-    public int barrelPivotZOffset ;
+    public double barrelLength;
+    public double barrelPivotXOffset ;  /// Z modelu można przekopiować łatwo
+    public double barrelPivotYOffset ;
+    public double barrelPivotZOffset ;
 
     public float renderXoffset;
     public float renderYoffset;
@@ -73,5 +73,50 @@ public class Cannon_properties {
 //    recipeItem[5] = new ItemStack(ww2Parts.largeEngine); /// "D" | symbol
 //    recipeItem[6] = new ItemStack(ww2Parts.largeEngine); /// "X" | wheel
 //    recipeItem[7] = new ItemStack(ww2Parts.largeEngine); /// "C" | track
+
+    protected void setShellOffsets(int[]... shellOffsets) {
+        numBarrels = shellOffsets.length;
+        shellYOffset = new double[numBarrels];
+        shellZOffset = new double[numBarrels];
+        for (int i = 0; i < numBarrels; i++) {
+            shellYOffset[i] = shellOffsets[i][0] /  100.0D;
+            shellZOffset[i] = shellOffsets[i][1] / -100.0D;
+        }
+    }
+
+    protected void setPlayerPos(int[] passOffsets) {
+        playerXOffset = passOffsets[0] / -100.D;
+        playerYOffset = passOffsets[1] /  100.D;
+        playerZOffset = passOffsets[2] / -100.D;
+    }
+
+    protected void setRenderOffsets(float[] renderOffsets) {
+        renderXoffset = renderOffsets[0];
+        renderYoffset = renderOffsets[1];
+        renderZoffset = renderOffsets[2];
+    }
+
+    protected void setCannonPos(int[] renderOffsets) {
+        barrelPivotXOffset = renderOffsets[0] / -100.D;
+        barrelPivotYOffset = renderOffsets[1] /  100.D;
+        barrelPivotZOffset = renderOffsets[2] / -100.D;
+        barrelLength = renderOffsets[3] / -100.D;
+    }
+
+    protected static int[] tab(int y, int z) {
+        return new int[] {y, z };
+    }
+
+    protected static int[] tab(int x, int y, int z) {
+        return new int[] { x, y, z };
+    }
+
+    protected static int[] tab(int x, int y, int z, int lenght) {
+        return new int[] { x, y, z, lenght};
+    }
+
+    protected static float[] tab(float x, float y, float z) {
+        return new float[] { x, y, z };
+    }
 
 }

@@ -42,39 +42,32 @@ public class PropertiesClassic_DevFokker extends Plane_properties {
 
         planeShootDelay = 4;
         planeRocketDelay = 8;
-        numBarrels = 2;
-        barrelX = new double[numBarrels];
-        barrelY = new double[numBarrels];
-        barrelZ = new double[numBarrels];
-        barrelX[0] = 300  /100.0D;
-        barrelY[0] = -56   /100.0D;
-        barrelZ[0] = 200    /100.0D;
-        barrelX[1] = 300  /100.0D;
-        barrelY[1] = -56   /100.0D;
-        barrelZ[1] = -200    /100.0D;
 
-        bombXOffset = 300;
-        bombYOffset = -200;
-        bombZOffset = 300;
 
-        numPropellers = 3; /// modelNew.propellerModels.length;
-        propellerX = new int[numPropellers];
-        propellerY = new int[numPropellers];
-        propellerZ = new int[numPropellers];
-        propellerX[0] = -29;  /// - wypycha w przód, + w tył. (classic_plane)
-        propellerY[0] = 0; // najbliżej -0.275F , po dzieleniu przez 16. -4
-        propellerZ[0] = 0; //og 0
-        propellerX[1] = -29;
-        propellerY[1] = 0;
-        propellerZ[1] = 30;
-        propellerX[2] = -29;
-        propellerY[2] = 0;
-        propellerZ[2] = -30;
+        setBarrels( // (x, y, z)
+                tab(300, -56,200),
+                tab(300, -56,-200)
+        );
 
-        //todo kwestia przesunięcia o renderOffset - raczej w kodzie jedynie dla Propellera - bo logika modelu Stara.
-        /// poza tym ustawić ręcznie wartośći od nowa - bo i tak są niedokładne bo nie robiłem Debuga z zatrzymaniem kul...
+        setBombs( // (x, y, z)
+                tab(300, -110, 300)
+        );
 
-        //todo tablice, init w PlaneTYpe żeby tutaj nie musiec tworzyć 3x. tutaj samo wypełnienie danych.
+        setPropellers( // (x, y, z)
+                tab(181, 63,0),
+                tab(181, 63,188),
+                tab(181, 63,-188)
+        );
+
+        setPlayerPos( // (x, y, z)
+                tab(-37, 28, 0)
+        );
+
+        setRenderOffsets( // (x, y, z) - float
+                tab(0F, -0.275F, 0F)
+        );
+
+
 
         planeBombDelay = 60; //999 ? po co?
 
@@ -101,15 +94,6 @@ public class PropertiesClassic_DevFokker extends Plane_properties {
         shootSound = "ww2:bullet";
         bombSound = "ww2:bomb";
 
-//        playerYOffset = -0.3D;
-        playerXOffset = -37; /// Przód(x), Prawo(z) = wartość na plus 6
-        playerYOffset = -62; // og 2,  dodałem 4 bo - .275F
-        playerZOffset = 0;
-
-        renderXoffset = 0F;
-//        renderYoffset = -0.09F;
-        renderYoffset = -0.275F; //TODO -0.275F przesunięcie (przy wysokości 1.8 i wcześniejszym eyeHeight == 0.625)
-        renderZoffset = 0F;
 
         recipelist[0] = "SSWMS";
         recipelist[1] = "T CEP";

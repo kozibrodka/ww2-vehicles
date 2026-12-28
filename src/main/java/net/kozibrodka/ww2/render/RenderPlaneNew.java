@@ -33,6 +33,9 @@ public class RenderPlaneNew extends EntityRenderer {
         GL11.glTranslatef((float)d, (float)d1, (float)d2);
         GL11.glRotatef(180F - f, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(-fV, 0.0F, 0.0F, 1.0F);
+
+        System.out.println("info " + plane.boatTimeSinceHit + "  " + plane.boatCurrentDamage);
+
         float f2 = (float)plane.boatTimeSinceHit - f1;
         float f3 = (float)plane.boatCurrentDamage - f1;
         if(f3 < 0.0F)

@@ -108,10 +108,10 @@ public class ww2Parts {
         advancedMetalCockpit =  new TemplateItem(Identifier.of(MOD_ID, "advancedMetalCockpit")).setTranslationKey(MOD_ID, "advancedMetalCockpit").setMaxCount(2);
         passengerBay =  new TemplateItem(Identifier.of(MOD_ID, "passengerBay")).setTranslationKey(MOD_ID, "passengerBay").setMaxCount(4);
         metalPropeller =  new TemplateItem(Identifier.of(MOD_ID, "metalPropeller")).setTranslationKey(MOD_ID, "metalPropeller").setMaxCount(4);
-        metalWingpPropv4 =  new TemplateItem(Identifier.of(MOD_ID, "metalWingpPropv4")).setTranslationKey(MOD_ID, "metalWingpPropv4").setMaxCount(8);
-        metalWingpPropv6 =  new TemplateItem(Identifier.of(MOD_ID, "metalWingpPropv6")).setTranslationKey(MOD_ID, "metalWingpPropv6").setMaxCount(8);
-        metalWingpPropv8 =  new TemplateItem(Identifier.of(MOD_ID, "metalWingpPropv8")).setTranslationKey(MOD_ID, "metalWingpPropv8").setMaxCount(8);
-        metalWingpPropRot =  new TemplateItem(Identifier.of(MOD_ID, "metalWingpPropRot")).setTranslationKey(MOD_ID, "metalWingpPropRot").setMaxCount(8);
+        metalWingPropv4 =  new TemplateItem(Identifier.of(MOD_ID, "metalWingpPropv4")).setTranslationKey(MOD_ID, "metalWingpPropv4").setMaxCount(8);
+        metalWingPropv6 =  new TemplateItem(Identifier.of(MOD_ID, "metalWingpPropv6")).setTranslationKey(MOD_ID, "metalWingpPropv6").setMaxCount(8);
+        metalWingPropv8 =  new TemplateItem(Identifier.of(MOD_ID, "metalWingpPropv8")).setTranslationKey(MOD_ID, "metalWingpPropv8").setMaxCount(8);
+        metalWingPropRot =  new TemplateItem(Identifier.of(MOD_ID, "metalWingpPropRot")).setTranslationKey(MOD_ID, "metalWingpPropRot").setMaxCount(8);
         vehicleSeat =  new TemplateItem(Identifier.of(MOD_ID, "vehicleSeat")).setTranslationKey(MOD_ID, "vehicleSeat").setMaxCount(8);
 
 
@@ -160,10 +160,10 @@ public class ww2Parts {
     public static Item piston;
     public static Item passengerBay;
     public static Item metalPropeller;
-    public static Item metalWingpPropv4;
-    public static Item metalWingpPropv6;
-    public static Item metalWingpPropv8;
-    public static Item metalWingpPropRot;
+    public static Item metalWingPropv4;
+    public static Item metalWingPropv6;
+    public static Item metalWingPropv8;
+    public static Item metalWingPropRot;
     public static Item vehicleSeat;
     public static Item redstoneCoil;
     public static Item denseredRedstoneCoil;

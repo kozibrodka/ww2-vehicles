@@ -8,7 +8,6 @@ import net.kozibrodka.ww2.entity.bullet.ShellEnum;
 import net.kozibrodka.ww2.entity.bullet.ShellFactory;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
-import net.kozibrodka.ww2.network.CarCrashPacket;
 import net.kozibrodka.ww2.properties.LandVehicleType;
 import net.kozibrodka.ww2.utils.WW2Utils;
 import net.minecraft.entity.Entity;
@@ -19,14 +18,13 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.network.packet.MessagePacket;
-import net.modificationstation.stationapi.api.network.packet.PacketHelper;
 import net.modificationstation.stationapi.api.server.entity.HasTrackingParameters;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.TriState;
 import net.modificationstation.stationapi.api.util.math.Vec3d;
 
 @HasTrackingParameters(trackingDistance = 160, updatePeriod = 2, sendVelocity = TriState.TRUE)
-public class EntityTank extends EntityLandVehicle implements WW2Tank {
+public class EntityTank extends EntityLandVehicle {
 
     public EntityTank(World world)
     {
@@ -229,6 +227,8 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank {
     public void checkAmmoBeforeBeingMounted() {
         if(currentShellE.ordinal() == 0){
             currentShellE = getFirstAmmo(currentShellE);
+        }
+        if(currentShellE.ordinal() != 0){
             broadcastEventAmmoChange(currentShellE, currentShellE.ordinal());
         }
     }
@@ -317,7 +317,7 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank {
             int ammoStackIndex = getStackIndexFromBulletSlots(ww2Parts.tankBullet.id);
 
             if(ammoStackIndex > 0){
-                ((SdkItemGun)gunMachineGun.getItem()).onItemRightClickEntity(gunMachineGun, world, this, (float)(automobile.barrelX), (float)(automobile.barrelY), (float)(automobile.barrelZ), 90F, 0.0F, 0); //machine gun
+                ((SdkItemGun)gunMachineGun.getItem()).onItemRightClickEntity(gunMachineGun, world, this, (float)(automobile.mgBarrelX), (float)(automobile.mgBarrelY), (float)(automobile.mgBarrelZ), 90F, 0.0F, 0); //machine gun
                 removeStack(ammoStackIndex, 1);
                 shootDelay = automobile.vehicleShootDelay;
             }else{
@@ -377,24 +377,9 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank {
     public ItemStack gunMachineGun;
     public ItemStack gunSpecial;
 
-    public void sendPlayerCrash(PlayerEntity player, double x, double y, double z){
-        if(SdkEnvTool.isEnvServ()) {
-            PacketHelper.sendTo(player, new CarCrashPacket(x,y,z));
-        }
-    }
-
-    public void broadcastEventReload(){
-        world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        world.broadcastEntityEvent(this, (byte)9);
-    }
-
     public void broadcastEventEmptySound(){
         world.playSound(this, "ww2:tnkfireempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         world.broadcastEntityEvent(this, (byte)14);
-    }
-
-    public void broadcastEventShellChange(int numer){
-        world.broadcastEntityEvent(this, (byte)(numer + 10));
     }
 
     public void broadcastEventEmptyMGSound(){
@@ -403,25 +388,32 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank {
     }
 
     @Override
+    public void broadcastEventReload(Enum<?> type) {
+        world.broadcastEntityEvent(this, (byte)16);
+    }
+
+    @Override
+    public void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal) {
+        world.broadcastEntityEvent(this, (byte)(ammoOrdinal + 10));
+    }
+
+    @Override
     @Environment(EnvType.CLIENT)
     public void processServerEntityStatus(byte status) {
-        if (status == 6) {
-            passenger = null;
-        } else if (status == 7) {
-            world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        } else if (status == 8) {
-            createVehicleExplosion();
-        } else if (status == 9){
-            world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        } else if (status >= 10 && status < 14) {
+        if (status >= 10 && status < 14) {
             currentShellE = ShellEnum.values()[status - 10];
         }else if (status == 14) {
             world.playSound(this, "ww2:tnkfireempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         }else if (status == 15) {
             world.playSound(this, "ww2:gunempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         }else if (status == 16) {
-            //  System.out.println("healing sound");
-//            world.playSound(this, "sdk:wrench", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+            world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+        }else if (status == 17) {
+
+        }else if (status == 18) {
+
+        }else if (status == 19) {
+
         }else{
             super.processServerEntityStatus(status);
         }
@@ -440,16 +432,6 @@ public class EntityTank extends EntityLandVehicle implements WW2Tank {
         if(passenger != null) {
             dataTracker.set(18, packRemoteFullAngles(passenger.yaw, passenger.pitch));
         }
-    }
-
-    @Override
-    public void broadcastEventReload(Enum<?> type) {
-
-    }
-
-    @Override
-    public void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal) {
-
     }
 
 

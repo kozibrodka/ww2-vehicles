@@ -27,10 +27,10 @@ public class CannonType {
         cannonShootSound = klasa.shootSound;
         shellYOffset = klasa.shellYOffset;
         shellZOffset = klasa.shellZOffset;
-        barrelLength = -klasa.barrelLength/100.0D;
-        barrelPivotXOffset = -klasa.barrelPivotXOffset/100.0D; /// Przód(x), Prawo(y) = wartość na plus
-        barrelPivotYOffset = klasa.barrelPivotYOffset/100.0D;
-        barrelPivotZOffset = -klasa.barrelPivotZOffset/100.0D;
+        barrelLength = klasa.barrelLength;
+        barrelPivotXOffset = klasa.barrelPivotXOffset; /// Przód(x), Prawo(y) = wartość na plus
+        barrelPivotYOffset = klasa.barrelPivotYOffset;
+        barrelPivotZOffset = klasa.barrelPivotZOffset;
 
         shootDelay = klasa.shootDelay;
         numBarrels = klasa.numBarrels;
@@ -39,9 +39,9 @@ public class CannonType {
         numShellSlots = klasa.numShellSlots;
         isAntiAircraft = klasa.isAntiAircraft;
         MAX_HEALTH = klasa.MAX_HEALTH;
-        playerXOffset = -klasa.playerXOffset/100.0D;  /// Przód(x), Prawo(y) = wartość na plus
-        playerYOffset = klasa.playerYOffset/100.0D;
-        playerZOffset = -klasa.playerZOffset/100.0D;
+        playerXOffset = klasa.playerXOffset;  /// Przód(x), Prawo(y) = wartość na plus
+        playerYOffset = klasa.playerYOffset;
+        playerZOffset = klasa.playerZOffset;
         overheatSound = klasa.overheatSound;
         model = klasa.model;
         texture = klasa.texture;

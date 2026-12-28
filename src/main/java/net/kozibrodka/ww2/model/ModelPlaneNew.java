@@ -46,8 +46,9 @@ public class ModelPlaneNew extends ModelBase {
 
             for (int j = 0; j < numParts; ++j) {
                 if(oldClassic){ ///  dodaj []
+                        /// pozmieniałem wszystkie modele CLASIIC aby to nie funkcjonowało tak.
 //                    propellerModels[i][j].setPosition(plane.planeType.propellerX[i], plane.planeType.propellerY[i], plane.planeType.propellerZ[i] * (i % 2 != 0 ? -1 : 1));
-                    propellerModels[i][j].setPosition(plane.planeType.propellerX[i], plane.planeType.propellerY[i], plane.planeType.propellerZ[i]);
+//                    propellerModels[i][j].setPosition(plane.planeType.propellerX[i], plane.planeType.propellerY[i], plane.planeType.propellerZ[i]);
                 }
                 this.propellerModels[i][j].rotateAngleX = angle + (float) j * 2.0F * (float) Math.PI / (float) numParts;
                 this.propellerModels[i][j].render(f5);

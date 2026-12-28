@@ -32,7 +32,7 @@ public class EntityListener {
         event.register(Identifier.of(MOD_ID, "ShellAA"), SdkEntityAAShell.class);
 
         /// propably need new class-rework
-        event.register(Identifier.of(MOD_ID, "EntityBomb"), EntityBomb.class);
+        event.register(Identifier.of(MOD_ID, "Bomb"), EntityBomb.class);
         event.register(Identifier.of(MOD_ID, "SdkEntityBulletAircraft"), SdkEntityBulletAircraft.class);
         event.register(Identifier.of(MOD_ID, "SdkEntityBulletAircraftRocket"), SdkEntityBulletAircraftRocket.class);
 
@@ -57,7 +57,7 @@ public class EntityListener {
         Registry.register(event.registry, MOD_ID.id("TankShellOBS"), TankShellOBS::new);
         Registry.register(event.registry, MOD_ID.id("ShellAA"), SdkEntityAAShell::new);
 
-        Registry.register(event.registry, MOD_ID.id("EntityBomb"), EntityBomb::new);
+        Registry.register(event.registry, MOD_ID.id("Bomb"), EntityBomb::new);
         Registry.register(event.registry, MOD_ID.id("SdkEntityBulletAircraft"), SdkEntityBulletAircraft::new);
         Registry.register(event.registry, MOD_ID.id("SdkEntityBulletAircraftRocket"), SdkEntityBulletAircraftRocket::new);
 

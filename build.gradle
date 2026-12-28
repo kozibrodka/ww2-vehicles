@@ -121,9 +121,6 @@ dependencies {
 	modImplementation("net.glasslauncher.mods:glass-networking:${project.glass_networking_version}") {
 		transitive = false
 	}
-	modImplementation("maven.modrinth:retrocommands:${project.retrocommands_version}") {
-		transitive = false
-	}
 	modRuntimeOnly ("maven.modrinth:fast-stapi-intro:${project.stapi_fast_intro_version}") {
 		transitive = false
 	}
@@ -142,6 +139,9 @@ dependencies {
 	modImplementation ("maven.modrinth:turbo-model-thingy-babric:${project.turbo_model_thingy_version}") {
 		transitive = false
 	}
+	modImplementation("maven.modrinth:retrocommands:${project.retrocommands_version}") {
+		transitive = false
+	}
 //	modImplementation("net.glasslauncher.mods:GlassBrigadier:1.1.0"){
 //		transitive = false
 //	}
@@ -154,7 +154,7 @@ dependencies {
 
 
 //	compileOnlyApi(files("libs/sdk-api-0.8.4.jar"))
-	modImplementation(files("libs/sdk-api-0.9.6.jar"))
+	modImplementation(files("libs/sdk-api-0.9.7.jar"))
 //	modImplementation(files("libs/turbo-model-thingy-1.9.jar"))
 	modImplementation(files("libs/InventoryTweaks-2.6.1.jar"))
 	modImplementation(files("libs/keyf3-1.0.1.jar"))

@@ -28,6 +28,8 @@ import java.io.IOException;
 
 public class VehicleLoadPacket extends Packet implements ManagedPacket<VehicleLoadPacket> {
 
+    /// OLD UNUSED delete propably
+
     public static final PacketType<VehicleLoadPacket> TYPE = PacketType.builder(true, true, VehicleLoadPacket::new).build();
 
     private int entityId;

@@ -3,6 +3,7 @@
   "minVersion": "0.8",
   "package": "net.kozibrodka.ww2.mixin",
   "compatibilityLevel": "JAVA_17",
+  "plugin": "net.kozibrodka.ww2.events.mixin.WW2MixinPlugin",
   "mixins": [
     "WorldMixin"
   ],

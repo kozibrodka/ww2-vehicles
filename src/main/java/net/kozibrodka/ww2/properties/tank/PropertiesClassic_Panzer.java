@@ -41,9 +41,9 @@ public class PropertiesClassic_Panzer extends LandVehicle_properties {
         playerYOffset = 63;
         playerZOffset = 200;
         barrelLength = 469;
-        barrelX = -175;
-        barrelY = 31;
-        barrelZ = -63;
+        mgBarrelX = -175;
+        mgBarrelY = 31;
+        mgBarrelZ = -63;
         gunYawMin = -180;
         gunYawMax = 180;
         topViewLimit = 45;

@@ -1,42 +1,48 @@
 plik todo stworzony przed integracją PLANES. do wypełniania na bieżąco.
 
-usuń implelemnts te Interfejsy potem. (ww2TANK itd.)
+//PRZESUWAM NA PO RELEASE: (albo jako ostatnia rzecz chodziać) - ogólnie płynność pasażera; + interpolacja czołgisty. WYsiadanie WAŻNIEJSZE.
+- Remote Other Living Yaw/Pitch Head i body (Aktualizacja gracza w SDkVehicle - być może dało by radę pakiet wyłączyć tego update yaw/pitch mało dokładnego !!!)
+- Remote Other Player machanie rękoma ITD.
+- Client-Side kroki w pojeździe
+- Czołgista przycina yaw/pitch trochę bo nie interpoluje
+
+//TODO poniedziałek:
+- Nie wiem lekko co robić, to znaczy że chyba w miare blisko i zostały kwestie czysto techniczne.
+- JAKIM CUDEM SKOMPILOWAŁO SDK_TEST?????
+- Plane Hurt Animation serverr - WTF>>>> doRenderPlane wartości są u klienta ale nie animuje, musi w Render złe f1 być WTF???
+- ** WYSIADANIE ZJEBANE
+- Camera Render BaseEdit
+- aktualizacja Bullets Classes. - SHellAA oraz SHELL_TANK ogarnąć (AA particles crash)
+- Crafting recipes Vehicles + parts
+- Ładowanie contentu
+- Ukrywanie Itemów compat AMI
+- wyjebać wielkość kuli z klas z ItemSdkGun
+- Camo sync System.
+- Easter Egg dungeon
+- ładowanie standaryzacja nazw itemów i types.
+- PlaneDamagedInfo ukryj
+
+fixme teraz - posprzątać properties aby modelY potem dałoRadę "łatwo"
 
 
-*** GEOMETRIA OD box.minY - zamiast od Y !!!!!!!!!!!
+** KOLIZJE SAMOLOTU - ja trafi go rakieta z określoną prędkośćią to wybucha... ! (SAMOLOT W WODZIE LATA)
 
 //todo niedziela:
 - przetestować na serwie czy działają animacje.
-- Przerabianie modeli starych samolotów potem wyjebać ostatnie /16, potem modelY.
-- Ładowanie PassSeats na serwerze
-- Plane missing "propellerSpeed" for Remote effectsTick --->>> wariant z dodaniem do ROLL, sprytnie spakować do ROLL (z wyższą rozdzielczością)
-- Coś Rocketsy same się rozbijają na Plane... czemu?
+
+
 - *** WYSIADANIE do kurwy nędzy... to zablokowywanie się....
-- (ShellFactory.java:45) - > particlesy w klasie servera - EntityAA shell - super.tick i dodać tylko wykrywanie ekspozji dodatkowo, zostawić "vanilla" shell pozatym
+- (ShellFactory.java:45) - > particlesy w klasie servera - EntityAA shell - super.tick i dodać tylko wykrywanie ekspozji dodatkowo, zostawić "vanilla" shell pozatym (TankShell też jest mess)
 - SDK_API NIE MA particle "lava" - zastanowić się co tam można zupdatować w SDK_API ?? od razu by wszystko było... (interface WW2PLANE, emergencyExit, packet bity, **Kule WIELKOŚĆ - to ważne imo)
 
 
-old sobota
-** nie zapomnij o passangerSeat
-*** jak to ogarne to raczej geometria minY - aby móc w ogóle rozpocząć potem dostosowanie passSeats dokładnie... (co z propellerXYZ) ???? - //fixme najlepiej by było model przerobić starych samolotów. - w miare łatwe?
-
-
-** jeden pakiet mounting.
-** w pierwszym ticku aplikuje gracza - zobaczymy jak to będzie funkcjonować, zawsze mogę zmienić na packetASK...
-
-
-
-
-^ czy są jakieś funkcje które WSZYSCY używają i można do Vehicle? -> pewnie ta, te broadcasty niektóre np. (są takie pojedyńcze na pewno jesszze) (normalize angle)
 * klase planes można na pewno jeszcze wyczyścić częściowo.
 
 
-* przenieś do Vehicle - "interract" i rozbij na metody. -> daj leczenie tylko w Dev Enviroment na razie może? - done dla samolotu
+
+- passSeat Living rotation lagging - prawdopodobnie dlatego że Pakiet z Vanilla jest chujowy (yaw, pitch) niedokładne a klient próbuje płynnie go obrócicć razem z pojazdem (bo klient lokalnie wie że jest pasażerem)
 
 
-
-** clean up- contructor datas
-*** broadCastEvents - ogólne do EntityVehicle!
 
 
  *  /// DOCELOWO ZREZYGNOWAĆ Z .onItemRightClickEntity (dla MG vehicles) - dać system jak w czołgu ale przekazuj EnumBulletType (AP,HE) i na tej podstawie konstruktor entity ustawia odpowiednie propsy.
@@ -45,31 +51,16 @@ old sobota
 
 
 
-
- ** klasa LandVehicle - aby syf z Tank i Car trochę poskładać w całość...
- ** samolot zmienił playerYoffset na logikę /100 - wszystko oprócz propellerXYZ (które odczytuje się z modela) powinno tak być + dodatkowo propeller powinien zostać podzielony już w klasie planeType- czy tam plane props bo tablica.
-
-
  gpt odnośnie ustawienia part aktualnie:
  https://www.google.com/search?q=kodowanie+java+mc+beta+1.7.3+stationAPI.%0A%0Aczy+ustawienie+zmiennej+na+Final+ma+jakiekolwiek+konsekwencje%3F&hl=pl&sxsrf=APpeQnsi9P4quRRrY_LznFhdglMLosKtTQ%3A1783353749355&aep=22&cs=1&oq=&vsrid=CJH6_qG06vnxqgEQARgBIhCKNY8iyTzIp4zkt_llQoTcMoIBIgJyZCgoQnQKLmxmZS1kdW1teTpiNzhmMGJlMy04ZmI3LTRhNTUtYmQ2Yi0wNjkxZjliYjY3ZWMSQgpAL2Jucy9yZC9ib3JnL3JkL2Jucy9sZW5zLWZyb250ZW5kLWFwaS9wcm9kLmxlbnMtZnJvbnRlbmQtYXBpLzIxMVoECgJyZDjYp_bUxtuYA1AAaglpbWFnZS9wbmc&gsessionid=59w3fpZegksZCozEd8LySI242A9rYmMziQ98fG_6bdN2emAeUAHaBw&lns_mode=cvst&vit=img&mtid=mmoka6-jCbaRwPAPl9XvgQc&mstk=AUtExfBZRRCa9Sihper6ZYq44wxO2fU_2yc_AGFtxuITlg4-WdRC2JhXC4g0K-r7bQGMB0t8iWA-rXK1HwJAxb12EZ9l_1iYsPPi_i4Y6jiGB83YuaLhZJDhbzotYa1FJeT2dKnQ2zQ1cvHq7jZkluuU-XpWqwdVL7eaHoPzlbDq5m33lK3OoLMcp0wdf8LO4vctg7sywEYd_uVcmQblZx5z63aM8UrDRal-UP6nS-GVY35MBj02tUoH9cZtr4HfriTNTxyhSCNcSz0QNQ&csuir=1&elids=CJH6_qG06vnxqgEQARgBIhCKNY8iyTzIp4zkt_llQoTcMoIBIgJyZCgoQnQKLmxmZS1kdW1teTpiNzhmMGJlMy04ZmI3LTRhNTUtYmQ2Yi0wNjkxZjliYjY3ZWMSQgpAL2Jucy9yZC9ib3JnL3JkL2Jucy9sZW5zLWZyb250ZW5kLWFwaS9wcm9kLmxlbnMtZnJvbnRlbmQtYXBpLzIxMVoECgJyZDjYp_bUxtuYA1AAaglpbWFnZS9wbmc&udm=50
 
 
 plan: release jako merry Xmas/Happy new year - ile się uda tyle będzie.
 
-niby armaty nie są skończone, ale mam ochotę na planes bardziej.
 
-syncTrackerAtSpawn() - mega istotny aspekt brakujący ...
-
-StationSpawnDataProvider - zupełnie nowy system zamiast ASK PACKETÓW!!!!!
-
-    @Override
-    public void writeToMessage(MessagePacket message) {
-        message.write();
-    }
 
 - rodzielenie TankShellsów na podKlasy AP itd... trochę bez sensu, chyba że osobne rendery zamierzam?
 
-logika syncDataSpawn NIE zaimplementowana dla Vehicles. Jedynie dla bullets zacząłem.
 
 klasy bullet:
 TankBulletMachineGun - DONE

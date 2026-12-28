@@ -4,7 +4,8 @@ public enum SeatEnum {
 
     LAND_VEHICLE,
     TANK_TURRET,
-    PLANE;
+    PLANE,
+    NULL;
 
     SeatEnum(){
 

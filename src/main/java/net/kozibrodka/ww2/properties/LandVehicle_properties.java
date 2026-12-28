@@ -29,9 +29,9 @@ public class LandVehicle_properties {
     public int numBulletSlots;
     public int numShellSlots;
 
-    public int playerXOffset;
-    public int playerYOffset;
-    public int playerZOffset;
+    public double playerXOffset;
+    public double playerYOffset;
+    public double playerZOffset;
 
     public int numPassengers;
     public PassengerSeatData passengerSeats[];
@@ -43,13 +43,13 @@ public class LandVehicle_properties {
     public String specialWeapon;
     public VehEnum vehEnum;
 
-    public int barrelLength;
-    public int barrelPivotXOffset ;  /// Z modelu można przekopiować łatwo
-    public int barrelPivotYOffset ;
-    public int barrelPivotZOffset ;
-    public int barrelX;
-    public float barrelY;
-    public int barrelZ;
+    public double barrelLength;
+    public double barrelPivotXOffset ;  /// Z modelu można przekopiować łatwo
+    public double barrelPivotYOffset ;
+    public double barrelPivotZOffset ;
+    public double mgBarrelX;
+    public double mgBarrelY;
+    public double mgBarrelZ;
     public float gunYawMin;
     public float gunYawMax;
     public float topViewLimit;
@@ -97,4 +97,41 @@ public class LandVehicle_properties {
     public float renderXoffset;
     public float renderYoffset;
     public float renderZoffset;
+
+    protected void setPlayerPos(int[] passOffsets) {
+        playerXOffset = passOffsets[0] / -100.D;
+        playerYOffset = passOffsets[1] /  100.D;
+        playerZOffset = passOffsets[2] / -100.D;
+    }
+
+    protected void setMGBarrelPos(int[] barrelOffsets) {
+        mgBarrelX = barrelOffsets[0] / -100.D;
+        mgBarrelY = barrelOffsets[1] /  100.D;
+        mgBarrelZ = barrelOffsets[2] / -100.D;
+    }
+
+    protected void setRenderOffsets(float[] renderOffsets) {
+        renderXoffset = renderOffsets[0];
+        renderYoffset = renderOffsets[1];
+        renderZoffset = renderOffsets[2];
+    }
+
+    protected void setCannonPos(int[] renderOffsets) {
+        barrelPivotXOffset = renderOffsets[0] / -100.D;
+        barrelPivotYOffset = renderOffsets[1] /  100.D;
+        barrelPivotZOffset = renderOffsets[2] / -100.D;
+        barrelLength = renderOffsets[3] / -100.D;
+    }
+
+    protected static int[] tab(int x, int y, int z) {
+        return new int[] { x, y, z };
+    }
+
+    protected static int[] tab(int x, int y, int z, int lenght) {
+        return new int[] { x, y, z, lenght};
+    }
+
+    protected static float[] tab(float x, float y, float z) {
+        return new float[] { x, y, z };
+    }
 }

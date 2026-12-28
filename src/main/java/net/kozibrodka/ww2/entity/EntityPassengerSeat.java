@@ -4,39 +4,39 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.events.mod_Vehicles;
-import net.kozibrodka.ww2.network.PassSeatLoadPacket;
-import net.kozibrodka.ww2.network.PassengerEnterPacket;
+import net.kozibrodka.ww2.properties.LandVehicleType;
 import net.kozibrodka.ww2.properties.PassengerSeatData;
 import net.kozibrodka.ww2.utils.WW2Utils;
-import net.minecraft.block.material.PassableMaterial;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
+import net.minecraft.world.ClientWorld;
 import net.minecraft.world.World;
-import net.modificationstation.stationapi.api.network.packet.PacketHelper;
+import net.modificationstation.stationapi.api.network.packet.MessagePacket;
 import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
 import net.modificationstation.stationapi.api.server.entity.HasTrackingParameters;
 import net.modificationstation.stationapi.api.util.Identifier;
 import net.modificationstation.stationapi.api.util.TriState;
 import net.modificationstation.stationapi.api.util.math.Vec3d;
 
-import java.util.Objects;
+import java.util.Arrays;
+
+
 
 @HasTrackingParameters(trackingDistance = 240, updatePeriod = Integer.MAX_VALUE, sendVelocity = TriState.TRUE)
 public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpawnDataProvider
 {
 
     public EntityVehicle mother;
-    public SeatEnum seatTypeE;
+    public SeatEnum seatTypeE = SeatEnum.NULL;
 
     public int seatNumber;
     public double relativeX;
     public double relativeY;
     public double relativeZ;
     public double playerYOffset;
-    public boolean receivedP = false;
+    public boolean remoteCheckedData = false;
 
     public EntityPassengerSeat(World world)
     {
@@ -44,8 +44,6 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         blocksSameBlockSpawning = true;
         setBoundingBoxSpacing(0.7F, 0.7F);
         standingEyeHeight = height/2.0F;
-        //TODO DEBUG
-        seatTypeE = SeatEnum.LAND_VEHICLE;
     }
 
     public EntityPassengerSeat(World world, double d, double d1, double d2)
@@ -57,57 +55,19 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         prevZ = d2;
     }
 
-    public EntityPassengerSeat(World world, int numnber, double d, double d1, double d2,
-                               EntityVehicle entity1)
-    {
-        this(world);
-        seatNumber = numnber;
-        relativeX = d;
-        relativeY = d1;
-        relativeZ = d2;
-        mother = entity1;
-        setPosition(entity1.x, entity1.y, entity1.z);
-    }
-
-    public EntityPassengerSeat(World world, int numnber, double d, double d1, double d2,
-                               EntityVehicle entity1, SeatEnum seatEnum)
-    {
-        this(world);
-        seatNumber = numnber;
-        relativeX = d;
-        relativeY = d1;
-        relativeZ = d2;
-        mother = entity1;
-        seatTypeE = seatEnum;
-        setPosition(entity1.x, entity1.y, entity1.z);
-    }
-
     public EntityPassengerSeat(World world, EntityVehicle motherEntity, PassengerSeatData passData)
     {
         this(world);
+        mother = motherEntity;
         seatNumber = passData.number;
         relativeX = passData.offSetX;
         relativeY = passData.offSetY;
         relativeZ = passData.offSetZ;
-        mother = motherEntity;
         seatTypeE = passData.seatEnum;
         setPosition(mother.x, mother.y, mother.z);
-
-//        System.out.println("DANE:" + x + " " + motherEntity.x + "  " + mother.x);
-//        updateFromVehiclePosition();
-//        setPosition(motherEntity.x, motherEntity.y, motherEntity.z);
     }
 
-//    @Override
-//    public void setPosition(double d, double d1, double d2)
-//    {
-//        x = d;
-//        y = d1;
-//        z = d2;
-//        float f = width / 2.0F;
-//        float f1 = height;
-//        boundingBox.set(d - (double)f, (d1 - (double)standingEyeHeight) + (double)cameraOffset, d2 - (double)f, d + (double)f, (d1 - (double)standingEyeHeight) + (double)cameraOffset + (double)f1, d2 + (double)f);
-//    }
+
 
     @Override
     public boolean damage(Entity entitySource, int i)
@@ -116,12 +76,6 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
             mother.damage(entitySource, i);
         }
         return true;
-    }
-
-
-    @Override
-    protected void initDataTracker()
-    {
     }
 
 
@@ -198,6 +152,7 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         }else if(seatTypeE == SeatEnum.TANK_TURRET){
             return;
         }
+        /// Ewentualnie tłumienie pozycji jak w Truck ??? - co wtedy z renderem MG w przyszłości (raczej słabo)
 //        return;
 
 //        double dX = relativeX;
@@ -243,10 +198,8 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
     {
         super.tick();
         if(world.isRemote){ //&& passenger != null
-            if(!receivedP){
-                receivedP = true;
-                PacketHelper.send(new PassSeatLoadPacket(this.id));
-            }
+            remoteTick();
+            return;
         }else{
             if(mother == null || mother.dead){
                 markDead();
@@ -263,12 +216,13 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         if(mother == null){
             return;
         }
-        
-        /// a co tutaj sie dzieje??? client też updatuje?
-//        if(!world.isRemote){
-//            updateFromVehiclePosition();
-//        }
+        /// client też updatuje
         updateFromVehiclePosition();
+        if(!world.isRemote){
+            ///
+            tickDataTracking();  /// Server Data-Tracker send
+            ///
+        }
     }
 
     @Override
@@ -304,7 +258,7 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
             if(mother instanceof EntityTruck truck){
                 truck.occupySeatsWithPupils(entityplayer);
             }
-            WW2Utils.broadcastEntityMounted(this, entityplayer);
+            SdkMountTool.broadcastEntityMounted(this, entityplayer);
         }
         return true;
     }
@@ -369,11 +323,6 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         return VehEnum.PASS_SEAT;
     }
 
-    @Override
-    public Identifier getHandlerIdentifier() {
-        return Identifier.of(mod_Vehicles.MOD_ID, "PassSeatVehicle");
-    }
-
     public void broadcastEventExit(){
         world.broadcastEntityEvent(this, (byte)6);
     }
@@ -402,4 +351,147 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
     public void bombKey() {}
     @Override
     public void rocketKey() {}
+    @Override
+    public void emergencyKey(PlayerEntity playerEntity) {}
+
+    @Override
+    public void writeToMessage(MessagePacket message) {
+        /// String []
+        int stringExtraData = message.strings.length; // zawsze 1 - vanilla
+        message.strings = Arrays.copyOf(message.strings, stringExtraData + 1); /// + ile dodatkowych danych potrzebuje
+        String pilotName = "";
+        if(passenger instanceof PlayerEntity playerOwner){
+            pilotName = playerOwner.name;
+        }
+        message.strings[stringExtraData] = pilotName;  /// [1] : Pilot/Driver Name (player)
+
+        /// Int []
+        int intExtraData = message.ints.length;  // (indeksy 0-4 zajmuje StationAPI) lenght = 5
+        message.ints = Arrays.copyOf(message.ints, intExtraData + 2); /// + ile dodatkowych danych potrzebuje
+        message.ints[intExtraData] = (passenger != null) ? passenger.id : -1; /// [5] : Pilot/Driver ID (entity)
+        message.ints[intExtraData + 1] = (mother != null) ? mother.id : -1; /// [6] : Mother ID;
+
+        /// Short []
+        message.shorts = new short[] { (short) seatNumber }; // shorts vanilla zapełnia jeżeli mob ma interface HasOwner (0-2)
+//        int shortExtraData = message.shorts.length; // Indeksy 0-2 to Vanilla (velocityXYZ)
+//        message.shorts = Arrays.copyOf(message.shorts, shortExtraData + 1); /// + ile potrzebowych danych potrzebuje
+//        message.shorts[shortExtraData] = (short) seatNumber; /// index numer passSeat
+    }
+
+    @Override
+    public void readFromMessage(MessagePacket message) {
+        /// String []
+        if (message.strings != null && message.strings.length > 1) {
+            /// Passenger (player)
+            remotePassName = message.strings[1];
+        }
+
+        if (message.ints != null && message.ints.length > 5) {
+            /// Passenger (entity) + Mother ID
+            remotePassID = message.ints[5];
+            remoteMotherID = message.ints[6];
+        }
+
+        if (message.shorts != null && message.shorts.length > 0) {
+            /// Seat index number
+            seatNumber = message.shorts[0];
+        }
+    }
+
+    public String remotePassName = "";
+    public int remotePassID;
+    public int remoteMotherID;
+
+    public void checkRemotePassExistenceAndFindMother() { /// Odpalane tylko w 1 ticku remote
+        /// Szukam potencjalnego pasażera
+        PlayerEntity remotePassP = world.getPlayer(remotePassName);
+        if(remotePassP != null){
+            remotePassP.setVehicle(this);
+        }else{
+            Entity remotePassE = ((ClientWorld)world).getEntity(remotePassID);
+            if(remotePassE != null){
+                remotePassE.setVehicle(this);
+            }
+        }
+        /// Szukam Pojazdu Mother
+        Entity remoteMother = ((ClientWorld)world).getEntity(remoteMotherID);
+        if(remoteMother instanceof EntityVehicle remoteVehicle){
+            mother = remoteVehicle;
+            VehEnum remoteVehE = remoteVehicle.getTypeE();
+            switch (remoteVehE){
+                case TRUCK -> {
+                    LandVehicleType remoteTypeC = mod_Vehicles.getTruckType(mother.remoteTypeName);
+                    if(remoteTypeC != null){
+                        setRemoteSeatDataFromVehicle(remoteTypeC.passengerSeats[seatNumber]);
+                    }
+                }
+            }
+        }
+    }
+
+    protected void setRemoteSeatDataFromVehicle(PassengerSeatData passData){
+        relativeX = passData.offSetX;
+        relativeY = passData.offSetY;
+        relativeZ = passData.offSetZ;
+        seatTypeE = passData.seatEnum;
+    }
+
+    @Override
+    protected void initDataTracker(){ //fixme narazie DISABLED
+//        dataTracker.startTracking(18, 0); /// GunnerYaw/Roll, GunnerPitch
+    }
+
+    public void tickDataTracking(){
+//        if(passenger != null) {
+//            dataTracker.set(18, packRemoteFullAngles(passenger.yaw, passenger.pitch));
+//        }
+    }
+
+    public void remoteTick(){
+        if(!remoteCheckedData){
+            checkRemotePassExistenceAndFindMother();
+            remoteCheckedData = true;
+        }
+
+//        if(passenger != null && !(passenger instanceof PlayerEntity remotePlPass && SdkToolsRender.isPlayerClient(remotePlPass))){
+//            passenger.yaw = getRemoteGunnerYaw();
+//            passenger.pitch = getRemoteGunnerPitch();
+//        }
+
+
+        if(mother == null){return;}
+        updateFromVehiclePosition();
+    }
+
+    protected float getRemoteGunnerYaw(){
+        return unpackAngle16Bits(dataTracker.getInt(18) >>> 16);
+    }
+
+    protected float getRemoteGunnerPitch(){
+        return unpackAngle16BitsMinus(dataTracker.getInt(18));
+    }
+
+    @Override
+    public Identifier getHandlerIdentifier() {
+        return Identifier.of(mod_Vehicles.MOD_ID, "PassSeatVehicle");
+    }
+
+
+    private static float unpackAngle16Bits(int packedShort) { /// konwersja 16 bitów [0..65535] -> kąt [0, 360]
+        return ((packedShort & 0xFFFF) / 65535.0F) * 360.0F;
+    }
+
+    private static float unpackAngle16BitsMinus(int packedShort) { /// konwersja 16 bitów [0..65535] -> kąt [-180, 180]
+        float angle = unpackAngle16Bits(packedShort);
+        return (angle >= 180.0F) ? (angle - 360.0F) : angle;
+    }
+
+    public static int packRemoteFullAngles(float angle1, float angle2){ /// 2 kąty w jeden int [0, 360] zakres
+        return (packAngle16Bits(angle1) << 16) | (packAngle16Bits(angle2));
+    }
+
+    private static int packAngle16Bits(float angle) { /// pakowanie kąta na 16 bitów -> zawsze w [0, 360]
+        float normalized = ((angle % 360.0F) + 360.0F) % 360.0F;
+        return Math.round((normalized / 360.0F) * 65535.0F) & 0xFFFF;
+    }
 }

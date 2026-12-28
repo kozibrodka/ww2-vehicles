@@ -29,32 +29,26 @@ public class Properties_Fokker extends Plane_properties {
         contentE = ContentEnum.CLASSIC;
         nationE = NationEnum.GERMANY;
 
-//        barrelX = -48;
-//        barrelY = -9;
-//        barrelZ = 3;
+        setBarrels( // (x, y, z)
+                tab(-300, -56,19) /// niezależne od box.minY aktualnie (bo zwykły strzał ala useItem)
+        );
         alternatingFire = true;
-        numBarrels = 1;
-        barrelX = new double[numBarrels];
-        barrelY = new double[numBarrels];
-        barrelZ = new double[numBarrels];
-        barrelX[0] = -300  /100.0D;
-        barrelY[0] = -56   /100.0D;
-        barrelZ[0] = 19    /100.0D;
 
-        bombXOffset = 0;
-        bombYOffset = 16;
-        bombZOffset = 0;
+        setBombs( // (x, y, z)
+                tab(0, 190, 0)
+        );
 
-        numPropellers = 1; /// modelNew.propellerModels.length;
-        propellerX = new int[numPropellers];
-        propellerY = new int[numPropellers];
-        propellerZ = new int[numPropellers];
-        propellerX[0] = -29;  /// - wypycha w przód, + w tył. (classic_plane)
-        propellerY[0] = 0;
-        propellerZ[0] = 0;
+        setPropellers( //     (x, y, z)
+                new int[]{ 181, 63,  0 } /// old value 0
+        );
 
-        //todo kwestia przesunięcia o renderOffset - raczej w kodzie jedynie dla Propellera - bo logika modelu Stara.
-        /// poza tym ustawić ręcznie wartośći od nowa - bo i tak są niedokładne bo nie robiłem Debuga z zatrzymaniem kul...
+        setPlayerPos( // (x, y, z)
+                tab(0, 100, 0)
+        );
+
+        setRenderOffsets(
+                tab(0F, -0.275F, 0F) //TODO -0.275F przesunięcie (przy wysokości 1.8 i wcześniejszym eyeHeight == 0.625)
+        );
 
         planeShootDelay = 4;
         planeBombDelay = 999; //999 ? po co?
@@ -82,16 +76,6 @@ public class Properties_Fokker extends Plane_properties {
         shootSound = "ww2:bullet";
         bombSound = "ww2:bomb";
 
-//        playerYOffset = -0.3D;
-        playerXOffset = 0;
-        playerYOffset = 10; // og 2,  dodałem 4 bo - .275F ///-6
-        playerZOffset = 0;
-
-        numPassengers = 0;
-
-        renderXoffset = 0F;
-        renderYoffset = -0.275F; //TODO -0.275F przesunięcie (przy wysokości 1.8 i wcześniejszym eyeHeight == 0.625)
-        renderZoffset = 0F;
 
         recipelist[0] = "SSWMS";
         recipelist[1] = "T CEP";

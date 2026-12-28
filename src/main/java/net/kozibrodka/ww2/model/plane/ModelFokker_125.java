@@ -17,6 +17,10 @@ public class ModelFokker_125 extends ModelPlaneNew
 //        return prop;
 //    }
 
+//    propellerModels[0][0].setRotationPoint(, 0, 0);
+//    propellerModels[0][1].setRotationPoint(, 0, 0);
+//    propellerModels[0][2].setRotationPoint(, 0, 0);
+
     public ModelFokker_125()
     {
         char c = '\200'; //todo decompiled mess? czy to musi być dokładny INT, czy wystarczą proporcje? wysokości/długiśc?
@@ -29,6 +33,10 @@ public class ModelFokker_125 extends ModelPlaneNew
         propellerModels[0][0].addBox(0.0F, -7F, -1F, 2, 5, 2, 0.0F);
         propellerModels[0][1].addBox(0.0F, -7F, -1F, 2, 5, 2, 0.0F);
         propellerModels[0][2].addBox(0.0F, -7F, -1F, 2, 5, 2, 0.0F);
+        propellerModels[0][0].setRotationPoint(-29, 0, 0);
+        propellerModels[0][1].setRotationPoint(-29, 0, 0);
+        propellerModels[0][2].setRotationPoint(-29, 0, 0);
+
         yawFlapModel = new ModelRendererTurbo[1];
         yawFlapModel[0] = new ModelRendererTurbo(this, 104, 0, c, c1);
         yawFlapModel[0].addBox(0.0F, 0.0F, 0.0F, 10, 10, 2, 0.0F);

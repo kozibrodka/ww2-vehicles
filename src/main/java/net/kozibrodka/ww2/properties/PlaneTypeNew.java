@@ -30,12 +30,12 @@ public class PlaneTypeNew {
         barrelY = klasa.barrelY;
         barrelZ = klasa.barrelZ;
 
-        bombXOffset = -klasa.bombXOffset/100.0D;
-        bombYOffset = klasa.bombYOffset/100.0D;
-        bombZOffset = -klasa.bombZOffset/100.0D;
+        bombXOffset = klasa.bombXOffset; /// Przód(x), Prawo(z) = wartość na plus
+        bombYOffset = klasa.bombYOffset;
+        bombZOffset = klasa.bombZOffset;
 
         numPropellers = klasa.numPropellers;
-        propellerX = klasa.propellerX;
+        propellerX = klasa.propellerX; /// Przód(x), Prawo(z) = wartość na plus
         propellerY = klasa.propellerY;
         propellerZ = klasa.propellerZ;
 
@@ -66,9 +66,9 @@ public class PlaneTypeNew {
         shootSound = klasa.shootSound;
         bombSound = klasa.bombSound;
 
-        playerYOffset = klasa.playerYOffset/100.0D; /// Przód(x), Prawo(z) = wartość na plus
-        playerZOffset = -klasa.playerZOffset/100.0D;
-        playerXOffset = -klasa.playerXOffset/100.0D;
+        playerYOffset = klasa.playerYOffset; /// Przód(x), Prawo(z) = wartość na plus
+        playerZOffset = klasa.playerZOffset;
+        playerXOffset = klasa.playerXOffset;
 
         if(numBulletSlots > 0){
             hasGuns = true;
@@ -105,9 +105,9 @@ public class PlaneTypeNew {
     public double bombYOffset;
     public double bombZOffset;
     public int numPropellers;
-    public int[] propellerX;
-    public int[] propellerY;
-    public int[] propellerZ;
+    public double[] propellerX;
+    public double[] propellerY;
+    public double[] propellerZ;
     public boolean hasGuns;
     public String longName;
     public String name;

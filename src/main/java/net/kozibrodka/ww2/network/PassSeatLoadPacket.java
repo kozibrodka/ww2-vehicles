@@ -28,6 +28,8 @@ import java.io.IOException;
 
 public class PassSeatLoadPacket extends Packet implements ManagedPacket<PassSeatLoadPacket> {
 
+    /// OLD UNUSED delete propably
+
     public static final PacketType<PassSeatLoadPacket> TYPE = PacketType.builder(true, true, PassSeatLoadPacket::new).build();
 
     private int entityId;

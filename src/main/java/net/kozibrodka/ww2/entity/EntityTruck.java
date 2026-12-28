@@ -22,7 +22,7 @@ import net.modificationstation.stationapi.api.util.Identifier;
 
 import java.util.List;
 
-public class EntityTruck extends EntityLandVehicle implements WW2Truck {
+public class EntityTruck extends EntityLandVehicle {
 
     public EntityTruck(World world)
     {
@@ -276,7 +276,7 @@ public class EntityTruck extends EntityLandVehicle implements WW2Truck {
                 {
                     Entity entity = (Entity)list.get(j2);
 
-                    if(entity instanceof WW2Cannon && towingEntity == null) //todo TOwing powinno być obsługiwane w klasie Cannon imo.
+                    if(entity instanceof SdkVehicle panzer && panzer.getTypeE() == VehEnum.CANNON && towingEntity == null) //todo TOwing powinno być obsługiwane w klasie Cannon imo.
                     {
                         towEntity(entity);
                     }else
@@ -323,13 +323,6 @@ public class EntityTruck extends EntityLandVehicle implements WW2Truck {
     public Entity towingEntity;
     public RotatedAxes axes;
 
-    public void sendPlayerCrash(PlayerEntity player, double x, double y, double z){
-        if(SdkEnvTool.isEnvServ()) {
-            PacketHelper.sendTo(player, new CarCrashPacket(x,y,z));
-        }
-    }
-
-
     @Override
     public void readFromMessage(MessagePacket message) {
         /// String []
@@ -351,25 +344,6 @@ public class EntityTruck extends EntityLandVehicle implements WW2Truck {
             /// Data
             engineType = message.ints[6];
             camoIndex = message.ints[7];
-        }
-    }
-
-    @Override
-    @Environment(EnvType.CLIENT)
-    public void processServerEntityStatus(byte status) {
-        if (status == 6) {
-            passenger = null;
-        } else if (status == 7) {
-            world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        } else if (status == 8) {
-//            destroyVehicle(); createBehicleEsxplosion raczej
-        }  else if (status == 9){
-//            world.playSound(this, "sdk:wrench", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        } else if (status == 110){
-            System.out.println("TESTOWY EVENT 110");
-//            this.passenger = null;
-        }else{
-            super.processServerEntityStatus(status);
         }
     }
 

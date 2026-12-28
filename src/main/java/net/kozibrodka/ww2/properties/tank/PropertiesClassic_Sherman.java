@@ -36,16 +36,32 @@ public class PropertiesClassic_Sherman extends LandVehicle_properties {
         autoWidth = 2.5F;
         autoHeight = 3.0F;
 
-        playerXOffset = 50;
-        playerYOffset = 63;
-        playerZOffset = 38;
-        barrelLength = 406;
-        barrelPivotXOffset = 94;
-        barrelPivotYOffset = 113;
-        barrelPivotZOffset = 0;
-        barrelX = 175;
-        barrelY = 31; //5
-        barrelZ = 63;
+        setPlayerPos( // (x, y, z)
+                tab(50, 213, 38)
+        );
+
+        setCannonPos( // (x, y, z, lenght)
+                tab(94, 263, 0, 406)
+        );
+
+        setMGBarrelPos( // (x, y, z)
+                tab(175, 31, 63) /// niezależne od box.minY aktualnie (bo zwykły strzał ala useItem)
+        );
+
+        setRenderOffsets( // (x, y, z) - float
+                tab(0F, -autoHeight/2.0F, 0F)
+        );
+
+//        playerXOffset = 50;
+//        playerYOffset = 63;
+//        playerZOffset = 38;
+//        barrelLength = 406;
+//        barrelPivotXOffset = 94;
+//        barrelPivotYOffset = 113;
+//        barrelPivotZOffset = 0;
+//        mgBarrelX = 175;
+//        mgBarrelY = 31; //5
+//        mgBarrelZ = 63;
         gunYawMin = -180;
         gunYawMax = 180;
         topViewLimit = 45;

@@ -9,8 +9,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
+import net.modificationstation.stationapi.api.server.entity.EntitySpawnDataProvider;
+import net.modificationstation.stationapi.api.util.Identifier;
 
-public class EntityBomb extends Entity
+public class EntityBomb extends Entity implements EntitySpawnDataProvider
 {
 
     public EntityBomb(World world)
@@ -189,4 +191,9 @@ public class EntityBomb extends Entity
     public int bombType;
     public int fallTime;
     public BombEnum bombEnum = BombEnum.NULL;
+
+    @Override
+    public Identifier getHandlerIdentifier() {
+        return Identifier.of(mod_Vehicles.MOD_ID, "Bomb");
+    }
 }

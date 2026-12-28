@@ -29,3 +29,21 @@ java.util.ConcurrentModificationException
 
 
 	explosion.explodeA(); - tutaj wtf?
+
+
+	crash NR2. chyba podobny: investigate (przyspamowałem Rokcet Key w samolocie i sam w siebie napierdalałem)
+
+	java.util.ConcurrentModificationException
+    	at java.base/java.util.ArrayList$Itr.checkForComodification(ArrayList.java:1013)
+    	at java.base/java.util.ArrayList$Itr.next(ArrayList.java:967)
+    	at knot//net.kozibrodka.sdk_api.utils.SdkExplosion.explodeA(SdkExplosion.java:114)
+    	at knot//net.kozibrodka.sdk_api.utils.SdkEntityShell.explode(SdkEntityShell.java:223)
+    	at knot//net.kozibrodka.sdk_api.utils.SdkEntityShell.tick(SdkEntityShell.java:170)
+    	at knot//net.minecraft.world.World.updateEntity(World.java:1181)
+    	at knot//net.minecraft.world.World.updateEntity(World.java:1157)
+    	at knot//net.minecraft.world.World.tickEntities(World.java:1100)
+    	at knot//net.minecraft.client.Minecraft.tick(Minecraft.java:1494)
+    	at knot//net.danygames2014.gambac.BrnoMinecraft.tick(BrnoMinecraft.java:189)
+    	at knot//net.minecraft.client.Minecraft.run(Minecraft.java:754)
+    	at java.base/java.lang.Thread.run(Thread.java:833)
+    --- END ERROR REPORT 19555e64 ----------

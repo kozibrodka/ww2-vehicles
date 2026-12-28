@@ -244,7 +244,7 @@ public class EntityShell_OLD extends Entity
                         SdkTools.attackEntityIgnoreDelay((LivingEntity)movingobjectposition.entity, this, l);
                     } else
                     {
-                        if(movingobjectposition.entity instanceof WW2Plane || movingobjectposition.entity instanceof WW2Tank || movingobjectposition.entity instanceof WW2Truck || movingobjectposition.entity instanceof WW2Cannon)
+                        if(movingobjectposition.entity instanceof SdkVehicle)
                         {
                             movingobjectposition.entity.damage(this, l);
                         }else {
