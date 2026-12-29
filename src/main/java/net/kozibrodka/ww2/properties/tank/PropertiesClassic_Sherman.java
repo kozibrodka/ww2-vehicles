@@ -15,7 +15,6 @@ public class PropertiesClassic_Sherman extends LandVehicle_properties {
     public PropertiesClassic_Sherman() {
         name = "classic_Sherman";
         longName = "Sherman";
-        texture = "Sherman.png";
         if(SdkEnvTool.isEnvClient()) {
             model_tank = new ModelSherman_Classic();
         }
@@ -24,6 +23,10 @@ public class PropertiesClassic_Sherman extends LandVehicle_properties {
         przedmiot = mod_Vehicles.vehicleClassic_Sherman;
         gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
         vehEnum = VehEnum.TANK;
+
+        setTextures(
+                "Sherman"
+        );
 
         MAX_HEALTH = 500;
         hasTurret = true;
@@ -41,7 +44,7 @@ public class PropertiesClassic_Sherman extends LandVehicle_properties {
         );
 
         setCannonPos( // (x, y, z, lenght)
-                tab(94, 263, 0, 406)
+                tab(94, 255, 0, 380)
         );
 
         setMGBarrelPos( // (x, y, z)
@@ -49,7 +52,7 @@ public class PropertiesClassic_Sherman extends LandVehicle_properties {
         );
 
         setRenderOffsets( // (x, y, z) - float
-                tab(0F, -autoHeight/2.0F, 0F)
+                tab(0F, 0F, 0F, 0F)
         );
 
 //        playerXOffset = 50;
@@ -102,7 +105,6 @@ public class PropertiesClassic_Sherman extends LandVehicle_properties {
         COLLISION_FLIGHT_ENTITY = true;
         UPHILL_SLOWDOWN = 0.9D; //todo tak samo jak auto na razie
 
-        renderYoffset = -this.autoHeight/2.0F;
 
         recipelist[0] = "QW ";
         recipelist[1] = "ASD";

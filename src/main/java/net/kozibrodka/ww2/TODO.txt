@@ -1,5 +1,4 @@
 WSKAZÓWKI:
-- broadcastEventy do wartości BYTE - wykorzystaj - EZZ  - czy broadcastEvent działa z HasTrackingParameters wysoki interwal?
 - Wstawienie do RenderPassSeat nie powoduje tego przesuwania, jak na tym "default" białym kwadracie - dobrze się sprawdzi do renderowania GUNSów - jedynie przy PITCH=0
 
 ISSUES:

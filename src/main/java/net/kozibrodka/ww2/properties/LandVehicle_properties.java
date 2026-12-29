@@ -9,7 +9,8 @@ import net.minecraft.item.ItemStack;
 public class LandVehicle_properties {
     public String name;
     public String longName;
-    public String texture;
+    public String[] textures;
+    public short numCamos;
     public ModelTruck model_car;
     public ModelTank model_tank;
     public String SOUND_RIDING;
@@ -97,6 +98,10 @@ public class LandVehicle_properties {
     public float renderXoffset;
     public float renderYoffset;
     public float renderZoffset;
+    public float renderPivotY;
+    public float renderXScale = 1.0F;
+    public float renderYScale = 1.0F;
+    public float renderZScale = 1.0F;
 
     protected void setPlayerPos(int[] passOffsets) {
         playerXOffset = passOffsets[0] / -100.D;
@@ -114,6 +119,13 @@ public class LandVehicle_properties {
         renderXoffset = renderOffsets[0];
         renderYoffset = renderOffsets[1];
         renderZoffset = renderOffsets[2];
+        renderPivotY = renderOffsets[3];
+    }
+
+    protected void setRenderScale(float[] renderOffsets) {
+        renderXScale = renderOffsets[0];
+        renderYScale = renderOffsets[1];
+        renderZScale = renderOffsets[2];
     }
 
     protected void setCannonPos(int[] renderOffsets) {
@@ -121,6 +133,11 @@ public class LandVehicle_properties {
         barrelPivotYOffset = renderOffsets[1] /  100.D;
         barrelPivotZOffset = renderOffsets[2] / -100.D;
         barrelLength = renderOffsets[3] / -100.D;
+    }
+
+    protected void setTextures(String... camos){
+        numCamos = (short) camos.length;
+        textures = camos.clone();
     }
 
     protected static int[] tab(int x, int y, int z) {
@@ -131,7 +148,11 @@ public class LandVehicle_properties {
         return new int[] { x, y, z, lenght};
     }
 
-    protected static float[] tab(float x, float y, float z) {
-        return new float[] { x, y, z };
+    protected static float[] tab(float x, float y, float z, float pivotY) {
+        return new float[] { x, y, z, pivotY};
+    }
+
+    protected static float[] tab(float xScale, float yScale, float zScale) {
+        return new float[] { xScale, yScale, zScale};
     }
 }

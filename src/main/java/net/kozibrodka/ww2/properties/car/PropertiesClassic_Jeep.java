@@ -16,7 +16,6 @@ public class PropertiesClassic_Jeep extends LandVehicle_properties {
     public PropertiesClassic_Jeep() {
         name = "classic_Jeep";
         longName = "Willy's Jeep";
-        texture = "Jeep.png";
         if(SdkEnvTool.isEnvClient()) {
             model_car = new ModelJeep_Classic();
         }
@@ -35,8 +34,16 @@ public class PropertiesClassic_Jeep extends LandVehicle_properties {
 //        playerYOffset = -16; //37
 //        playerZOffset = -50;
 
+        setTextures(
+                "Jeep"
+        );
+
         setPlayerPos( // (x, y, z)
                 tab(25, 37, -50)
+        );
+
+        setRenderOffsets( // (x, y, z) - float
+                tab(0F, 0F, 0F, 0F)
         );
 
 //        playerXOffset = 4; ///stare wartosci
@@ -82,7 +89,7 @@ public class PropertiesClassic_Jeep extends LandVehicle_properties {
         COLLISION_FLIGHT_ENTITY = true;
         UPHILL_SLOWDOWN = 0.9D;
 
-        renderYoffset = -this.autoHeight/2.0F;
+
 
         recipelist[0] = "   ";
         recipelist[1] = "ASD";

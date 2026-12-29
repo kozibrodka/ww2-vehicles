@@ -15,7 +15,8 @@ public class LandVehicleType {
     {
         name = klasa.name;
         longName = klasa.longName;
-        texture = klasa.texture;
+        textures = klasa.textures;
+        numCamos = klasa.numCamos;
         model_car = klasa.model_car;
         model_tank = klasa.model_tank;
         SOUND_RIDING = klasa.SOUND_RIDING;
@@ -100,6 +101,10 @@ public class LandVehicleType {
         renderXoffset = klasa.renderXoffset;
         renderYoffset = klasa.renderYoffset;
         renderZoffset = klasa.renderZoffset;
+        renderPivotY = klasa.renderPivotY;
+        renderXScale = klasa.renderXScale;
+        renderYScale = klasa.renderYScale;
+        renderZScale = klasa.renderZScale;
 
         recipeItem = klasa.recipeItem;
         recipelist = klasa.recipelist;
@@ -118,7 +123,8 @@ public class LandVehicleType {
 
     public String name;
     public String longName;
-    public String texture;
+    public String[] textures;
+    public short numCamos;
     public ModelTruck model_car;
     public ModelTank model_tank;
     public String SOUND_RIDING;
@@ -206,4 +212,8 @@ public class LandVehicleType {
     public float renderXoffset;
     public float renderYoffset;
     public float renderZoffset;
+    public float renderPivotY;
+    public float renderXScale;
+    public float renderYScale;
+    public float renderZScale;
 }

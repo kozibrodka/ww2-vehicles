@@ -1,6 +1,6 @@
 package net.kozibrodka.ww2.item.gun;
 
-import net.kozibrodka.ww2.entity.bullet.SdkEntityBulletAircraftRocket;
+import net.kozibrodka.ww2.entity.bullet.BulletAircraftRocket;
 import net.kozibrodka.sdk_api.utils.SdkEntityBullet;
 import net.kozibrodka.sdk_api.utils.SdkEntityCasing;
 import net.kozibrodka.sdk_api.utils.SdkItemGun;
@@ -26,13 +26,15 @@ public class SdkItemGunAircraftRocketPanzer extends SdkItemGun
         penetration = 3;
         explosionPower = 3F;
         explosionBlocks = false;
+        bulletWidth = 0.25F;
+        bulletHeight = 0.25F;
     }
 
     @Override
     public SdkEntityBullet getBulletEntity(World world, Entity entity, float f, float f1, float f2, float f3, float f4)
     {
 //        System.out.println("lets goo rocket");
-        return new SdkEntityBulletAircraftRocket(world, entity, this, f, f1, f2, f3, f4);
+        return new BulletAircraftRocket(world, entity, this, f, f1, f2, f3, f4);
 //        return new SdkEntityBulletAircraftRocketPanzer(world, entity, this, f, f1, f2, f3, f4);
     }
 

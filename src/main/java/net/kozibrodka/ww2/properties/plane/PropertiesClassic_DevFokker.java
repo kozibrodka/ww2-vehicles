@@ -7,7 +7,6 @@ import net.kozibrodka.ww2.entity.SeatEnum;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.model.plane.ModelClassic_DevFokker;
-import net.kozibrodka.ww2.model.plane.ModelFokker_125;
 import net.kozibrodka.ww2.properties.ContentEnum;
 import net.kozibrodka.ww2.properties.NationEnum;
 import net.kozibrodka.ww2.properties.PassengerSeatData;
@@ -20,7 +19,6 @@ public class PropertiesClassic_DevFokker extends Plane_properties {
     {
         longName = "Fokker Dev Kozibrodka";
         name = "DevFokker";
-        texture = "fokker/Fokker_green"; //Fokker
         if(SdkEnvTool.isEnvClient()) {
             modelNew = new ModelClassic_DevFokker();
         }
@@ -43,6 +41,10 @@ public class PropertiesClassic_DevFokker extends Plane_properties {
         planeShootDelay = 4;
         planeRocketDelay = 8;
 
+        setTextures(
+                "fokker/Fokker_green",
+                "fokker/Fokker_yellow"
+        );
 
         setBarrels( // (x, y, z)
                 tab(300, -56,200),
@@ -64,10 +66,12 @@ public class PropertiesClassic_DevFokker extends Plane_properties {
         );
 
         setRenderOffsets( // (x, y, z) - float
-                tab(0F, -0.275F, 0F)
+                tab(0F, 0.625F, 0F, 0.9F) ///  -0.275F
         );
 
-
+        setRenderScale( // (x, y, z) 1.0F = default
+                tab(-1.0F, -1.0F, 1.0F)
+        );
 
         planeBombDelay = 60; //999 ? po co?
 

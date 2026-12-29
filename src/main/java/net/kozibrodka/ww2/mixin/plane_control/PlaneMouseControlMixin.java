@@ -1,4 +1,4 @@
-package net.kozibrodka.ww2.mixin;
+package net.kozibrodka.ww2.mixin.plane_control;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,7 +8,6 @@ import net.kozibrodka.sdk_api.utils.SdkVehicle;
 import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.entity.EntityPlaneNew;
 import net.kozibrodka.ww2.gui.GuiPlaneController;
-import net.kozibrodka.ww2.properties.PlaneTypeNew;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.entity.player.ClientPlayerEntity;

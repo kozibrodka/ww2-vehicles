@@ -164,7 +164,7 @@ public class EntityTank extends EntityLandVehicle {
         nbttagcompound.putFloat("GunYaw", gunYaw);
         nbttagcompound.putFloat("GunPitch", gunPitch);
         nbttagcompound.putString("Type", automobile.name);
-        nbttagcompound.putInt("Shell", currentShellE.ordinal());
+        nbttagcompound.putByte("Shell", (byte) currentShellE.ordinal());
     }
 
     @Override
@@ -178,7 +178,7 @@ public class EntityTank extends EntityLandVehicle {
         super.readNbt(nbttagcompound);
         gunYaw = nbttagcompound.getFloat("GunYaw");
         gunPitch = nbttagcompound.getFloat("GunPitch");
-        currentShellE = ShellEnum.values()[nbttagcompound.getInt("Shell")];
+        currentShellE = ShellEnum.values()[nbttagcompound.getByte("Shell")];
     }
 
     @Override

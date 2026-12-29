@@ -153,7 +153,6 @@ public class EntityTruck extends EntityLandVehicle {
     {
         automobile = mod_Vehicles.getTruckType(nbttagcompound.getString("Type"));
         setDataFromTruck(automobile);
-//        standingEyeHeight = automobile.standingOko;
         standingEyeHeight = automobile.autoHeight/2F;
         setBoundingBoxSpacing(automobile.autoWidth, automobile.autoHeight);
         setPosition(x, y, z);
@@ -236,29 +235,6 @@ public class EntityTruck extends EntityLandVehicle {
             towingEntity = null;
             return true;
         }
-    }
-
-    /// Do przetestowania na dłuższych dystansach...
-//    public boolean shouldRenderAtDistance(double d) { ///
-//        return true;
-//    }
-
-    @Override
-    public void exitKey(PlayerEntity playerEntity) {
-        alternateExit(playerEntity);
-        broadcastEventExit();
-        exitWithPupils(playerEntity);
-    }
-
-    public void alternateExit(PlayerEntity playerEntity){
-        playerEntity.vehiclePitchDelta = 0.0F;
-        playerEntity.vehicleYawDelta = 0.0F;
-        if (playerEntity.vehicle != null) {
-            double extraY = 0.15D;
-            playerEntity.setPositionAndAnglesKeepPrevAngles(playerEntity.x, playerEntity.vehicle.boundingBox.minY + (double)playerEntity.vehicle.height + extraY, playerEntity.z, playerEntity.yaw, playerEntity.pitch);
-            playerEntity.vehicle.passenger = null;
-        }
-        playerEntity.vehicle = null;
     }
 
     @Override

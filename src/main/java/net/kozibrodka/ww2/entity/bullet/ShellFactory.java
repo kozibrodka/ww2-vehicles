@@ -18,16 +18,17 @@ public class ShellFactory {
     public static SdkEntityBullet getShellBasedOnTank(World world, EntityTank tankEntity, LandVehicleType tankType, ShellEnum shellEnum){
         switch (shellEnum){
             case AP -> {
-                return new TankShellAP(world, tankEntity, tankType);
+                return new ShellAP(world, tankEntity, tankType);
             }
             case HE -> {
-                return new TankShellHE(world, tankEntity, tankType);
+                return new ShellHE(world, tankEntity, tankType);
             }
             case OBS -> {
-                return new TankShellOBS(world, tankEntity, tankType);
+                return new ShellOBS(world, tankEntity, tankType);
             }
             case AA -> {
-                return new SdkEntityAAShell(world, tankEntity, tankType);
+//                return new SdkEntityAAShell(world, tankEntity, tankType);
+                return new ShellAA(world, tankEntity, tankType);
             }
         }
         return null;
@@ -36,17 +37,18 @@ public class ShellFactory {
     public static SdkEntityBullet getShellBasedOnCannon(World world, EntityCannon entityCannon, CannonType cannonType, ShellEnum shellEnum){
         switch (shellEnum){
             case AP -> {
-                return new TankShellAP(world, entityCannon, cannonType);
+                return new ShellAP(world, entityCannon, cannonType);
             }
             case HE -> {
-                return new TankShellHE(world, entityCannon, cannonType);
+                return new ShellHE(world, entityCannon, cannonType);
             }
             case AA -> {
-                return new SdkEntityAAShell(world, entityCannon, cannonType);
+//                return new SdkEntityAAShell(world, entityCannon, cannonType);
+                return new ShellAA(world, entityCannon, cannonType);
             }
-//            case OBS -> {
-//                return new TankShellOBS(world, entityCannon, cannonType);
-//            }
+            case OBS -> {
+                return new ShellOBS(world, entityCannon, cannonType);
+            }
         }
         return null;
     }

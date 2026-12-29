@@ -1,6 +1,5 @@
 package net.kozibrodka.ww2.properties;
 
-import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.model.ModelPlaneNew;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -23,7 +22,8 @@ public class Plane_properties {
     public double[] propellerZ;
     public String longName;
     public String name;
-    public String texture;
+    public String[] textures;
+    public short numCamos;
     public int MAX_HEALTH;
     public int planeShootDelay;
     public int planeBombDelay;
@@ -65,6 +65,10 @@ public class Plane_properties {
     public float renderXoffset;
     public float renderYoffset;
     public float renderZoffset;
+    public float renderPivotY;
+    public float renderXScale = 1.0F;
+    public float renderYScale = 1.0F;
+    public float renderZScale = 1.0F;
 
     public ItemStack[] recipeItem = new ItemStack[8];
     public String[] recipelist = new String[3];
@@ -73,6 +77,13 @@ public class Plane_properties {
         renderXoffset = renderOffsets[0];
         renderYoffset = renderOffsets[1];
         renderZoffset = renderOffsets[2];
+        renderPivotY = renderOffsets[3];
+    }
+
+    protected void setRenderScale(float[] renderOffsets) {
+        renderXScale = renderOffsets[0];
+        renderYScale = renderOffsets[1];
+        renderZScale = renderOffsets[2];
     }
 
     protected void setBombs(int[] bombOffsets) {
@@ -85,6 +96,11 @@ public class Plane_properties {
         playerXOffset = passOffsets[0] / -100.D;
         playerYOffset = passOffsets[1] / 100.D;
         playerZOffset = passOffsets[2] / -100.D;
+    }
+
+    protected void setTextures(String... camos){
+        numCamos = (short) camos.length;
+        textures = camos.clone();
     }
 
     protected void setBarrels(int[]... barrels) {
@@ -115,8 +131,12 @@ public class Plane_properties {
         return new int[] { x, y, z };
     }
 
-    protected static float[] tab(float x, float y, float z) {
-        return new float[] { x, y, z };
+    protected static float[] tab(float x, float y, float z, float pivotY) {
+        return new float[] { x, y, z, pivotY};
+    }
+
+    protected static float[] tab(float xScale, float yScale, float zScale) {
+        return new float[] { xScale, yScale, zScale};
     }
 
 }

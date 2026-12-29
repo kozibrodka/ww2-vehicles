@@ -29,10 +29,11 @@ public class Cannon_properties {
     public int numCargoSlots;
     public int numBulletSlots;
     public int numShellSlots;
-    public String shootSound;
+    public String cannonShootSound;
     public String overheatSound;
     public ModelCannon model;
-    public String texture;
+    public String[] textures;
+    public short numCamos;
     public String name;
     public String longName;
     public float topViewLimit = 90.0F;
@@ -54,6 +55,10 @@ public class Cannon_properties {
     public float renderXoffset;
     public float renderYoffset;
     public float renderZoffset;
+    public float renderPivotY;
+    public float renderXScale = 1.0F;
+    public float renderYScale = 1.0F;
+    public float renderZScale = 1.0F;
 
     public ContentEnum contentE;
     public NationEnum nationE;
@@ -94,6 +99,13 @@ public class Cannon_properties {
         renderXoffset = renderOffsets[0];
         renderYoffset = renderOffsets[1];
         renderZoffset = renderOffsets[2];
+        renderPivotY = renderOffsets[3];
+    }
+
+    protected void setRenderScale(float[] renderOffsets) {
+        renderXScale = renderOffsets[0];
+        renderYScale = renderOffsets[1];
+        renderZScale = renderOffsets[2];
     }
 
     protected void setCannonPos(int[] renderOffsets) {
@@ -101,6 +113,11 @@ public class Cannon_properties {
         barrelPivotYOffset = renderOffsets[1] /  100.D;
         barrelPivotZOffset = renderOffsets[2] / -100.D;
         barrelLength = renderOffsets[3] / -100.D;
+    }
+
+    protected void setTextures(String... camos){
+        numCamos = (short) camos.length;
+        textures = camos.clone();
     }
 
     protected static int[] tab(int y, int z) {
@@ -115,8 +132,12 @@ public class Cannon_properties {
         return new int[] { x, y, z, lenght};
     }
 
-    protected static float[] tab(float x, float y, float z) {
-        return new float[] { x, y, z };
+    protected static float[] tab(float x, float y, float z, float pivotY) {
+        return new float[] { x, y, z, pivotY};
+    }
+
+    protected static float[] tab(float xScale, float yScale, float zScale) {
+        return new float[] { xScale, yScale, zScale};
     }
 
 }

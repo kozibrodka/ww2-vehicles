@@ -110,7 +110,7 @@ dependencies {
 //	implementation(include("me.carleslc:Simple-Yaml:1.8.4") as Dependency)
 //	implementation "blue.endless:jankson:1.2.1"
 
-	modImplementation "net.modificationstation:StationAPI:${project.stapi_version}"
+//	modImplementation "net.modificationstation:StationAPI:${project.stapi_version}"
 
 	modImplementation("net.glasslauncher.mods:ModMenu:${project.modmenu_version}") {
 		transitive = false
@@ -167,6 +167,29 @@ processResources {
 		expand "version": project.version
 	}
 
+}
+
+boolean isBuildingJar = gradle.startParameter.taskNames.any {
+	it.toLowerCase().contains("build") || it.toLowerCase().contains("jar")
+}
+
+if (isBuildingJar) {
+	tasks.register("prepareProdSources", Copy) {
+		from("src/main/java")
+		into(layout.buildDirectory.dir("prodSrc"))
+		filter { String line ->
+			// Zamienia hidden = false (lub hidden=false) na hidden = true tylko w linii z Dev Settings
+			if (line.contains("Dev Settings")) {
+				return line.replaceAll(/hidden\s*=\s*false/, "hidden = true")
+			}
+			return line
+		}
+	}
+
+	compileJava {
+		dependsOn("prepareProdSources")
+		source = files(layout.buildDirectory.dir("prodSrc"))
+	}
 }
 
 tasks.withType(JavaCompile).configureEach {

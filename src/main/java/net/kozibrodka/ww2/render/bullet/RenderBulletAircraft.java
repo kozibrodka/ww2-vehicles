@@ -1,10 +1,11 @@
 package net.kozibrodka.ww2.render.bullet;
 
-import net.kozibrodka.ww2.entity.bullet.SdkEntityBulletAircraft;
+import net.kozibrodka.ww2.entity.bullet.BulletAircraft;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.entity.Entity;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
 
 public class RenderBulletAircraft extends EntityRenderer {
 
@@ -12,7 +13,7 @@ public class RenderBulletAircraft extends EntityRenderer {
     {
     }
 
-    public void doRenderBullerAircraft(SdkEntityBulletAircraft sdkentitybullet, double d, double d1, double d2,
+    public void doRenderBullerAircraft(BulletAircraft sdkentitybullet, double d, double d1, double d2,
                                        float f, float f1)
     {
 
@@ -33,7 +34,6 @@ public class RenderBulletAircraft extends EntityRenderer {
         float f8 = (float)(5 + i * 10) / 32F;
         float f9 = (float)(10 + i * 10) / 32F;
         float f10 = 0.05625F;
-        GL11.glEnable(32826 /*GL_RESCALE_NORMAL_EXT*/);
 //        float f11 = (float)sdkentitybullet.arrowShake - f1;
 //        if(f11 > 0.0F)
 //        {
@@ -41,6 +41,7 @@ public class RenderBulletAircraft extends EntityRenderer {
 //            GL11.glRotatef(f12, 0.0F, 0.0F, 1.0F);
 //        }
         GL11.glRotatef(45F, 1.0F, 0.0F, 0.0F);
+        GL11.glEnable(GL12.GL_RESCALE_NORMAL);
         GL11.glScalef(f10, f10, f10);
         GL11.glTranslatef(-4F, 0.0F, 0.0F);
         GL11.glNormal3f(f10, 0.0F, 0.0F);
@@ -69,7 +70,7 @@ public class RenderBulletAircraft extends EntityRenderer {
             tessellator.draw();
         }
 
-        GL11.glDisable(32826 /*GL_RESCALE_NORMAL_EXT*/);
+        GL11.glDisable(GL12.GL_RESCALE_NORMAL);
         GL11.glPopMatrix();
     }
 
@@ -77,6 +78,6 @@ public class RenderBulletAircraft extends EntityRenderer {
     public void render(Entity entity, double d, double d1, double d2,
                        float f, float f1)
     {
-        doRenderBullerAircraft((SdkEntityBulletAircraft)entity, d, d1, d2, f, f1);
+        doRenderBullerAircraft((BulletAircraft)entity, d, d1, d2, f, f1);
     }
 }

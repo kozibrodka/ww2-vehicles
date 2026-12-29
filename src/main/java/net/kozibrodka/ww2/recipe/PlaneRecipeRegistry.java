@@ -3,6 +3,7 @@ package net.kozibrodka.ww2.recipe;
 
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
+import net.kozibrodka.ww2.properties.NationEnum;
 import net.kozibrodka.ww2.properties.PlaneTypeNew;
 import net.minecraft.block.Block;
 import net.minecraft.inventory.CraftingInventory;
@@ -22,7 +23,8 @@ public class PlaneRecipeRegistry {
             for (int i = 0; i < PlaneTypeNew.types_plane.size(); i++) {
                 PlaneTypeNew planetype = PlaneTypeNew.types_plane.get(i);
 
-                if(planetype.przedmiot == null || !LoadLogic.check_plane(planetype.contentE, planetype.nationE)){return;}
+                if(planetype.przedmiot == null || !LoadLogic.check_plane(planetype.contentE, planetype.nationE) || (planetype.nationE == NationEnum.DEV && !mod_Vehicles.DEV_ENV)){continue;}
+
                 this.addShapedRecipePlane(new ItemStack(planetype.przedmiot, 1, 1), planetype.recipelist[0], planetype.recipelist[1], planetype.recipelist[2],
                         'S', planetype.recipeItem[0], 'W', planetype.recipeItem[1], 'M', planetype.recipeItem[2], 'T', planetype.recipeItem[3], 'B', planetype.recipeItem[4], 'C', planetype.recipeItem[5], 'E', ww2Parts.smallEngine, 'P', planetype.recipeItem[7]);
                 this.addShapedRecipePlane(new ItemStack(planetype.przedmiot, 1, 2), planetype.recipelist[0], planetype.recipelist[1], planetype.recipelist[2],

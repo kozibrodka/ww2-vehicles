@@ -1,10 +1,11 @@
-package net.kozibrodka.ww2.render;
+package net.kozibrodka.ww2.render.bullet;
 
-import net.kozibrodka.ww2.entity.bullet.SdkEntityTankShell;
+import net.kozibrodka.ww2.entity.bullet.SdkVehicleCannonShell;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.entity.Entity;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
 
 
 public class RenderShell extends EntityRenderer
@@ -14,7 +15,7 @@ public class RenderShell extends EntityRenderer
     {
     }
 
-    public void rendershell(SdkEntityTankShell entityshell, double d, double d1, double d2,
+    public void rendershell(SdkVehicleCannonShell entityshell, double d, double d1, double d2,
                             float f, float f1)
     {
         bindTexture("/assets/ww2/stationapi/textures/mob/bullet.png");
@@ -34,8 +35,8 @@ public class RenderShell extends EntityRenderer
         float f8 = (float)(5 + i * 10) / 32F;
         float f9 = (float)(10 + i * 10) / 32F;
         float f10 = 0.05625F;
-        GL11.glEnable(32826 /*GL_RESCALE_NORMAL_EXT*/);
         GL11.glRotatef(45F, 1.0F, 0.0F, 0.0F);
+        GL11.glEnable(GL12.GL_RESCALE_NORMAL);
         GL11.glScalef(f10, f10, f10);
         GL11.glTranslatef(3F, 0.0F, 0.0F); ///!!!!!!!! -4
         GL11.glNormal3f(f10, 0.0F, 0.0F);
@@ -63,8 +64,7 @@ public class RenderShell extends EntityRenderer
             tessellator.vertex(-6D, -2D, 2D, f3, f4);
             tessellator.draw();
         }
-
-        GL11.glDisable(32826 /*GL_RESCALE_NORMAL_EXT*/);
+        GL11.glDisable(GL12.GL_RESCALE_NORMAL);
         GL11.glPopMatrix();
     }
 
@@ -72,6 +72,6 @@ public class RenderShell extends EntityRenderer
     public void render(Entity entity, double d, double d1, double d2,
                        float f, float f1)
     {
-        rendershell((SdkEntityTankShell) entity, d, d1, d2, f, f1);
+        rendershell((SdkVehicleCannonShell) entity, d, d1, d2, f, f1);
     }
 }

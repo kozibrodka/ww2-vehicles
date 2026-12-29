@@ -17,9 +17,8 @@ public class Properties_Bofors extends Cannon_properties {
         if(SdkEnvTool.isEnvClient()) {
             model = new ModelBofors();
         }
-        texture = "AAAllies.png";
         przedmiot = mod_Vehicles.bofors;
-        shootSound = "ww2:aafire";
+        cannonShootSound = "ww2:aafire";
         overheatSound = "planes:barreload";
         isAntiAircraft = true;
 //        numBarrels = 1;
@@ -42,6 +41,10 @@ public class Properties_Bofors extends Cannon_properties {
         numBulletSlots = 5;
         numShellSlots = 5;
 
+        setTextures(
+                "AAAllies"
+        );
+
         setShellOffsets( // (y, z)
                 tab(-13, 0)
         );
@@ -55,9 +58,8 @@ public class Properties_Bofors extends Cannon_properties {
         );
 
         setRenderOffsets( // (x, y, z) - float
-                tab(0F, -artHeight/2.0F, 0F)
+                tab(0F, 0F, 0F, 0F)
         );
-
 
 
         topViewLimit = 90.0F;
@@ -78,7 +80,6 @@ public class Properties_Bofors extends Cannon_properties {
         cannonExploPower = 4.0F;
         cannonRange = 20;
 
-        renderYoffset = -artHeight/2.0F;
 
         recipelist[0] = "QW ";
         recipelist[1] = "ASD";

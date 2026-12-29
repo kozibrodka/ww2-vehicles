@@ -10,7 +10,8 @@
   "server": [
   ],
   "client": [
-    "PlaneMouseControlMixin"
+    "plane_control.GameRendererCameraMixin",
+    "plane_control.PlaneMouseControlMixin"
   ],
   "injectors": {
     "defaultRequire": 1

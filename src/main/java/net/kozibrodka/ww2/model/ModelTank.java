@@ -14,7 +14,7 @@ public class ModelTank extends ModelBase {
     public ModelRendererTurbo[] ammoModel = new ModelRendererTurbo[0];
 
     public ModelRendererTurbo[] leftFrontWheelModel = new ModelRendererTurbo[0]; //TODO WTF koła dla czołgu?
-    public ModelRendererTurbo[] rightFrontWheelModel = new ModelRendererTurbo[0];
+    public ModelRendererTurbo[] rightFrontWheelModel = new ModelRendererTurbo[0]; /// MOŻE TE MAŁE KÓŁKA W ŚRODKU W GĄSIENICY - TAK NA PEWNO! i dlatego animacja ich ma sens.....
     public ModelRendererTurbo[] leftBackWheelModel = new ModelRendererTurbo[0];
     public ModelRendererTurbo[] rightBackWheelModel = new ModelRendererTurbo[0];
 

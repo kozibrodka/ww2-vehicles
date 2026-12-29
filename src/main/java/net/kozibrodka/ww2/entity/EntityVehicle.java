@@ -57,19 +57,23 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public int health; //todo nie uzywam jeszcze
     public int engineType;
     public int camoIndex;
+    public String keysPassword = "";
     /// Common Data
     public float rotationRoll;
+    public float prevRotationRoll;
     public float gunYaw;
     public float gunPitch;
     public Entity lastCollidedEntity;
     public int numberOfSeats = 0;
-    public EntityPassengerSeat seats[];
-    public float renderYHeight;
+    public EntityPassengerSeat[] seats;
     public boolean isFueled;
     public boolean lastOnGround;
     public double prevMotionX;
     public double prevMotionY;
     public double prevMotionZ;
+    public short numberOfCamos;
+    /// Render
+    public float renderPivotY;
     /// Gui stuff
     public VehicleData guiData;
     public int vehicleFuel;
@@ -96,8 +100,9 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         inventorySize = slots_Last;
         cargoItems = new ItemStack[inventorySize];
         numberOfSeats = truckType.numPassengers;
-        renderYHeight = truckType.renderYoffset;
+        renderPivotY = truckType.renderPivotY;
         remoteTypeName = truckType.name;
+        numberOfCamos = truckType.numCamos;
     }
 
     public void setDataFromTank(LandVehicleType tankType){
@@ -108,8 +113,9 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         inventorySize = slots_Last;
         cargoItems = new ItemStack[inventorySize];
 //        numberOfSeats = tankType.numPassengers;
-        renderYHeight = tankType.renderYoffset;
+        renderPivotY = tankType.renderPivotY;
         remoteTypeName = tankType.name;
+        numberOfCamos = tankType.numCamos;
     }
 
     public void setDataFromCannon(CannonType cannonType){
@@ -119,8 +125,9 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         slots_Last = guiData.numCargoSlots + guiData.numBulletSlots + guiData.numShellSlots + 1;
         inventorySize = slots_Last;
         cargoItems = new ItemStack[inventorySize];
-        renderYHeight = cannonType.renderYoffset;
+        renderPivotY = cannonType.renderPivotY;
         remoteTypeName = cannonType.name;
+        numberOfCamos = cannonType.numCamos;
     }
 
     public void setDataFromPlane(PlaneTypeNew planeType){
@@ -131,8 +138,9 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         inventorySize = slots_Last;
         cargoItems = new ItemStack[inventorySize];
         numberOfSeats = planeType.numPassengers;
-        renderYHeight = planeType.renderYoffset;
+        renderPivotY = planeType.renderPivotY;
         remoteTypeName = planeType.name;
+        numberOfCamos = planeType.numCamos;
     }
     /// INVENTORY ----------------------------------------------------------------------------------------------------------------------------------------------------------------
     public int getBurnTimeRemainingScaled(int i)
@@ -401,7 +409,9 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
     @Override
     public void exitKey(PlayerEntity playerEntity) {
-        passenger.setVehicle(null);
+        if(playerEntity == passenger){
+            passenger.setVehicle(this);
+        }
         broadcastEventExit();
         exitWithPupils(playerEntity);
     }
@@ -444,24 +454,6 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     /// NBT DATA  ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
     @Override
-    protected void readNbt(NbtCompound nbt) { //TODO więcej uniwersalnych można wpisać do NBt: vehicleFuel, health, engineType.
-        NbtList nbttaglist = nbt.getList("Items");
-        cargoItems = new ItemStack[size()];
-        for(int i = 0; i < nbttaglist.size(); i++)
-        {
-            NbtCompound nbttagcompound1 = (NbtCompound)nbttaglist.get(i);
-            int k = nbttagcompound1.getByte("Slot") & 0xff;
-            if(k >= 0 && k < cargoItems.length)
-            {
-                cargoItems[k] = new ItemStack(nbttagcompound1);
-            }
-        }
-        health = nbt.getInt("Health");
-        vehicleFuel = nbt.getInt("Fuel");
-        engineType = nbt.getInt("Engine");
-    }
-
-    @Override
     protected void writeNbt(NbtCompound nbt) {
         NbtList nbttaglist = new NbtList();
         for(int i = 0; i < cargoItems.length; i++)
@@ -475,9 +467,31 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
             }
         }
         nbt.put("Items", nbttaglist);
-        nbt.putInt("Health", health);
-        nbt.putInt("Engine", engineType);
-        nbt.putInt("Fuel", vehicleFuel);
+        nbt.putShort("Health", (short) health);
+        nbt.putByte("Engine", (byte) engineType);
+        nbt.putShort("Fuel", (short) vehicleFuel);
+        nbt.putByte("Camo", (byte) camoIndex);
+        nbt.putString("Password", keysPassword);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound nbt) { //TODO więcej uniwersalnych można wpisać do NBt: vehicleFuel, health, engineType.
+        NbtList nbttaglist = nbt.getList("Items");
+        cargoItems = new ItemStack[size()];
+        for(int i = 0; i < nbttaglist.size(); i++)
+        {
+            NbtCompound nbttagcompound1 = (NbtCompound)nbttaglist.get(i);
+            int k = nbttagcompound1.getByte("Slot") & 0xff;
+            if(k >= 0 && k < cargoItems.length)
+            {
+                cargoItems[k] = new ItemStack(nbttagcompound1);
+            }
+        }
+        health = nbt.getShort("Health");
+        vehicleFuel = nbt.getShort("Fuel");
+        engineType = nbt.getByte("Engine");
+        camoIndex = nbt.getByte("Camo");
+        keysPassword = nbt.getString("Password");
     }
 
     /// INTERACT ,  HEAL  ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -524,8 +538,8 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
         performHurtAnimation(amount);
         health -= finalDamage;
-        broadCastEventHurt();
-        if(mod_Vehicles.DEV_ENV){
+        broadcastEventHurt();
+        if(mod_Vehicles.DEV_ENV && mod_Vehicles.ww2Glass.dev_donfig.debugDamageInfo){
             System.out.println(getTypeE() + " DAMAGED from: " + attacker + " DMG: " + finalDamage);
         }
 
@@ -586,27 +600,24 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         }
     }
 
-    public void spawnParticles(String s, int i, boolean flag)
-    {
-        for(int j = 0; j < i; j++)
-        {
-            double d = (x + random.nextDouble() * (double)width * 1.5D) - (double)width * 0.75D;
-            double d1 = ((boundingBox.minY + random.nextDouble() * (double)height) - (double)height * 0.5D) + this.height/2 + renderYHeight; //+1.5D
-            double d2 = (z + random.nextDouble() * (double)width) - (double)width * 0.5D;
-            double d3 = flag ? random.nextDouble() - 0.5D : 0.0D;
-            double d4 = flag ? random.nextDouble() - 0.5D : 0.0D;
-            double d5 = flag ? random.nextDouble() - 0.5D : 0.0D;
-            SdkParticleFactory.addVanillaParticle(world, s, d, d1, d2, d3, d4, d5);
+    public void spawnParticles(String particleName, int count, boolean randomVelocity) {
+        for (int i = 0; i < count; i++) {
+            double px = this.x + (random.nextDouble() - 0.5D) * (double) this.width * 1.5D;
+            double py = this.boundingBox.minY + random.nextDouble() * (double) this.height;
+            double pz = this.z + (random.nextDouble() - 0.5D) * (double) this.width;
+            double vx = randomVelocity ? random.nextDouble() - 0.5D : 0.0D;
+            double vy = randomVelocity ? random.nextDouble() - 0.5D : 0.0D;
+            double vz = randomVelocity ? random.nextDouble() - 0.5D : 0.0D;
+            SdkParticleFactory.addVanillaParticle(world, particleName, px, py, pz, vx, vy, vz);
         }
     }
-    public void spawnParticles(String s, int i, double veloX, double veloY, double veloZ)
-    {
-        for(int j = 0; j < i; j++)
-        {
-            double d = (x + random.nextDouble() * (double)width * 1.5D) - (double)width * 0.75D;
-            double d1 = ((boundingBox.minY + random.nextDouble() * (double)height) - (double)height * 0.5D) + this.height/2 + renderYHeight; //+1.5D
-            double d2 = (z + random.nextDouble() * (double)width) - (double)width * 0.5D;
-            SdkParticleFactory.addVanillaParticle(world, s, d, d1, d2, veloX, veloY, veloZ);
+
+    public void spawnParticlesSetVelo(String particleName, int count, double vx, double vy, double vz) {
+        for (int i = 0; i < count; i++) {
+            double px = this.x + (random.nextDouble() - 0.5D) * (double) this.width * 1.5D;
+            double py = this.boundingBox.minY + random.nextDouble() * (double) this.height;
+            double pz = this.z + (random.nextDouble() - 0.5D) * (double) this.width;
+            SdkParticleFactory.addVanillaParticle(world, particleName, px, py, pz, vx, vy, vz);
         }
     }
 
@@ -754,11 +765,8 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     }
 
     public Vec3d getModelPointRoll(double modelX, double modelY, double modelZ) {
-        /// Pivot obrotu modelu w świecie (względem spodu hitboxa minY)
-        double pivotY = standingEyeHeight + renderYHeight;
-
         /// 1. Przesunięcie wejściowego modelY (liczonego od minY) względem osi obrotu modelu
-        double localY = modelY - pivotY;
+        double localY = modelY - renderPivotY;
 
         /// 2. Obrót ROLL (wokół lokalnej osi X - przechylenie na skrzydła)
         double dY = localY * cosR - modelZ * sinR;
@@ -770,54 +778,44 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
         /// 4. Obrót YAW (wokół globalnej osi Y - kurs lewo/prawo) + powrót z pivotu do świata
         double worldX = this.x + afterPitchX * cosY + dZ * sinY;
-        double worldY = boundingBox.minY + pivotY + afterPitchY;
+        double worldY = boundingBox.minY + renderPivotY + afterPitchY;
         double worldZ = this.z - afterPitchX * sinY + dZ * cosY;
 
         return new Vec3d(worldX, worldY, worldZ);
     }
 
-    public Vec3d getModelPointRoll_OLD(double modelX, double modelY, double modelZ) { /// dla liczenia od Y (nie od box.minY)
-        /// 1. Obrót ROLL (wokół lokalnej osi X - przechylenie na skrzydła)
-        double dY = modelY * cosR - modelZ * sinR;
-        double dZ = modelY * sinR + modelZ * cosR;
-
-        /// 2. Obrót PITCH (wokół lokalnej osi Z - dziób góra/dół)
-        double afterPitchX = modelX * cosP - dY * sinP;
-        double afterPitchY = modelX * sinP + dY * cosP;
-
-        /// 3. Obrót YAW (wokół globalnej osi Y - kurs lewo/prawo)
-        double worldX = this.x + afterPitchX * cosY + dZ * sinY;
-        double worldY = this.y + afterPitchY;
-        double worldZ = this.z - afterPitchX * sinY + dZ * cosY;
-
-        return new Vec3d(worldX, worldY, worldZ);
-    }
 
     public Vec3d getModelPoint(double modelX, double modelY, double modelZ) {
-        /// 1. Obrót PITCH (wokół lokalnej osi Z - dziób góra/dół)
-        double afterPitchX = modelX * cosP - modelY * sinP;
-        double afterPitchY = modelX * sinP + modelY * cosP;
+        /// 1. Przesunięcie wejściowego modelY (liczonego od minY) względem osi obrotu modelu
+        double localY = modelY - renderPivotY;
 
-        /// 2. Obrót YAW (wokół globalnej osi Y - kurs lewo/prawo)
+        /// 1. Obrót PITCH (wokół lokalnej osi Z - dziób góra/dół)
+        double afterPitchX = modelX * cosP - localY * sinP;
+        double afterPitchY = modelX * sinP + localY * cosP;
+
+        /// 2. Obrót YAW (wokół globalnej osi Y - kurs lewo/prawo) + powrót z pivotu do świata
         double worldX = this.x + afterPitchX * cosY + modelZ * sinY;
-        double worldY = boundingBox.minY + afterPitchY;
+        double worldY = boundingBox.minY + renderPivotY  + afterPitchY;
         double worldZ = this.z - afterPitchX * sinY + modelZ * cosY;
 
         return new Vec3d(worldX, worldY, worldZ);
     }
 
     public Vec3d getModelPointTurret(double modelX, double modelY, double modelZ) {
+        /// 1. Przesunięcie wejściowego modelY (liczonego od minY) względem osi obrotu modelu
+        double localY = modelY - renderPivotY;
+
         /// 1. Obrót z wieżyczką (gunYaw)
         double sX1 = modelX * cosGY - modelZ * sinGY;
         double sZ1 = modelX * sinGY + modelZ * cosGY;
 
-        /// 2. Pochylenie z kadłubem (pitch)
-        double sX2 = sX1 * cosP - modelY * sinP;
-        double sY2 = sX1 * sinP + modelY * cosP;
+        /// 2. Pochylenie z kadłubem (pitch) względem pivotu modelu
+        double sX2 = sX1 * cosP - localY * sinP;
+        double sY2 = sX1 * sinP + localY * cosP;
 
-        /// 3. Obrót z kadłubem czołgu (yaw)
+        /// 3. Obrót z kadłubem czołgu (yaw) + powrót z pivotu do świata
         double worldX = this.x + sX2 * cosY + sZ1 * sinY;
-        double worldY = boundingBox.minY + sY2;
+        double worldY = boundingBox.minY + renderPivotY + sY2;
         double worldZ = this.z - sX2 * sinY + sZ1 * cosY;
 
         return new Vec3d(worldX, worldY, worldZ);
@@ -838,6 +836,55 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
         return new Vec3d(worldX, worldY, worldZ);
     }
+
+    // OLD MODEL POINT METHODS (dla obliczania od this.Y - stary system
+
+//    public Vec3d getModelPointRoll_OLD(double modelX, double modelY, double modelZ) { /// dla liczenia od Y (nie od box.minY)
+//    /// 1. Obrót ROLL (wokół lokalnej osi X - przechylenie na skrzydła)
+//        double dY = modelY * cosR - modelZ * sinR;
+//        double dZ = modelY * sinR + modelZ * cosR;
+//
+//        /// 2. Obrót PITCH (wokół lokalnej osi Z - dziób góra/dół)
+//        double afterPitchX = modelX * cosP - dY * sinP;
+//        double afterPitchY = modelX * sinP + dY * cosP;
+//
+//        /// 3. Obrót YAW (wokół globalnej osi Y - kurs lewo/prawo)
+//        double worldX = this.x + afterPitchX * cosY + dZ * sinY;
+//        double worldY = this.y + afterPitchY;
+//        double worldZ = this.z - afterPitchX * sinY + dZ * cosY;
+//
+//        return new Vec3d(worldX, worldY, worldZ);
+//    }
+
+//    public Vec3d getModelPoint_OLD(double modelX, double modelY, double modelZ) {
+//        /// 1. Obrót PITCH (wokół lokalnej osi Z - dziób góra/dół)
+//        double afterPitchX = modelX * cosP - modelY * sinP;
+//        double afterPitchY = modelX * sinP + modelY * cosP;
+//
+//        /// 2. Obrót YAW (wokół globalnej osi Y - kurs lewo/prawo)
+//        double worldX = this.x + afterPitchX * cosY + modelZ * sinY;
+//        double worldY = boundingBox.minY + afterPitchY;
+//        double worldZ = this.z - afterPitchX * sinY + modelZ * cosY;
+//
+//        return new Vec3d(worldX, worldY, worldZ);
+//    }
+
+//    public Vec3d getModelPointTurret_OLD(double modelX, double modelY, double modelZ) {
+//        /// 1. Obrót z wieżyczką (gunYaw)
+//        double sX1 = modelX * cosGY - modelZ * sinGY;
+//        double sZ1 = modelX * sinGY + modelZ * cosGY;
+//
+//        /// 2. Pochylenie z kadłubem (pitch)
+//        double sX2 = sX1 * cosP - modelY * sinP;
+//        double sY2 = sX1 * sinP + modelY * cosP;
+//
+//        /// 3. Obrót z kadłubem czołgu (yaw)
+//        double worldX = this.x + sX2 * cosY + sZ1 * sinY;
+//        double worldY = boundingBox.minY + sY2;
+//        double worldZ = this.z - sX2 * sinY + sZ1 * cosY;
+//
+//        return new Vec3d(worldX, worldY, worldZ);
+//    }
 
     /// COLLISIONS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
     @Override
@@ -1194,6 +1241,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         prevZ = z;
         prevYaw = yaw;
         prevPitch = pitch;
+        prevRotationRoll = rotationRoll;
         remoteLastGround = onGround;
 
         onGround = getRemoteOnGround();
@@ -1246,6 +1294,9 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         /// Ochrona interpolacji klatek w OpenGL przed przeskokiem 360°
         while (this.yaw - this.prevYaw < -180.0F) this.prevYaw -= 360.0F;
         while (this.yaw - this.prevYaw >= 180.0F) this.prevYaw += 360.0F;
+        /// to samo dla Roll
+        while (this.rotationRoll - this.prevRotationRoll < -180.0F) this.prevRotationRoll -= 360.0F;
+        while (this.rotationRoll - this.prevRotationRoll >= 180.0F) this.prevRotationRoll += 360.0F;
 
         clientInterpolationSteps--;
         remoteTickExtra();
@@ -1273,13 +1324,13 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         } else if (status == 6){ /// HURT SOUND
             world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         } else if (status == 7){ /// HEAL SOUND 1
-
+            System.out.println("incomming_heal1");
         } else if (status == 8){ /// HEAL SOUND 2
-
+            System.out.println("incomming_heal2");
         } else if (status == 9){ /// HEAL SOUND 3
-
-        } else if (status == -10){
-
+            System.out.println("incomming_heal3");
+        } else if (status <= -10 && status >= -127){
+            camoIndex = (-status) - 10;
         } else {
             super.processServerEntityStatus(status);
         }
@@ -1294,9 +1345,22 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         world.broadcastEntityEvent(this, (byte)5);
     }
 
-    public void broadCastEventHurt(){
+    public void broadcastEventHurt(){
         world.playSound(this, "ww2:mechhurt", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         world.broadcastEntityEvent(this, (byte)6);
+    }
+
+    public void broadcastEventCamoChange(short index){
+        world.broadcastEntityEvent(this, (byte)(-10 - index));
+    }
+
+    public boolean isCamoInsideRange(short index){
+        return index < numberOfCamos;
+    }
+
+    public void setVehicleCamo(short index){
+        camoIndex = index;
+        broadcastEventCamoChange(index);
     }
 
     public abstract void broadcastEventReload(Enum<?> type);

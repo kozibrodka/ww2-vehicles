@@ -7,38 +7,31 @@ import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.properties.CannonType;
 import net.kozibrodka.ww2.properties.LandVehicleType;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.ClientWorld;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.network.packet.MessagePacket;
 import net.modificationstation.stationapi.api.util.math.Vec3d;
 
 import java.util.Arrays;
 
-public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename bez sdk
+public abstract class SdkVehicleCannonShell extends SdkEntityShell {
 
-    public SdkEntityTankShell(World world)
+    public SdkVehicleCannonShell(World world)
     {
         super(world);
-        setBoundingBoxSpacing(0.25F, 0.25F);
+        setBoundingBoxSpacing(0.25F, 0.25F); /// NA RAZIE HARDCODED
         playSingleplayerSound = true;
     }
 
-    public SdkEntityTankShell(World world, double d, double d1, double d2)
+    public SdkVehicleCannonShell(World world, double d, double d1, double d2)
     {
         this(world);
-        setBoundingBoxSpacing(0.25F, 0.25F);
+        setBoundingBoxSpacing(0.25F, 0.25F); /// NA RAZIE HARDCODED
         setPosition(d, d1, d2);
-        standingEyeHeight = 0.0F;
         serverSpawned = true;
         doFlash(false);
     }
 
-    public String mappedName = "";
-    public String clientExploSound = "";
-    public String clientShootSound = "";
-
-    public SdkEntityTankShell(World world, EntityTank tank, LandVehicleType tankType, ShellEnum shellEnum)
+    public SdkVehicleCannonShell(World world, EntityTank tank, LandVehicleType tankType, ShellEnum shellEnum)
     {
         /// założenie Entity = Czołg, nie gracz
         this(world);
@@ -51,18 +44,23 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
         exploPower = tankType.cannonExploPower;
         exploDeBlocks = true;
         exploFire = false;
-        mappedName = tankType.name;
         clientShootSound = tankType.cannonShootSound;
-        clientExploSound = "random.explode";
-        standingEyeHeight = 0.0F;
-        if(shellEnum == ShellEnum.HE){ //todo logika od dupy strony sie zrobila... - to jest poprawne podejście. - ale synchro z klientem leży, bo tych wartosci nie ma w tankType
-            exploPower = 4.0F;
+        /// enum based
+        if(shellEnum == ShellEnum.HE){ //TODO aktualnie czołgi nie posiadają properties odnośnie wielu zmiennych
             penetration = 0.0F;
         }else if(shellEnum == ShellEnum.AP){
             exploPower = 1.0F;
-            penetration = tankType.cannonPenetration;
+        }else if(shellEnum == ShellEnum.OBS){
+            exploPower = 16.0F;
+        }else if(shellEnum == ShellEnum.AA){
+            clientExploSound = "ww2:flak";
+//            maxTimeAir = remoteTankType.cannonRange;
         }
-        /// optymalization - claudeAI - już nie
+        /// packet data
+        mappedVehicleTypeName = tankType.name;
+        packetIsTank = 1;
+        packetShellOrdinal = (byte) shellEnum.ordinal();
+
         double pivotX = tank.automobile.barrelPivotXOffset;
         double pivotY = tank.automobile.barrelPivotYOffset;
         double pivotZ = tank.automobile.barrelPivotZOffset;
@@ -98,15 +96,11 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
         if (tank.passenger instanceof PlayerEntity) {
             owner = tank.passenger;
         }
-//        velocityX = -MathHelper.sin((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
-//        velocityZ = MathHelper.cos((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
-//        velocityY = -MathHelper.sin((pitch / 180F) * 3.141593F);
-//        setBulletHeading(velocityX, velocityY, velocityZ, tankType.cannonMuzzleVelocity, f7 / 2.0F);
         setBulletHeading(dir.x, dir.y, dir.z, tankType.cannonMuzzleVelocity, f7 / 2.0F);
         doFlash(true);
     }
 
-    public SdkEntityTankShell(World world, EntityCannon cannon, CannonType cannonType)
+    public SdkVehicleCannonShell(World world, EntityCannon cannon, CannonType cannonType, ShellEnum shellEnum)
     {
         this(world);
         owner = cannon;
@@ -118,12 +112,23 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
         exploPower = cannonType.cannonExploPower;
         exploDeBlocks = true;
         exploFire = false;
-        maxTimeAir = cannonType.cannonRange;
-        mappedName = cannonType.name;
         clientShootSound = cannonType.cannonShootSound;
-        clientExploSound = "random.explode";
-        standingEyeHeight = 0.0F;
-        /// claude AI optymized code
+        /// enum based
+        if(shellEnum == ShellEnum.HE){ //TODO aktualnie czołgi nie posiadają properties odnośnie wielu zmiennych
+            penetration = 0.0F;
+        }else if(shellEnum == ShellEnum.AP){
+            exploPower = 1.0F;
+        }else if(shellEnum == ShellEnum.OBS){
+            exploPower = 16.0F;
+        }else if(shellEnum == ShellEnum.AA){
+            clientExploSound = "ww2:flak";
+//            maxTimeAir = remoteTankType.cannonRange;
+        }
+        /// packet data
+        mappedVehicleTypeName = cannonType.name;
+        packetIsTank = 0;
+        packetShellOrdinal = (byte) shellEnum.ordinal();
+
         double pivotX = cannon.cannonType.barrelPivotXOffset;
         double pivotY = cannon.cannonType.barrelPivotYOffset;
         double pivotZ = cannon.cannonType.barrelPivotZOffset;
@@ -164,36 +169,15 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
         if (cannon.passenger instanceof PlayerEntity) {
             owner = cannon.passenger;
         }
-//        velocityX = -MathHelper.sin((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
-//        velocityZ = MathHelper.cos((yaw / 180F) * 3.141593F) * MathHelper.cos((pitch / 180F) * 3.141593F);
-//        velocityY = -MathHelper.sin((pitch / 180F) * 3.141593F);
-//        setBulletHeading(velocityX, velocityY, velocityZ, cannonType.cannonMuzzleVelocity, f7 / 2.0F);
         setBulletHeading(dir.x, dir.y, dir.z, cannonType.cannonMuzzleVelocity, f7 / 2.0F);
         doFlash(true);
     }
 
-    protected static double[] rotateTank(double x, double y, double z,
-                                       double cosG, double sinG, double cosP, double sinP, double cosY, double sinY) {
-        // Krok A: obrót wieży (gunYaw), oś Y
-        double x1 = x * cosG - z * sinG;
-        double z1 = x * sinG + z * cosG;
-        // Krok B: pochylenie czołgu (pitch), oś Z
-        double x2 = x1 * cosP - y * sinP;
-        double y2 = x1 * sinP + y * cosP;
-        // Krok C: globalny yaw świata, oś Y
-        double x3 = x2 * cosY + z1 * sinY;
-        double z3 = -x2 * sinY + z1 * cosY;
-
-        return new double[]{x3, y2, z3};
-    }
-
     @Override
     public void addMoveParticle(int tick){
-        if(tick % 1 == 0){
-            double d = 0.625D;
-            double d1 = Math.sqrt(velocityX * velocityX + velocityZ * velocityZ + velocityY * velocityY);
-            world.addParticle("smoke", x - (velocityX / d1) * d, y - (velocityY / d1) * d, z - (velocityZ / d1) * d, 0.0D, 0.0D, 0.0D);
-        }
+        double d = 0.625D;
+        double d1 = Math.sqrt(velocityX * velocityX + velocityZ * velocityZ + velocityY * velocityY);
+        world.addParticle("smoke", x - (velocityX / d1) * d, y - (velocityY / d1) * d, z - (velocityZ / d1) * d, 0.0D, 0.0D, 0.0D);
     }
 
     @Override
@@ -231,69 +215,99 @@ public abstract class SdkEntityTankShell extends SdkEntityShell { //todo rename 
 
     @Override
     public void writeToMessage(MessagePacket message) {
-        //TODO ogólnie zasadność tych klas HE/AP/OB do póki nie mają innej logiki + renderu jest bez sensu na ten moment...
-
-        //TODO synchrozizacja NIE DZIAŁA poprawnie dla typów EnumShell - bo klient nie wie jaki rodzaj pocisku.... todo.
-
         /// String []
-        int strOffset = message.strings.length; // zawsze 1
-        message.strings = Arrays.copyOf(message.strings, strOffset + 2);
-        message.strings[strOffset] = mappedName;    // indeks 1 (indeks 0 to ID handlera)
+        int strOffset = message.strings.length; // zawsze 1 - vanilla
+        message.strings = Arrays.copyOf(message.strings, strOffset + 2); /// + ile dodatkowych danych potrzebuje
         String oName = "";
         if(owner instanceof PlayerEntity playerOwner){
             oName = playerOwner.name;
         }
-        message.strings[strOffset + 1] = oName;
+        message.strings[strOffset] = oName;  /// [1] : Owner Name (player)
+        message.strings[strOffset + 1] = mappedVehicleTypeName;  /// [2] : VehicleTypeName
 
         /// Int []
-        int intOffset = message.ints.length;  // (indeksy 0..4 zajmuje StationAPI)
-        message.ints = Arrays.copyOf(message.ints, intOffset + 1); // rozszerzam o ile danych chcę
-        message.ints[intOffset] = (owner != null) ? owner.id : -1; ///tylko ownerID.
+        int intOffset = message.ints.length;  // (indeksy 0-4 zajmuje StationAPI) lenght = 5
+        message.ints = Arrays.copyOf(message.ints, intOffset + 1);  /// + ile dodatkowych danych potrzebuje
+        message.ints[intOffset] = (owner != null) ? owner.id : -1; /// [5] : Owner ID (entity)
+
+        /// Short []
+        message.shorts = new short[2];
+        message.shorts[0] = packetIsTank; /// [0] Tank:1, Cannon:0
+        message.shorts[1] = packetShellOrdinal; /// [1] ShellEnum ordinal
+
     }
 
     @Override
     public void readFromMessage(MessagePacket message) {
+
         /// Int []
         if (message.ints != null && message.ints.length > 5) {
-            int ownerID = message.ints[5];
-            if(ownerID >= 0){
-                owner = ((ClientWorld)world).getEntity(ownerID);
-            }
+            remoteOwnerID = message.ints[5];
+        }
+
+        /// Short []
+        if (message.shorts != null && message.shorts.length > 0) {
+            remoteIsTank = message.shorts[0] == 1;
+            remoteShellEnum = ShellEnum.values()[message.shorts[1]];
         }
 
         /// String []
-        if (message.strings != null && message.strings.length >= 2) {
-
-            if(owner == null){
-                owner = world.getPlayer(message.strings[2]);
-                if(owner == null){return;} ///FIXME tutaj był jedyny crash od Ownera.
-            }
-
-            //FIXME po chuj tego ownera tu szukać, masz nazwe to wyślij bita jednego ala Enum (0,1) i chuj
-
-            if(owner.vehicle instanceof SdkVehicle vehicleI){ // owner instanceof SdkVehicle ----> gdyby sam czołg był ownerem.
-                if(vehicleI.getTypeE() == VehEnum.TANK){
-                    LandVehicleType remoteTankType = mod_Vehicles.getTankType(message.strings[1]);
-                    /// Potrzebne Clientowi Dane:
-                    bulletDrop = remoteTankType.cannonBulletDrop;
-                    exploPower = remoteTankType.cannonExploPower;
-                    penetration = remoteTankType.cannonPenetration;
-                    clientShootSound = remoteTankType.cannonShootSound;
-                    clientExploSound = "random.explode"; // - brak tego propsa
-
-
-                }else if(vehicleI.getTypeE() == VehEnum.CANNON){
-                    CannonType remoteCannonType = mod_Vehicles.getCannonType(message.strings[1]);
-                    /// Potrzebne Clientowi Dane:
-                    bulletDrop = remoteCannonType.cannonBulletDrop;
-                    exploPower = remoteCannonType.cannonExploPower;
-                    penetration = remoteCannonType.cannonPenetration;
-                    clientShootSound = remoteCannonType.cannonShootSound;
-                    clientExploSound = "random.explode"; // - brak tego propsa //todo.
+        if (message.strings != null && message.strings.length > 1) {
+            remoteOwnerName = message.strings[1];
+            /// shell logic data:
+            mappedVehicleTypeName = message.strings[2];
+            if(remoteIsTank){
+            /// data from tank
+                LandVehicleType remoteTankType = mod_Vehicles.getTankType(mappedVehicleTypeName);
+                if(remoteTankType == null){return;}
+                bulletDrop = remoteTankType.cannonBulletDrop;
+                exploPower = remoteTankType.cannonExploPower;
+                penetration = remoteTankType.cannonPenetration;
+                clientShootSound = remoteTankType.cannonShootSound;
+                if(remoteShellEnum == ShellEnum.HE){
+                    penetration = 0.0F;
+                }else if(remoteShellEnum == ShellEnum.AP){
+                    exploPower = 1.0F;
+                }else if(remoteShellEnum == ShellEnum.OBS){
+                    exploPower = 16.0F;
+                }else if(remoteShellEnum == ShellEnum.AA){
+                    clientExploSound = "ww2:flak";
+//                        maxTimeAir = remoteTankType.cannonRange;
+                }
+            }else{
+            /// data from cannon
+                CannonType remoteCannonType = mod_Vehicles.getCannonType(mappedVehicleTypeName);
+                if(remoteCannonType == null){return;}
+                bulletDrop = remoteCannonType.cannonBulletDrop;
+                exploPower = remoteCannonType.cannonExploPower;
+                penetration = remoteCannonType.cannonPenetration;
+                clientShootSound = remoteCannonType.cannonShootSound;
+                if(remoteShellEnum == ShellEnum.HE){
+                    penetration = 0.0F;
+                }else if(remoteShellEnum == ShellEnum.AP){
+                    exploPower = 1.0F;
+                }else if(remoteShellEnum == ShellEnum.OBS){
+                    exploPower = 16.0F;
+                }else if(remoteShellEnum == ShellEnum.AA){
+                    clientExploSound = "ww2:flak";
+                    maxTimeAir = remoteCannonType.cannonRange; ///tylko dla Cannon aktualnie.
                 }
             }
         }
     }
+
+    protected ShellEnum remoteShellEnum = ShellEnum.NULL;
+    protected boolean remoteIsTank;
+    protected boolean remoteVehicleTypeNAme;
+
+    public String mappedVehicleTypeName = "";
+    public String clientExploSound = "random.explode";
+    public String clientShootSound = "";
+
+    /// jednorazowe dla serwera
+    protected short packetIsTank;
+    protected byte packetShellOrdinal;
+
 
     @Override
     public void tick() {

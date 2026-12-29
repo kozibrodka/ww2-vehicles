@@ -24,7 +24,7 @@ public class CannonType {
         cannonMuzzleVelocity = klasa.cannonMuzzleVelocity;
         cannonExploPower = klasa.cannonExploPower;
         cannonRange = klasa.cannonRange;
-        cannonShootSound = klasa.shootSound;
+        cannonShootSound = klasa.cannonShootSound;
         shellYOffset = klasa.shellYOffset;
         shellZOffset = klasa.shellZOffset;
         barrelLength = klasa.barrelLength;
@@ -44,7 +44,8 @@ public class CannonType {
         playerZOffset = klasa.playerZOffset;
         overheatSound = klasa.overheatSound;
         model = klasa.model;
-        texture = klasa.texture;
+        textures = klasa.textures;
+        numCamos = klasa.numCamos;
         name = klasa.name;
         longName = klasa.longName;
         topViewLimit = klasa.topViewLimit;
@@ -57,6 +58,10 @@ public class CannonType {
         renderXoffset = klasa.renderXoffset;
         renderYoffset = klasa.renderYoffset;
         renderZoffset = klasa.renderZoffset;
+        renderPivotY = klasa.renderPivotY;
+        renderXScale = klasa.renderXScale;
+        renderYScale = klasa.renderYScale;
+        renderZScale = klasa.renderZScale;
         recipeItem = klasa.recipeItem;
         recipelist = klasa.recipelist;
         types_cannon.add(this);
@@ -97,7 +102,8 @@ public class CannonType {
     public String cannonShootSound;
     public String overheatSound;
     public ModelCannon model;
-    public String texture;
+    public String[] textures;
+    public short numCamos;
     public String name;
     public String longName;
     public float topViewLimit;
@@ -114,6 +120,10 @@ public class CannonType {
     public float renderXoffset;
     public float renderYoffset;
     public float renderZoffset;
+    public float renderPivotY;
+    public float renderXScale;
+    public float renderYScale;
+    public float renderZScale;
 
     public ItemStack[] recipeItem;
     public String[] recipelist;

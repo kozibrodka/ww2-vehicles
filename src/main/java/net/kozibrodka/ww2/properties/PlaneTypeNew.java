@@ -14,7 +14,8 @@ public class PlaneTypeNew {
         longName = klasa.longName;
         name = klasa.name;
         przedmiot = klasa.przedmiot;
-        texture = klasa.texture;
+        textures = klasa.textures;
+        numCamos = klasa.numCamos;
         modelNew = klasa.modelNew;
         planeWidth = klasa.planeWidth;
         planeHeight = klasa.planeHeight;
@@ -86,6 +87,10 @@ public class PlaneTypeNew {
         renderXoffset = klasa.renderXoffset;
         renderYoffset = klasa.renderYoffset;
         renderZoffset = klasa.renderZoffset;
+        renderPivotY = klasa.renderPivotY;
+        renderXScale = klasa.renderXScale;
+        renderYScale = klasa.renderYScale;
+        renderZScale = klasa.renderZScale;
 
         recipeItem = klasa.recipeItem;
         recipelist = klasa.recipelist;
@@ -111,7 +116,8 @@ public class PlaneTypeNew {
     public boolean hasGuns;
     public String longName;
     public String name;
-    public String texture;
+    public String[] textures;
+    public short numCamos;
     public int MAX_HEALTH;
     public int planeShootDelay;
     public int planeBombDelay;
@@ -154,6 +160,10 @@ public class PlaneTypeNew {
     public float renderXoffset;
     public float renderYoffset;
     public float renderZoffset;
+    public float renderPivotY;
+    public float renderXScale;
+    public float renderYScale;
+    public float renderZScale;
 
     public ItemStack[] recipeItem;
     public String[] recipelist;

@@ -44,6 +44,7 @@ public class SdkEntityAAShell extends SdkEntityShell { //todo rename bez sdk
         this.doFlash(false);
         this.bulletDrop = 0.005F; //todo.... usunąć
         this.penetration = 2.5F; //fixme CZekaj czekaj..... to trzeba dodatkowo wysłać przecież bo nie ma ItemGUn
+        //todo maxTimeAir - przesłać koniecznie.
     }
 
     public float spread;
@@ -207,6 +208,7 @@ public class SdkEntityAAShell extends SdkEntityShell { //todo rename bez sdk
     @Override
     public void playServerSound(World world) {
         world.playSound(this, "ww2:aafire", 4.0F, 1.0F / (random.nextFloat() * 0.1F + 0.95F));
+//        this.world.playSound(this.x, this.y, this.z, this.soundExplo, this.volume, (1.0F + (this.world.random.nextFloat() - this.world.random.nextFloat()) * 0.2F) * 0.7F);
     }
 
     @Override

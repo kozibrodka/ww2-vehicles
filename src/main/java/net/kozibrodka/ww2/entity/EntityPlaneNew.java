@@ -36,22 +36,14 @@ public class EntityPlaneNew extends EntityVehicle
     public EntityPlaneNew(World world)
     {
         super(world);
-        boatRockDirection = 1;
         gunAircraft = new ItemStack(ww2Parts.itemGunAircraft);
         gunRocketAircraft = new ItemStack(ww2Parts.itemGunAircraftRocket);
         gunRocketAircraftPanzer = new ItemStack(ww2Parts.itemGunAircraftRocketPanzer);
-        lastCollidedEntity = null;
     }
 
     public EntityPlaneNew(World world, double d, double d1, double d2)
     {
         super(world, d, d1, d2);
-//        this(world);
-////        standingEyeHeight = height / 2.0F - 0.17F;
-//        setPosition(d, d1 + (double)standingEyeHeight, d2); /// ?
-//        prevX = d;
-//        prevY = d1;
-//        prevZ = d2;
     }
 
     public EntityPlaneNew(World world, double d, double d1, double d2,
@@ -260,6 +252,7 @@ public class EntityPlaneNew extends EntityVehicle
             remoteTick();
             return;
         }
+        prevRotationRoll = rotationRoll;
         ///
         if(SdkEnvTool.isEnvClient()){
             tickEffects(); /// Particles + Driving Sound
@@ -268,9 +261,9 @@ public class EntityPlaneNew extends EntityVehicle
         fallDistance = 0.0F; /// usunąć być może?? -> żenby w onLanding było
         isFueled = vehicleFuel > 0;
         hurtAnimationTick();
-        prevX = x;
-        prevY = y;
-        prevZ = z;
+//        prevX = x; -> to jest już wywoływane w BaseTick? //fixme dla vehicle ogólnie.
+//        prevY = y;
+//        prevZ = z;
         if(passenger != null){
             double propD = propellerSpeed - (double) planeType.takeOffSpeed;
             if(propD < 0.0D)
@@ -355,6 +348,9 @@ public class EntityPlaneNew extends EntityVehicle
         if(pitch < -180F) {pitch += 360F;}
         if(rotationRoll > 180F) {rotationRoll -= 360F;}
         if(rotationRoll < -180F) {rotationRoll += 360F;}
+        /// Ochrona interpolacji klatek w OpenGL przed przeskokiem 360°
+        while (this.rotationRoll - this.prevRotationRoll < -180.0F) this.prevRotationRoll -= 360.0F;
+        while (this.rotationRoll - this.prevRotationRoll >= 180.0F) this.prevRotationRoll += 360.0F;
         if(propellerSpeed >= (double)(planeType.maxPropSpeed + 4F) && passenger != null && (passenger instanceof PlayerEntity))
         {
             ((PlayerEntity)passenger).increaseStat(mod_Vehicles.maxSpeed, 1);
@@ -474,7 +470,7 @@ public class EntityPlaneNew extends EntityVehicle
     }
 
     public void hurtAnimationTick(){
-        System.out.println("info1337 " + boatTimeSinceHit + "  " + boatCurrentDamage);
+//        System.out.println("info1337 " + boatTimeSinceHit + "  " + boatCurrentDamage);
         if(boatTimeSinceHit > 0)
         {
             boatTimeSinceHit--;
@@ -595,8 +591,8 @@ public class EntityPlaneNew extends EntityVehicle
     {
         super.writeNbt(nbttagcompound);
         nbttagcompound.putString("Type", planeType.name);
-        nbttagcompound.putInt("Rocket0", currentRocketE.ordinal());
-        nbttagcompound.putInt("Bomb0", currentBombE.ordinal());
+        nbttagcompound.putByte("Rocket0", (byte) currentRocketE.ordinal());
+        nbttagcompound.putByte("Bomb0", (byte) currentBombE.ordinal());
     }
 
     @Override
@@ -608,8 +604,8 @@ public class EntityPlaneNew extends EntityVehicle
         setBoundingBoxSpacing(planeType.planeWidth, planeType.planeHeight);
         setPosition(x, y, z);
         super.readNbt(nbttagcompound);
-        currentRocketE = RocketEnum.values()[nbttagcompound.getInt("Rocket0")];
-        currentBombE = BombEnum.values()[nbttagcompound.getInt("Bomb0")];
+        currentRocketE = RocketEnum.values()[nbttagcompound.getByte("Rocket0")];
+        currentBombE = BombEnum.values()[nbttagcompound.getByte("Bomb0")];
         localGunZOffset = planeType.barrelZ;
         localRocketZOffset = planeType.barrelZ;
     }
@@ -800,7 +796,7 @@ public class EntityPlaneNew extends EntityVehicle
 
     public int boatCurrentDamage;
     public int boatTimeSinceHit;
-    public int boatRockDirection;
+    public int boatRockDirection = 1;
     public double propellerSpeed;
     private final double EXPLOSION_MIN  = 0.4D;
     private final double COLLISION_MIN  = 0.2D;
@@ -910,7 +906,7 @@ public class EntityPlaneNew extends EntityVehicle
             world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         }else if(status >= 20 && status < 23){
             currentRocketE = RocketEnum.values()[status - 20];
-        }else if(status >= 30 && status <= 126){
+        }else if(status >= 30 && status <= 40){
             hurtAnimation((int)status - 30);
         }else {
             super.processServerEntityStatus(status);
@@ -942,7 +938,7 @@ public class EntityPlaneNew extends EntityVehicle
     }
 
     public void broadcastEventHurtWobble(int damage){
-        world.broadcastEntityEvent(this, (byte)(30 + damage));
+        world.broadcastEntityEvent(this, (byte)(30 + Math.max(damage, 10)));
     }
 
     @Override

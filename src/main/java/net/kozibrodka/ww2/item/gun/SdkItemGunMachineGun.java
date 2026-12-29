@@ -3,7 +3,7 @@ package net.kozibrodka.ww2.item.gun;
 import net.kozibrodka.sdk_api.utils.SdkEntityBullet;
 import net.kozibrodka.sdk_api.utils.SdkEntityCasing;
 import net.kozibrodka.sdk_api.utils.SdkItemGun;
-import net.kozibrodka.ww2.entity.bullet.TankBulletMachineGun;
+import net.kozibrodka.ww2.entity.bullet.BulletTankLMG;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -42,7 +42,7 @@ public class SdkItemGunMachineGun extends SdkItemGun {
 
     @Override
     public SdkEntityBullet getBulletEntity(World world, Entity entity, float f, float f1, float f2, float f3, float f4) {
-        return new TankBulletMachineGun(world, entity, this, f, f1, f2, f3, f4);
+        return new BulletTankLMG(world, entity, this, f, f1, f2, f3, f4);
     }
 
     @Override

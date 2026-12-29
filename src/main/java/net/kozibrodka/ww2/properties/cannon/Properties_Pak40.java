@@ -16,10 +16,9 @@ public class Properties_Pak40 extends Cannon_properties {
             model = new ModelPak40();
         }
 //        model = new ModelPak40_new();
-        texture = "Pak40.png";
 //        texture = "skinpak40.png";
         przedmiot = mod_Vehicles.cannon_classic_pak;
-        shootSound = "ww2:aafire";
+        cannonShootSound = "ww2:aafire";
         overheatSound = "planes:mp44reload";
         isAntiAircraft = false;
         numBarrels = 50;
@@ -31,6 +30,10 @@ public class Properties_Pak40 extends Cannon_properties {
         shellZOffset = new double[numBarrels];
         Arrays.fill(shellYOffset, 0);
         Arrays.fill(shellZOffset, 0);
+
+        setTextures(
+                "Pak40"
+        );
 
         MAX_HEALTH = 100;
         artWidth = 2.0F;

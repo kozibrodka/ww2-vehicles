@@ -16,7 +16,6 @@ public class PropertiesClassic_Kubelwagen extends LandVehicle_properties {
     public PropertiesClassic_Kubelwagen() {
         name = "classic_Kubel";
         longName = "Kubelwagen";
-        texture = "kubelwagen.png";
         if(SdkEnvTool.isEnvClient()) {
             model_car = new ModelKubel_Classic();
         }
@@ -25,6 +24,10 @@ public class PropertiesClassic_Kubelwagen extends LandVehicle_properties {
         SOUND_LOOP_TIME_MAX = 20;
         przedmiot = mod_Vehicles.vehicleClassic_Kubelwagen;
         vehEnum = VehEnum.TRUCK;
+
+        setTextures(
+                "kubelwagen"
+        );
 
         MAX_HEALTH = 250;
         vehicleFuelAdd = 1000;

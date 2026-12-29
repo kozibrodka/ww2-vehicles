@@ -2,10 +2,9 @@ package net.kozibrodka.ww2.entity.bullet;
 
 
 import net.kozibrodka.sdk_api.utils.RecoilAccess;
+import net.kozibrodka.sdk_api.utils.SdkEntityBullet;
 import net.kozibrodka.sdk_api.utils.SdkItemGun;
 import net.kozibrodka.sdk_api.utils.SdkMap;
-import net.kozibrodka.ww2.item.gun.SdkItemGunAircraft;
-import net.kozibrodka.sdk_api.utils.SdkEntityBullet;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -14,25 +13,22 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.util.Identifier;
 
-public class SdkEntityBulletAircraft extends SdkEntityBullet { //todo to może być wspólna klasa EntityBehicleBullet w sumie
+public abstract class SdkVehicleHullBullet extends SdkEntityBullet {
 
-    public SdkEntityBulletAircraft(World world)
+    public SdkVehicleHullBullet(World world)
     {
         super(world);
-        setBoundingBoxSpacing(0.35F, 0.35F);
     }
 
-    public SdkEntityBulletAircraft(World world, double d, double d1, double d2)
+    public SdkVehicleHullBullet(World world, double d, double d1, double d2)
     {
         super(world, d, d1, d2);
-        setBoundingBoxSpacing(0.35F, 0.35F);
     }
 
-    public SdkEntityBulletAircraft(World world, Entity entity, SdkItemGun sdkitemgun, float spawnX, float spawnY, float spawnZ, float addYaw,
-                                   float addPitch)
+    public SdkVehicleHullBullet(World world, Entity entity, SdkItemGun sdkitemgun, float spawnX, float spawnY, float spawnZ, float addYaw,
+                                float addPitch)
     {
         this(world);
-        setBoundingBoxSpacing(0.35F, 0.35F);
         owner = entity;
         damage = sdkitemgun.damage;
         penetration = sdkitemgun.penetration;
@@ -118,10 +114,5 @@ public class SdkEntityBulletAircraft extends SdkEntityBullet { //todo to może b
             return;
         }
         super.tick();
-    }
-
-    @Override
-    public Identifier getHandlerIdentifier() {
-        return Identifier.of(mod_Vehicles.MOD_ID, "SdkEntityBulletAircraft");
     }
 }

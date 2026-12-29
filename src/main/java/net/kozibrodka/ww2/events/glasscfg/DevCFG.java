@@ -19,4 +19,7 @@ public class DevCFG {
 
     @ConfigEntry(name = "Shift-Space pitch debug Tank/Car", requiresRestart = false)
     public Boolean debugCarPitch = false;
+
+    @ConfigEntry(name = "Damage debug console info", requiresRestart = false)
+    public Boolean debugDamageInfo = false;
 }

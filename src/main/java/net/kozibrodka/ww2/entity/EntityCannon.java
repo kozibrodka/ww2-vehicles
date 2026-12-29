@@ -208,7 +208,7 @@ public class EntityCannon extends EntityVehicle {
         nbttagcompound.putString("Type", cannonType.name);
         nbttagcompound.putFloat("GunYaw", gunYaw);
         nbttagcompound.putFloat("GunPitch", gunPitch);
-        nbttagcompound.putInt("Shell", currentShellE.ordinal());
+        nbttagcompound.putByte("Shell", (byte) currentShellE.ordinal());
     }
 
     @Override
@@ -221,7 +221,7 @@ public class EntityCannon extends EntityVehicle {
         super.readNbt(nbttagcompound);
         gunYaw = nbttagcompound.getFloat("GunYaw");
         gunPitch = nbttagcompound.getFloat("GunPitch");
-        currentShellE = ShellEnum.values()[nbttagcompound.getInt("Shell")];
+        currentShellE = ShellEnum.values()[nbttagcompound.getByte("Shell")];
         barrelRecoil = new float[cannonType.numBarrels];
     }
 
@@ -321,30 +321,19 @@ public class EntityCannon extends EntityVehicle {
         return VehEnum.CANNON;
     }
 
-    public void broadcastEventReload(){
-        world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        world.broadcastEntityEvent(this, (byte)9);
-    }
-
-    public void broadcastEventShellChange(int numer){
-        world.broadcastEntityEvent(this, (byte)(numer + 10));
-    }
-
-
-
     public void broadcastEventEmptySound(){
         world.playSound(this, "ww2:tnkfireempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        world.broadcastEntityEvent(this, (byte)14);
+        world.broadcastEntityEvent(this, (byte)17);
     }
 
     public void broadcastEventOverHeat(){
         world.playSound(x, y, z, "random.fizz", 4F, (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F);
-        world.broadcastEntityEvent(this, (byte)15);
+        world.broadcastEntityEvent(this, (byte)18);
     }
 
     @Override
     public void broadcastEventReload(Enum<?> type) {
-        world.broadcastEntityEvent(this, (byte)16);
+        world.broadcastEntityEvent(this, (byte)19);
     }
 
     @Override
@@ -355,13 +344,13 @@ public class EntityCannon extends EntityVehicle {
     @Override
     @Environment(EnvType.CLIENT)
     public void processServerEntityStatus(byte status) {
-        if (status >= 10 && status < 14) {
+        if (status >= 10 && status < 17) {
             currentShellE = ShellEnum.values()[status - 10];
-        }else if (status == 14) {
+        }else if (status == 17) {
             world.playSound(this, "ww2:tnkfireempty", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-        }else if (status == 15) {
+        }else if (status == 18) {
             world.playSound(x, y, z, "random.fizz", 4F, (1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.2F) * 0.7F);
-        }else if (status == 16) {
+        }else if (status == 19) {
             world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         }else{
             super.processServerEntityStatus(status);

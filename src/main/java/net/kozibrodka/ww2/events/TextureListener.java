@@ -6,10 +6,7 @@ import net.kozibrodka.ww2.entity.bullet.*;
 import net.kozibrodka.ww2.entity.old.EntityAAShell_OLD;
 import net.kozibrodka.ww2.entity.old.EntityShell_OLD;
 import net.kozibrodka.ww2.render.*;
-import net.kozibrodka.ww2.render.bullet.RenderBomb;
-import net.kozibrodka.ww2.render.bullet.RenderBulletAircraft;
-import net.kozibrodka.ww2.render.bullet.RenderBulletTankMG;
-import net.kozibrodka.ww2.render.bullet.RenderBulletRocket;
+import net.kozibrodka.ww2.render.bullet.*;
 import net.mine_diver.unsafeevents.listener.EventListener;
 import net.modificationstation.stationapi.api.client.event.render.entity.EntityRendererRegisterEvent;
 import net.modificationstation.stationapi.api.client.event.texture.TextureRegisterEvent;
@@ -122,18 +119,19 @@ public class TextureListener {
     @EventListener
     public static void registerEntityRenderers(EntityRendererRegisterEvent event) { /// może zawierać outdated klasy
         event.renderers.put(EntityShell_OLD.class, new RenderShell_OLD());
-        event.renderers.put(SdkEntityTankShell.class, new RenderShell()); //todo, rendery powinny być dla podKlas HE, AP ... itd..
+        event.renderers.put(SdkVehicleCannonShell.class, new RenderShell()); //todo, rendery powinny być dla podKlas HE, AP ... itd..
         event.renderers.put(EntityAAShell_OLD.class, new RenderAAShell());
         event.renderers.put(SdkEntityAAShell.class, new RenderAAShell());
-        event.renderers.put(TankBulletMachineGun.class, new RenderBulletTankMG());
+        event.renderers.put(ShellAA.class, new RenderAAShell());
+        event.renderers.put(BulletTankLMG.class, new RenderBulletTankMG());
         event.renderers.put(EntityTank.class, new RenderTank());
         event.renderers.put(EntityTruck.class, new RenderTruck());
         event.renderers.put(EntityCannon.class, new RenderCannon());
 
         event.renderers.put(EntityPlaneNew.class, new RenderPlaneNew());
         event.renderers.put(EntityBomb.class, new RenderBomb());
-        event.renderers.put(SdkEntityBulletAircraft.class, new RenderBulletAircraft());
-        event.renderers.put(SdkEntityBulletAircraftRocket.class, new RenderBulletRocket());
+        event.renderers.put(BulletAircraft.class, new RenderBulletAircraft());
+        event.renderers.put(BulletAircraftRocket.class, new RenderBulletRocket());
 
         /// HIDE TO SHOW PASSSEAT DEBUG MODEL
         if(mod_Vehicles.ww2Glass.dev_donfig.debugPassSeats) {

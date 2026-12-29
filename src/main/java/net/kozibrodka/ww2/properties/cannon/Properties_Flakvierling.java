@@ -17,12 +17,15 @@ public class Properties_Flakvierling extends Cannon_properties {
         if(SdkEnvTool.isEnvClient()) {
             model = new ModelFlakvierling();
         }
-        texture = "AAAxis.png";
         przedmiot = mod_Vehicles.flakvierling;
-        shootSound = "ww2:aafire";
+        cannonShootSound = "ww2:aafire";
         overheatSound = "planes:barreload";
         isAntiAircraft = true;
         numBarrels = 4;
+
+        setTextures(
+                "AAAxis"
+        );
 
         barrelLength = 188;
         barrelPivotXOffset = 0;

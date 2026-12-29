@@ -14,7 +14,6 @@ public class PropertiesClassic_Panzer extends LandVehicle_properties {
     public PropertiesClassic_Panzer() {
         name = "classic_Panzer";
         longName = "Panzer";
-        texture = "Panzer.png";
         if(SdkEnvTool.isEnvClient()) {
             model_tank = new ModelPanzer_Classic();
         }
@@ -24,6 +23,10 @@ public class PropertiesClassic_Panzer extends LandVehicle_properties {
         przedmiot = mod_Vehicles.vehicleClassic_Panzer;
         gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
         vehEnum = VehEnum.TANK;
+
+        setTextures(
+                "Panzer"
+        );
 
         MAX_HEALTH = 500;
         hasTurret = true;

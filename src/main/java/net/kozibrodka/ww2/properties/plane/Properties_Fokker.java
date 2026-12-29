@@ -16,7 +16,6 @@ public class Properties_Fokker extends Plane_properties {
     {
         longName = "Fokker Dr.1";
         name = "Fokker";
-        texture = "Fokker"; //Fokker
         if(SdkEnvTool.isEnvClient()) {
             modelNew = new ModelFokker_125();
         }
@@ -29,6 +28,10 @@ public class Properties_Fokker extends Plane_properties {
         contentE = ContentEnum.CLASSIC;
         nationE = NationEnum.GERMANY;
 
+
+        setTextures(
+                "Fokker"
+        );
         setBarrels( // (x, y, z)
                 tab(-300, -56,19) /// niezależne od box.minY aktualnie (bo zwykły strzał ala useItem)
         );
@@ -47,8 +50,13 @@ public class Properties_Fokker extends Plane_properties {
         );
 
         setRenderOffsets(
-                tab(0F, -0.275F, 0F) //TODO -0.275F przesunięcie (przy wysokości 1.8 i wcześniejszym eyeHeight == 0.625)
+                tab(0F, -0.275F, 0F, 0.9F)
         );
+
+        setRenderScale( // (x, y, z) 1.0F = default
+                tab(-1.0F, -1.0F, 1.0F)
+        );
+
 
         planeShootDelay = 4;
         planeBombDelay = 999; //999 ? po co?
