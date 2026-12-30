@@ -1,6 +1,6 @@
 package net.kozibrodka.ww2.model.bullet;
 
-import net.kozibrodka.ww2.entity.EntityBomb;
+import net.kozibrodka.ww2.entity.bullet.EntityBomb;
 import net.kozibrodka.tmt.TURBO_MODEL_173.ModelRendererTurbo;
 import net.minecraft.client.render.entity.model.EntityModel;
 

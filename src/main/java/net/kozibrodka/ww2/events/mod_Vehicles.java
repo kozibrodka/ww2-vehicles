@@ -2,23 +2,22 @@ package net.kozibrodka.ww2.events;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.glasslauncher.mods.gcapi3.api.ConfigRoot;
-import net.kozibrodka.sdk_api.utils.SdkEnvTool;
+import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.block.BlockPlaneWorkbench;
 import net.kozibrodka.ww2.events.glasscfg.VehiclesCFG;
 import net.kozibrodka.ww2.events.json.ItemModelRegistry;
 import net.kozibrodka.ww2.item.*;
+import net.kozibrodka.ww2.item.camo.CamoBoxFokkerColors;
+import net.kozibrodka.ww2.item.camo.FokkerCamo;
 import net.kozibrodka.ww2.properties.*;
 import net.kozibrodka.ww2.properties.cannon.Properties_Bofors;
 import net.kozibrodka.ww2.properties.cannon.Properties_Flakvierling;
-import net.kozibrodka.ww2.properties.cannon.Properties_Pak40;
 import net.kozibrodka.ww2.properties.car.PropertiesClassic_Jeep;
 import net.kozibrodka.ww2.properties.car.PropertiesClassic_Kubelwagen;
 import net.kozibrodka.ww2.properties.plane.PropertiesClassic_DevFokker;
 import net.kozibrodka.ww2.properties.plane.Properties_Fokker;
 import net.kozibrodka.ww2.properties.tank.PropertiesClassic_Panzer;
 import net.kozibrodka.ww2.properties.tank.PropertiesClassic_Sherman;
-import net.kozibrodka.ww2.properties.unused.TankType;
-import net.kozibrodka.ww2.properties_unused.*;
 import net.kozibrodka.ww2.block.BlockVehicleWorkbench;
 import net.kozibrodka.ww2.recipe.PlaneRecipeRegistry;
 import net.kozibrodka.ww2.recipe.VehicleRecipeRegistry;
@@ -47,39 +46,7 @@ public class mod_Vehicles {
     @Entrypoint.Namespace
     public static  Namespace MOD_ID = Null.get();
 
-    public static Block vehicleWorkbench;
-    public static Block planeWorkbench;
-    public static Item wrenchGoldDebug;
-    public static Item devGunDebug;
-
-    /// Itemsy Pojazdów
-
-    public static Item vehicleClassic_Sherman; //todo rename all - jaki schemat? vehicleType_name_starość
-    public static Item vehicleClassic_Panzer;
-    public static Item vehicleClassic_WillysJeep;
-    public static Item vehicleClassic_Kubelwagen;
-    public static Item bofors;
-    public static Item flakvierling;
-    public static Item cannon_classic_pak;
-
-    public static Item Fokker;
-    public static Item planeClassic_DevFokker;
-
-    public static Item vehicleOld_M41;
-    public static Item vehicleOld_Panzer4G;
-    public static Item vehicleOld_Panzer4H;
-    public static Item vehicleOld_T34;
-    public static Item vehicleOld_Hummel;
-    public static Item vehicleOld_Flakpanzer4;
-
-    public static Item vehicle_VWType82;
-    public static Item vehicle_WillyJeep;
-    public static Item vehicle_Tiger1;
-    public static Item vehicle_Tiger2;
-
     public static boolean DEV_ENV;
-
-
 
     @EventListener
     public void registerItems(ItemRegistryEvent event) {
@@ -104,7 +71,7 @@ public class mod_Vehicles {
         new LandVehicleType(new PropertiesClassic_Jeep());
         new LandVehicleType(new PropertiesClassic_Kubelwagen());
         //cannon
-        new CannonType(new Properties_Pak40());
+//        new CannonType(new Properties_Pak40());
         new CannonType(new Properties_Bofors());
         new CannonType(new Properties_Flakvierling());
         //plane
@@ -112,29 +79,30 @@ public class mod_Vehicles {
         new PlaneTypeNew(new PropertiesClassic_DevFokker());
 
         /// OLD
-        if(true) {
-            new TankType(new PropertiesOld_M41());
-            new TankType(new PropertiesOld_T34());
-            new TankType(new PropertiesOld_Panzer4G());
-            new TankType(new PropertiesOld_Panzer4H());
-            new TankType(new PropertiesOld_Hummel());
-            new TankType(new PropertiesOld_Flakpanzer4());
-        }
-
-        if(true) {
-            new TankType(new Properties_Tiger1());
-            new TankType(new Properties_Tiger2()); /// TIGER-2 PSUJE RECIPE - bo dodaje pustą
-
+//        if(true) {
+//            new TankType(new PropertiesOld_M41());
+//            new TankType(new PropertiesOld_T34());
+//            new TankType(new PropertiesOld_Panzer4G());
+//            new TankType(new PropertiesOld_Panzer4H());
+//            new TankType(new PropertiesOld_Hummel());
+//            new TankType(new PropertiesOld_Flakpanzer4());
+//        }
+//
+//        if(true) {
+//            new TankType(new Properties_Tiger1());
+//            new TankType(new Properties_Tiger2()); /// TIGER-2 PSUJE RECIPE - bo dodaje pustą
+//
 //            new TruckType(new Properties_WillyJeep());
 //            new TruckType(new Properties_VWType82());
-        }
+//        }
 
         /// UPDATE! - dodajemy Itemy, ale ukrywamy w AMI + nie dodajemy recipes.
         /// Chyba że jedynie te itemyVehicles będą znikać - aby nie było spawnienia z ukrytych itemów dziwnych pojazdów?..?..?
 
+        /// Register Tanks
         for (int i = 0; i < LandVehicleType.types_tank.size(); i++) {
             LandVehicleType tankType = (LandVehicleType) LandVehicleType.types_tank.get(i);
-            System.out.println("mod_WW2 added tank: " + tankType.name);
+            System.out.println("mod_WW2 added tank: " + tankType.longName);
 
             tankMapping.put(tankType.name, tankType);
             if(tankType.nationE != NationEnum.DEV || DEV_ENV) {
@@ -143,9 +111,10 @@ public class mod_Vehicles {
             }
         }
 
+        /// Register Trucks
         for (int i = 0; i < LandVehicleType.types_car.size(); i++) {
             LandVehicleType truckType = (LandVehicleType) LandVehicleType.types_car.get(i);
-            System.out.println("mod_WW2 added truck: " + truckType.name);
+            System.out.println("mod_WW2 added truck: " + truckType.longName);
 
             truckMapping.put(truckType.name, truckType);
             if(truckType.nationE != NationEnum.DEV || DEV_ENV) {
@@ -154,9 +123,10 @@ public class mod_Vehicles {
             }
         }
 
+        /// Register Cannons
         for (int i = 0; i < CannonType.types_cannon.size(); i++) {
             CannonType cannonType = (CannonType) CannonType.types_cannon.get(i);
-            System.out.println("mod_WW2 added cannon: " + cannonType.name);
+            System.out.println("mod_WW2 added cannon: " + cannonType.longName);
 
             cannonMapping.put(cannonType.name, cannonType);
             if(cannonType.nationE != NationEnum.DEV || DEV_ENV) {
@@ -165,24 +135,39 @@ public class mod_Vehicles {
             }
         }
 
+        /// Register Planes
         for (int i = 0; i < PlaneTypeNew.types_plane.size(); i++) {
             PlaneTypeNew planetypenew = (PlaneTypeNew) PlaneTypeNew.types_plane.get(i);
-            System.out.println("mod_WW2 added plane : " + planetypenew.name);
+            System.out.println("mod_WW2 added plane : " + planetypenew.longName);
 
             planeMappingNew.put(planetypenew.name, planetypenew);
             if(planetypenew.nationE != NationEnum.DEV || DEV_ENV) {
                 planetypenew.przedmiot = new ItemPlaneNew(Identifier.of(MOD_ID, planetypenew.name), planetypenew.name).setTranslationKey(MOD_ID, planetypenew.name).setMaxCount(1);
                 ItemModelRegistry.registerJsonVehicleIcons(Identifier.of(MOD_ID, planetypenew.name), Identifier.of(MOD_ID, "item/icon/plane/"+planetypenew.name));
             }
-            /// GENERATOR ITEMÓW JSON ++++ haha.
         }
 
-//        ItemModelRegistry.registerJsonVehicleIcons(Identifier.of(mod_Vehicles.MOD_ID, "DevFokker"), Identifier.of(mod_Vehicles.MOD_ID, "item/icon/plane/Fokker"));
-
-
-        if(DEV_ENV) { //TODO funkcjonalność klucza w klasie ITemu, nie pojazdu. - nie zaimpolementowane w pełni
+        if(DEV_ENV) {
             wrenchGoldDebug = new GoldWrenchDev(Identifier.of(MOD_ID, "wrenchGoldDebug")).setTranslationKey(MOD_ID, "wrenchGoldDebug");
         }
+
+
+        camo_Fokker_colors = new FokkerCamo(
+                Identifier.of(MOD_ID, "camoFokker_colors"),
+                VehEnum.PLANE,
+                "Fokker Dr.1",
+                0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
+        ).setTranslationKey(MOD_ID, "camoFokker_colors");
+
+//        camoFokker_colors = new ItemVehicleCamo(
+//                Identifier.of(MOD_ID, "camo_sherman"),
+//                new VehEnum[]{VehEnum.TANK},
+//                new String[]{"Sherman"},
+//                1, 2, 3
+//        );
+
+        skinBox_FokkerColors = new CamoBoxFokkerColors(Identifier.of(MOD_ID, "crateCamoFokker_colors")).setTranslationKey(MOD_ID, "crateCamoFokker_colors");
+
 
     }
 
@@ -190,15 +175,12 @@ public class mod_Vehicles {
     public void registerBlocks(BlockRegistryEvent samolotAddEvent) {
         vehicleWorkbench = new BlockVehicleWorkbench(Identifier.of(MOD_ID, "vehicleWorkbench")).setTranslationKey(MOD_ID, "vehicleWorkbench").setHardness(5F).setResistance(10F).setSoundGroup(Block.METAL_SOUND_GROUP);
         planeWorkbench = new BlockPlaneWorkbench(Identifier.of(MOD_ID, "planeWorkbench")).setTranslationKey(MOD_ID, "planeWorkbench").setHardness(5F).setResistance(10F).setSoundGroup(Block.METAL_SOUND_GROUP);
-
     }
-
 
     @EventListener
     public void registerRecipes(RecipeRegisterEvent event){
         VehicleRecipeRegistry.getInstance().initVehicleRecipe();
         PlaneRecipeRegistry.getInstance().initPlaneRecipe();
-        /// Plane Registry....
     }
 
     public static LandVehicleType getTankType(String s) {
@@ -229,5 +211,40 @@ public class mod_Vehicles {
 //        maxSpeed = new Achievement(233, MOD_ID.id("maxSpeed").toString(), -7, 2, ww2Parts.metalPropeller, startPlane).addStat();
 //        dropNapalm = new Achievement(234, MOD_ID.id("dropNapalm").toString(), -7, 6, ww2Parts.napalm, startPlane).addStat();
     }
+
+
+    public static Block vehicleWorkbench;
+    public static Block planeWorkbench;
+    public static Item wrenchGoldDebug;
+    public static Item devGunDebug;
+    public static Item camo_Fokker_colors;
+    public static Item skinBox_FokkerColors;
+
+    /// Itemsy Pojazdów
+
+    public static Item tankClassic_Sherman; //todo rename all - jaki schemat? vehicleType_name_starość
+    public static Item tankClassic_Panzer;
+    public static Item tankClassic_WillysJeep;
+    public static Item tankClassic_Kubelwagen;
+    public static Item cannonClassic_Bofors;
+    public static Item cannonClassic_Flakvierling;
+
+    public static Item cannonClassic_Pak40; // UNUSED
+
+    public static Item planeClassic_Fokker;
+    public static Item planeClassic_DevFokker;
+
+    /// śmieci
+    public static Item vehicleOld_M41;
+    public static Item vehicleOld_Panzer4G;
+    public static Item vehicleOld_Panzer4H;
+    public static Item vehicleOld_T34;
+    public static Item vehicleOld_Hummel;
+    public static Item vehicleOld_Flakpanzer4;
+    public static Item vehicle_VWType82;
+    public static Item vehicle_WillyJeep;
+    public static Item vehicle_Tiger1;
+    public static Item vehicle_Tiger2;
+    /// śmieci
 
 }

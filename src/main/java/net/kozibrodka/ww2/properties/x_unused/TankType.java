@@ -1,41 +1,67 @@
-package net.kozibrodka.ww2.properties.unused;
+package net.kozibrodka.ww2.properties.x_unused;
 
-import net.kozibrodka.ww2.model.ModelTruck;
-import net.kozibrodka.ww2.properties.PassengerSeatData;
+import net.kozibrodka.ww2.model.ModelTank;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class TruckType {
+public class TankType {
 
-    public TruckType(Truck_properties klasa)
+    public TankType(Tank_properties klasa)
     {
           name = klasa.name;
           longName = klasa.longName;
           texture = klasa.texture;
           model = klasa.model;
           SOUND_RIDING = klasa.SOUND_RIDING;
-          shootSound = klasa.shootSound;
           SOUND_LOOP_TIME_MAX = klasa.SOUND_LOOP_TIME_MAX;
           przedmiot = klasa.przedmiot;
-
-          numPassengers = klasa.numPassengers;
-          passengerSeats = klasa.passengerSeats;
+          gunMachineGun = klasa.gunMachineGun;
 
           MAX_HEALTH = klasa.MAX_HEALTH;
+          hasTurret = klasa.hasTurret;
+          hasGuns = klasa.hasGuns;
+          tankDestroyer = klasa.tankDestroyer;
+          antiAircraft = klasa.antiAircraft;
+          specialWeapon = klasa.specialWeapon;
           vehicleFuelAdd = klasa.vehicleFuelAdd;
+          vehicleShootDelay = klasa.vehicleShootDelay;
+          vehicleShellDelay = klasa.vehicleShellDelay;
           numCargoSlots = klasa.numCargoSlots;
           numBulletSlots = klasa.numBulletSlots;
           numShellSlots = klasa.numShellSlots;
 
-          playerXOffset = -klasa.playerXOffset;  /// Przód(x), Prawo(z) = wartość na plus
+          playerXOffset = -klasa.playerXOffset; /// Przód(x), Prawo(y) = wartość na plus
           playerYOffset = klasa.playerYOffset;
           playerZOffset = -klasa.playerZOffset;
+          barrelLength = -klasa.barrelLength;
+          barrelPivotXOffset = -klasa.barrelPivotXOffset;
+          barrelPivotYOffset = klasa.barrelPivotYOffset;
+          barrelPivotZOffset = -klasa.barrelPivotZOffset;  ///
+          barrelX = klasa.barrelX;
+          barrelY = klasa.barrelY;
+          barrelZ = klasa.barrelZ;
+          gunYawMin = klasa.gunYawMin;
+          gunYawMax = klasa.gunYawMax;
+          topViewLimit = klasa.topViewLimit;
+          bottomViewLimit = klasa.bottomViewLimit;
           autoWidth = klasa.autoWidth;
           autoHeight = klasa.autoHeight;
           standingOko = klasa.standingOko;
+          gunFlakRange = klasa.gunFlakRange;
+          turretPitchSpeed = klasa.turretPitchSpeed;
+          turretYawSpeed = klasa.turretYawSpeed;
+
+          cannonDamage = klasa.cannonDamage;
+          cannonVehicleDamage = klasa.cannonVehicleDamage;
+          cannonPenetration = klasa.cannonPenetration;
+          cannonMuzzleVelocity = klasa.cannonMuzzleVelocity;
+          cannonSpread = klasa.cannonSpread;
+          cannonBulletDrop = klasa.cannonBulletDrop;
+          cannonExploPower = klasa.cannonExploPower;
+          cannonShootSound = klasa.shootSound;
 
           ACCEL_FORWARD_STOPPED = klasa.ACCEL_FORWARD_STOPPED;
           ACCEL_FORWARD_FULL = klasa.ACCEL_FORWARD_FULL;
@@ -56,7 +82,6 @@ public class TruckType {
           COLLISION_DAMAGE_ENTITY = klasa.COLLISION_DAMAGE_ENTITY;
           COLLISION_DAMAGE_SELF = klasa.COLLISION_DAMAGE_SELF;
           COLLISION_DAMAGE = klasa.COLLISION_DAMAGE;
-          COLLISION_FLIGHT_PLAYER = klasa.COLLISION_FLIGHT_PLAYER;
           COLLISION_FLIGHT_ENTITY = klasa.COLLISION_FLIGHT_ENTITY;
           UPHILL_SLOWDOWN = klasa.UPHILL_SLOWDOWN;
           recipeItem = klasa.recipeItem;
@@ -68,28 +93,55 @@ public class TruckType {
     public String name;
     public String longName;
     public String texture;
-    public ModelTruck model;
+    public ModelTank model;
     public String SOUND_RIDING;
     public Item przedmiot;
-    public String shootSound;
+    public ItemStack gunMachineGun;
+    public String cannonShootSound;
     public int SOUND_LOOP_TIME_MAX;
     public static List types = new ArrayList();
 
     public int MAX_HEALTH;
+    public boolean hasTurret;
+    public boolean hasGuns;
+    public boolean tankDestroyer;
+    public boolean antiAircraft;
+    public String specialWeapon;
     public int vehicleFuelAdd;
+    public int vehicleShootDelay;
+    public int vehicleShellDelay;
     public int numCargoSlots;
     public int numBulletSlots;
     public int numShellSlots;
     public float autoWidth;
     public float autoHeight;
     public float standingOko;
-
-    public int numPassengers;
-    public PassengerSeatData passengerSeats[];
+    public int gunFlakRange;
 
     public int playerXOffset;
     public int playerYOffset;
     public int playerZOffset;
+    public int barrelLength;
+    public int barrelPivotXOffset ;  /// Z modelu można przekopiować łatwo
+    public int barrelPivotYOffset ;
+    public int barrelPivotZOffset ;
+    public int barrelX;
+    public float barrelY;
+    public int barrelZ;
+    public float gunYawMin;
+    public float gunYawMax;
+    public float topViewLimit;
+    public float bottomViewLimit;
+    public float turretYawSpeed;
+    public float turretPitchSpeed;
+
+    public int cannonDamage;
+    public int cannonVehicleDamage;
+    public float cannonPenetration;
+    public float cannonMuzzleVelocity;
+    public float cannonSpread;
+    public float cannonBulletDrop;
+    public float cannonExploPower;
 
     public double ACCEL_FORWARD_STOPPED;
     public double ACCEL_FORWARD_FULL;
@@ -110,7 +162,6 @@ public class TruckType {
     public int COLLISION_DAMAGE_ENTITY;
     public int COLLISION_DAMAGE_SELF;
     public boolean COLLISION_DAMAGE;
-    public boolean COLLISION_FLIGHT_PLAYER;
     public boolean COLLISION_FLIGHT_ENTITY;
     public double UPHILL_SLOWDOWN;
 

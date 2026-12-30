@@ -19,6 +19,7 @@ import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.network.packet.MessagePacket;
 import net.modificationstation.stationapi.api.network.packet.PacketHelper;
 import net.modificationstation.stationapi.api.util.Identifier;
+import net.modificationstation.stationapi.api.util.math.Vec3d;
 
 import java.util.List;
 
@@ -134,12 +135,6 @@ public class EntityTruck extends EntityLandVehicle {
         return super.interact(entityplayer);
     }
 
-//    @Override
-//    public float getEyeHeight()
-//    {
-//        return 0.7F;
-//    }
-
     @Override
     public void writeNbt(NbtCompound nbttagcompound)
     {
@@ -160,33 +155,50 @@ public class EntityTruck extends EntityLandVehicle {
     }
 
     @Override
-    public double getPassengerRidingHeight() {
-        return 0.0D;
+    public double getPassengerRidingHeight() { //todo przenieść chyba można do EntityVehicle
+        if(passenger instanceof PlayerEntity){
+            return 0.5D; /// bo chuj głupi nadpisuje getStandingEyeHeight()
+        }else{
+            return 0.0D;
+        }
     }
 
     @Override
     public void updatePassengerPosition() {  /// optymalization - claudeAI
 
 //        Vec3d vec3d = getModelPoint(automobile.playerXOffset / 16.0, automobile.playerYOffset / 16.0, automobile.playerZOffset / 16.0);
-//        /// standardowe przesunięcie z API. - rzuca jak skurwysyn - ale w teorii kamera gracza w lepszym miejscu?
+//        /// standardowe przesunięcie z API. - rzuca jak skurwysyn - dlatego sztucznie tłumnie (ale w teorii kamera gracza w lepszym miejscu?)
 //        passenger.setPosition(vec3d.x, vec3d.y, vec3d.z);
-        //---------------------------------------------------------------------------------------
+        //-----------------
 
-        double dX = automobile.playerXOffset;
-        double dY = automobile.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight();
-        double dZ = automobile.playerZOffset;
-
-        double silentSinP = 0.5D;
-        double sinPC = sinP * silentSinP; /// sztuczne wytłumienie przesunięcia przód-tył i góra/dół, ponieważ PlayerEntity nie ma rotacji, przez co przy prawidłowym goemetrycznym ustawieniu, wygląda jakby był przesunięty za mocno
-
-        double silentCosP = 0.4D;
-        double localX = dX * cosP - dY * sinPC + silentCosP * cosP; /// CopP mnożony *0.4 dopiero w localX aby nie wplywał na wysokość, sprawia że na GÓRKACH spada moc przesunięcia przód-tył.
+        Vec3d seatPos = getModelPoint(
+                automobile.playerXOffset,
+                automobile.playerYOffset,
+                automobile.playerZOffset
+        );
 
         passenger.setPosition(
-                x + localX * cosY + dZ * sinY,
-                y + dX * sinPC + dY * cosP,
-                z - localX * sinY + dZ * cosY
+                seatPos.x,
+                seatPos.y + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
+                seatPos.z
         );
+
+        /// stary-nowy system
+//        double dX = automobile.playerXOffset;
+//        double dY = automobile.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight();
+//        double dZ = automobile.playerZOffset;
+//
+//        double silentSinP = 0.5D;
+//        double sinPC = sinP * silentSinP; /// sztuczne wytłumienie przesunięcia przód-tył i góra/dół, ponieważ PlayerEntity nie ma rotacji, przez co przy prawidłowym goemetrycznym ustawieniu, wygląda jakby był przesunięty za mocno
+//
+//        double silentCosP = 0.4D;
+//        double localX = dX * cosP - dY * sinPC + silentCosP * cosP; /// CopP mnożony *0.4 dopiero w localX aby nie wplywał na wysokość, sprawia że na GÓRKACH spada moc przesunięcia przód-tył.
+//
+//        passenger.setPosition(
+//                x + localX * cosY + dZ * sinY,
+//                y + dX * sinPC + dY * cosP,
+//                z - localX * sinY + dZ * cosY
+//        );
 
     }
 

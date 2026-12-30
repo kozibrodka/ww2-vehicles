@@ -23,8 +23,8 @@ public class ModelFokker_125 extends ModelPlaneNew
 
     public ModelFokker_125()
     {
-        char c = '\200'; //todo decompiled mess? czy to musi być dokładny INT, czy wystarczą proporcje? wysokości/długiśc?
-        char c1 = '\200';
+        int c = 128;
+        int c1 = 128;
 
         propellerModels = new ModelRendererTurbo[1][3]; ///
         propellerModels[0][0] = new ModelRendererTurbo(this, 56, 8, c, c1);

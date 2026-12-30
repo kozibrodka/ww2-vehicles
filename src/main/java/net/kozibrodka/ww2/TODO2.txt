@@ -11,24 +11,23 @@ plik todo stworzony przed integracją PLANES. do wypełniania na bieżąco.
 - Jeżeli nadal wysiadki problematyczne nadpisz: public void setVehicle(Entity entity).
 - Wyczyszczenie klasy Planes i Cannon(może)
 - canno overheat particles -- +
-- ItemVehicle - wyjebać zbędne klasy. ---> i enumik i pyk jedna klasa.
+- ItemVehicle - wyjebać zbędne klasy. ---> i enumik i pyk jedna klasa. ---> + ToolTip z engine Type ---> Standaryzacja kąta ustawienia pojazdu (teraz plane inczaej niż reszta)
+- System wchodzenia do PassSeat przez kliknięcie na główny HitBox
 
-//TODO wtorek:
-- system Camo jestem w trakcie : FokkerCamo
+//TODO sroda:
+sdk/battle tower loot/recipes zrobione, kwestia aktualizacji tamtych modów do nowego Stapi + sdk_api.
+
+!*! - niespójność geometrii jeszcze wyszła dla pasażera.... //todo Tank, Plane, Cannon. Plane - ostatni matematyczny fix pewnie.
+
+ *** pass seat dostosuj wysokość
+ *** test outside of Dev_enviroment: AMI, configdev, whatsThis, loading content i devPlane
+*** propsy pojazdów _properties + SDK INTERFACE !!! getDMG...
 
 
 - Kolizja samolotu z KULAMI. investigate, przecież collBoxy są null nie pushable o co chodzi...?
 ** KOLIZJE SAMOLOTU - ja trafi go rakieta z określoną prędkośćią to wybucha... ! (SAMOLOT W WODZIE LATA)
 
-- ułożenie po jednym pliku properties do "przekopiowywania" - Alianci.
 
-- Crafting recipes Vehicles + parts
-- Ukrywanie Itemów compat AMI
-- Camo system
-- Easter Egg dungeon
-- ładowanie standaryzacja nazw itemów i types.
-
--getEyeHeight logic. - ogólnie ten upośledzony sposób interakcji,
 
  *  /// DOCELOWO ZREZYGNOWAĆ Z .onItemRightClickEntity (dla MG vehicles) - dać system jak w czołgu ale przekazuj EnumBulletType (AP,HE) i na tej podstawie konstruktor entity ustawia odpowiednie propsy.
  * jeżeli nie zrezygnujesz skońcysz z robieniem w pizdu klas ItemBullet - co jest bez sensu bo i tak planeProperties istnieje - niepotrzebne dublowanie.

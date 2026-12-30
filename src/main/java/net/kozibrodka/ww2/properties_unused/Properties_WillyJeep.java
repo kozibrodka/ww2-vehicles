@@ -4,7 +4,7 @@ package net.kozibrodka.ww2.properties_unused;
 import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.model_unused.ModelWillyJeep;
-import net.kozibrodka.ww2.properties.unused.Truck_properties;
+import net.kozibrodka.ww2.properties.x_unused.Truck_properties;
 
 public class Properties_WillyJeep extends Truck_properties {
 

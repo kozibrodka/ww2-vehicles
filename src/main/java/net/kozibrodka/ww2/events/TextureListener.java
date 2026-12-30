@@ -34,7 +34,7 @@ public class TextureListener {
         ww2Parts.itemGunMachineGun.setTexture(Identifier.of(MOD_ID, "item/PlaneGun"));
         ww2Parts.aaShell.setTexture(Identifier.of(MOD_ID, "item/AAShell"));
 
-        ww2Parts.bullet.setTexture(Identifier.of(MOD_ID, "item/Bullet"));
+        ww2Parts.bulletAircraft.setTexture(Identifier.of(MOD_ID, "item/Bullet"));
         ww2Parts.aaShell.setTexture(Identifier.of(MOD_ID, "item/AAShell"));
         ww2Parts.rocketAircraft.setTexture(Identifier.of(MOD_ID, "item/RocketAir"));
         ww2Parts.rocketAircraftPanzer.setTexture(Identifier.of(MOD_ID, "item/RocketAirP"));
@@ -56,7 +56,6 @@ public class TextureListener {
         veh_work_bottom = registerBlockTexture("block/WorkSide");
         veh_work_side = registerBlockTexture("block/WorkBot");
         plane_work_top = registerBlockTexture("block/PlaneWorkbenchTop");
-
 
 
 
@@ -114,6 +113,25 @@ public class TextureListener {
             ww2Parts.metalWingPropRot.setTexture(Identifier.of(MOD_ID, "item/part/MetalWingProp"));
             ww2Parts.vehicleSeat.setTexture(Identifier.of(MOD_ID, "item/part/vehicleseat"));
 
+
+        mod_Vehicles.skinBox_FokkerColors.setTexture(Identifier.of(MOD_ID, "item/camo/camoCrateFokker"));
+        fokker_camo_red = registerItemTexture("item/camo/Fokker_icon_red");
+        fokker_camo_black = registerItemTexture("item/camo/Fokker_icon_black");
+        fokker_camo_green = registerItemTexture("item/camo/Fokker_icon_green");
+        fokker_camo_brown = registerItemTexture("item/camo/Fokker_icon_brown");
+        fokker_camo_blue = registerItemTexture("item/camo/Fokker_icon_blue");
+        fokker_camo_purple = registerItemTexture("item/camo/Fokker_icon_purple");
+        fokker_camo_cyan = registerItemTexture("item/camo/Fokker_icon_cyan");
+        fokker_camo_lightgray = registerItemTexture("item/camo/Fokker_icon_lightgray");
+        fokker_camo_gray = registerItemTexture("item/camo/Fokker_icon_gray");
+        fokker_camo_pink = registerItemTexture("item/camo/Fokker_icon_pink");
+        fokker_camo_lime = registerItemTexture("item/camo/Fokker_icon_lime");
+        fokker_camo_yellow = registerItemTexture("item/camo/Fokker_icon_yellow");
+        fokker_camo_lightblue = registerItemTexture("item/camo/Fokker_icon_lightblue");
+        fokker_camo_magenta = registerItemTexture("item/camo/Fokker_icon_magenta");
+        fokker_camo_orange = registerItemTexture("item/camo/Fokker_icon_orange");
+        fokker_camo_white = registerItemTexture("item/camo/Fokker_icon_white");
+
     }
 
     @EventListener
@@ -161,4 +179,5 @@ public class TextureListener {
     public static int veh_work_bottom;
     public static int veh_work_side;
     public static int plane_work_top;
+    public static int fokker_camo_red, fokker_camo_black, fokker_camo_green, fokker_camo_brown, fokker_camo_blue, fokker_camo_purple, fokker_camo_cyan, fokker_camo_lightgray, fokker_camo_gray, fokker_camo_pink, fokker_camo_lime, fokker_camo_yellow, fokker_camo_lightblue, fokker_camo_magenta, fokker_camo_orange, fokker_camo_white;
 }

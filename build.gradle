@@ -192,10 +192,22 @@ if (isBuildingJar) {
 	}
 }
 
-tasks.withType(JavaCompile).configureEach {
-	// Minecraft 1.18 (1.18-pre2) upwards uses Java 17.
-	// Loom also requires J17.
-	it.options.release = 17
+tasks.withType(Jar).configureEach {
+
+
+	// Wykluczenia z kodu (java)
+	exclude 'net/kozibrodka/ww2/*_unused/**'
+	exclude 'net/kozibrodka/ww2/**/*_unused/**'
+	exclude 'net/kozibrodka/extra/TODO.txt'
+	exclude 'net/kozibrodka/extra/TODO2.txt'
+	exclude 'net/kozibrodka/extra/crash.txt'
+
+	// Wykluczenia z zasobów (resources)
+	exclude 'assets/ww2/stationapi/*_unused/**'
+	exclude 'assets/ww2/stationapi/textures/*_unused/**'
+	exclude 'assets/ww2/stationapi/textures/**/*_unused/**'
+
+//	it.options.release = 17
 //	exclude("net/kozibrodka/ww2/entity/EntityPlaneNew.java")
 //	exclude("net/kozibrodka/ww2/model/ModelPlaneNew.java")
 //	exclude("net/kozibrodka/ww2/item/ItemPlaneNew.java")

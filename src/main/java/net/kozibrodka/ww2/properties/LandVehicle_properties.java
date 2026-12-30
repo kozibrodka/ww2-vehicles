@@ -77,7 +77,7 @@ public class LandVehicle_properties {
     public double TURN_SPEED_STOPPED; /// obrót w miejscu
     public double TURN_SPEED_FULL; /// obrót w jezdzie
     public double MAX_SPEED; /// MAX
-    public double FALL_SPEED;
+    public double FALL_SPEED; /// prędkość przyspieszania spadku
     public double ROTATION_PITCH_DELTA_MAX;
     public double SPEED_MULT_WATER; /// woda
     public double SPEED_MULT_UNMOUNTED; /// pchnięcie
@@ -90,7 +90,7 @@ public class LandVehicle_properties {
     public boolean COLLISION_DAMAGE;
     public boolean COLLISION_FLIGHT_PLAYER;
     public boolean COLLISION_FLIGHT_ENTITY;
-    public double UPHILL_SLOWDOWN; /// spowolnienie pod górke
+    public double SPEED_MULT_UPHILL; /// spowolnienie pod górke
 
     public ItemStack[] recipeItem = new ItemStack[8];
     public String[] recipelist = new String[4];
@@ -102,6 +102,12 @@ public class LandVehicle_properties {
     public float renderXScale = 1.0F;
     public float renderYScale = 1.0F;
     public float renderZScale = 1.0F;
+
+    protected void setPassengerSeats(PassengerSeatData... seatData){
+        numPassengers = seatData.length;
+        passengerSeats = new PassengerSeatData[numPassengers];
+        passengerSeats = seatData.clone();
+    }
 
     protected void setPlayerPos(int[] passOffsets) {
         playerXOffset = passOffsets[0] / -100.D;
@@ -155,4 +161,17 @@ public class LandVehicle_properties {
     protected static float[] tab(float xScale, float yScale, float zScale) {
         return new float[] { xScale, yScale, zScale};
     }
+
+//    recipelist[0] = "QWE";
+//    recipelist[1] = "ASD";
+//    recipelist[2] = "XCX";
+//    recipelist[3] = "XCX";
+//    recipeItem[0] = new ItemStack(ww2Parts.XXXXX); /// "Q" | body-gun
+//    recipeItem[1] = new ItemStack(ww2Parts.XXXXX); /// "W" | turret
+//    recipeItem[2] = new ItemStack(ww2Parts.XXXXX); /// "E" | turret-gun
+//    recipeItem[3] = new ItemStack(ww2Parts.XXXXX); /// "A" | engine
+//    recipeItem[4] = new ItemStack(ww2Parts.XXXXX); /// "S" | body
+//    recipeItem[5] = new ItemStack(ww2Parts.XXXXX); /// "D" | symbol-dye
+//    recipeItem[6] = new ItemStack(ww2Parts.XXXXX); /// "X" | wheel
+//    recipeItem[7] = new ItemStack(ww2Parts.XXXXX); /// "C" | track
 }

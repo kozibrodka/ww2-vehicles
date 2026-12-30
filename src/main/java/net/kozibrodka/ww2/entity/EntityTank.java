@@ -151,12 +151,6 @@ public class EntityTank extends EntityLandVehicle {
         return (float)(lastTurnSpeed * automobile.TURN_SPEED_RENDER_MULT);
     }    //?
 
-//    @Override
-//    public float getEyeHeight()
-//    {
-//        return 0.0F; ///0.7
-//    }
-
     @Override
     public void writeNbt(NbtCompound nbttagcompound)
     {

@@ -166,7 +166,7 @@ public abstract class EntityLandVehicle extends EntityVehicle{
             multiplySpeed(0.0D);
         }
         if (uphillTicks > 0) { /// Spowolnienie pod Górke
-            uphillTicks--;
+            uphillTicks--; //TODO add numberOFTicks to _properties.
             multiplySpeed(automobile.UPHILL_SLOWDOWN);
         }
     }

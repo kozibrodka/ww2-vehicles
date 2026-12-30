@@ -1,6 +1,5 @@
-package net.kozibrodka.ww2.entity;
+package net.kozibrodka.ww2.entity.bullet;
 
-import net.kozibrodka.ww2.entity.bullet.BombEnum;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;

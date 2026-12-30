@@ -1,4 +1,4 @@
-package net.kozibrodka.ww2.properties.unused;
+package net.kozibrodka.ww2.properties.x_unused;
 
 import net.kozibrodka.ww2.model.ModelTruck;
 import net.kozibrodka.ww2.properties.PassengerSeatData;

@@ -73,6 +73,12 @@ public class Plane_properties {
     public ItemStack[] recipeItem = new ItemStack[8];
     public String[] recipelist = new String[3];
 
+    protected void setPassengerSeats(PassengerSeatData... seatData){
+        numPassengers = seatData.length;
+        passengerSeats = new PassengerSeatData[numPassengers];
+        passengerSeats = seatData.clone();
+    }
+
     protected void setRenderOffsets(float[] renderOffsets) {
         renderXoffset = renderOffsets[0];
         renderYoffset = renderOffsets[1];

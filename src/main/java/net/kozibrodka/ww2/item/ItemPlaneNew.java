@@ -2,7 +2,6 @@ package net.kozibrodka.ww2.item;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.kozibrodka.ww2.entity.EntityPlaneNew;
-import net.kozibrodka.ww2.entity.EntityTank;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.properties.PlaneTypeNew;
@@ -67,7 +66,7 @@ public class ItemPlaneNew extends TemplateItem
             if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
                 plane.cargoItems[0] = new ItemStack(ww2Parts.planeFuel, 64, 0);
                 for (int i = 0; i < plane.guiData.numBulletSlots; i++) {
-                    plane.cargoItems[plane.slots_FirstBullet + i] = new ItemStack(ww2Parts.bullet, 64, 0);
+                    plane.cargoItems[plane.slots_FirstBullet + i] = new ItemStack(ww2Parts.bulletAircraft, 64, 0);
                 }
                 for (int a = 0; a < plane.guiData.numCargoSlots; a++) {
                     switch (a){

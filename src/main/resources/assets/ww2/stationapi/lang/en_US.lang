@@ -82,7 +82,7 @@ item.@.symbolRussian.name=Symbol
 item.@.wrenchGoldDebug.name=Debug Wrench
 
 item.@.redstoneCoil.name=Redstone Coil
-item.@.denseredRedstoneCoil.name=Densered Redstone Coil
+item.@.denseredRedstoneCoil.name=Condenser Redstone Coil
 item.@.largeWheel.name=Large Wheel
 item.@.smallCarChassis.name=Small Car Chassis
 item.@.lightTankBody.name=Light Tank Body
@@ -97,3 +97,24 @@ item.@.heavyTankTurret.name=Heavy Tank Turret
 item.@.trackPiece.name=Track Piece
 item.@.towBar.name=Towbar
 item.@.caterpillarTrack.name=Caterpillar Track
+
+item.@.crateCamoFokker_colors.name=§6SkinBox §f"Fokker §aC§bo§el§co§5r§1s§f"
+item.@.camoFokker_colors.name=Fokker's Camo
+item.@.camoFokker_colors.name.red=Fokker's Red Camouflage
+item.@.camoFokker_colors.name.black=Fokker's Black Camouflage
+item.@.camoFokker_colors.name.green=Fokker's Green Camouflage
+item.@.camoFokker_colors.name.brown=Fokker's Brown Camouflage
+item.@.camoFokker_colors.name.blue=Fokker's Blue Camouflage
+item.@.camoFokker_colors.name.purple=Fokker's Purple Camouflage
+item.@.camoFokker_colors.name.cyan=Fokker's Cyan Camouflage
+item.@.camoFokker_colors.name.lightgray=Fokker's Light Gray Camouflage
+item.@.camoFokker_colors.name.gray=Fokker's Gray Camouflage
+item.@.camoFokker_colors.name.pink=Fokker's Pink Camouflage
+item.@.camoFokker_colors.name.lime=Fokker's Lime Camouflage
+item.@.camoFokker_colors.name.yellow=Fokker's Yellow Camouflage
+item.@.camoFokker_colors.name.lightblue=Fokker's Light Blue Camouflage
+item.@.camoFokker_colors.name.magenta=Fokker's Magenta Camouflage
+item.@.camoFokker_colors.name.orange=Fokker's Orange Camouflage
+item.@.camoFokker_colors.name.white=Fokker's White Camouflage
+
+

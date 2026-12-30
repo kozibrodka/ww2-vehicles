@@ -96,7 +96,7 @@ public class LandVehicleType {
         COLLISION_DAMAGE = klasa.COLLISION_DAMAGE;
         COLLISION_FLIGHT_PLAYER = klasa.COLLISION_FLIGHT_PLAYER;
         COLLISION_FLIGHT_ENTITY = klasa.COLLISION_FLIGHT_ENTITY;
-        UPHILL_SLOWDOWN = klasa.UPHILL_SLOWDOWN;
+        UPHILL_SLOWDOWN = klasa.SPEED_MULT_UPHILL;
 
         renderXoffset = klasa.renderXoffset;
         renderYoffset = klasa.renderYoffset;

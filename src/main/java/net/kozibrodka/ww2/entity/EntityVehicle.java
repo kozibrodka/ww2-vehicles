@@ -527,6 +527,13 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         return true;
     }
 
+    @Override
+    public float getEyeHeight()
+    {
+//        return this.renderPivotY; /// środek ciężkości modelu   PIERDOLI MI DEBUG...
+        return 0.0F;
+    }
+
     /// DAMAGE, EXPLOSION  ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
     @Override

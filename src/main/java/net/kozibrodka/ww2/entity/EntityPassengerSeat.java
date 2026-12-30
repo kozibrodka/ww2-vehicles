@@ -42,7 +42,7 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
     {
         super(world);
         blocksSameBlockSpawning = true;
-        setBoundingBoxSpacing(0.7F, 0.7F);
+        setBoundingBoxSpacing(0.7F, 0.5F); ///zawsze pół wysokość
         standingEyeHeight = height/2.0F;
     }
 
@@ -64,7 +64,8 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         relativeY = passData.offSetY;
         relativeZ = passData.offSetZ;
         seatTypeE = passData.seatEnum;
-        setPosition(mother.x, mother.y, mother.z);
+//        setPosition(mother.x, mother.y + (double)standingEyeHeight, mother.z);
+        setPosition(mother.x, mother.boundingBox.minY + (double)standingEyeHeight, mother.z);
     }
 
 
@@ -130,11 +131,24 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
     @Override
     public double getPassengerRidingHeight()
     {
-        if(passenger instanceof PlayerEntity){ /// Analiza tego, to chyba dopiero może być problem jak wprowadzony zostały by rotacje bodyPitch/ROll
-            return 0.025D;
-        }else{
-            return 0.3D;
-        }
+        return 0.0D;
+//        if(passenger instanceof PlayerEntity){ /// Analiza tego, to chyba dopiero może być problem jak wprowadzony zostały by rotacje bodyPitch/ROll
+//            return 0.025D;
+//        }else{
+//            return 0.3D;
+//        }
+    }
+
+    @Override
+    public void updatePassengerPosition() { /// Nadpisuje aby miec kontrole.
+        this.passenger.setPosition(this.x, this.y + this.getPassengerRidingHeight() + this.passenger.getStandingEyeHeight(), this.z);
+    }
+
+    @Override
+    public float getEyeHeight() {
+
+        return 0.0F; ///ustawianie na inaczej niż zero pierdoli debug na podglądzie F3.
+//        return this.standingEyeHeight; /// ??? - //todo może w przyszłości PAssSeat będzie miał różne wielkości w zależności od Gunsa podpiętego???
     }
 
     public void updateFromVehiclePosition(){
@@ -142,12 +156,12 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         if(seatTypeE == SeatEnum.LAND_VEHICLE){
             Vec3d ved3d = mother.getModelPoint(relativeX, relativeY, relativeZ);
             setRotation(mother.yaw, mother.pitch);
-            setPosition(ved3d.x, ved3d.y, ved3d.z);
+            setPosition(ved3d.x, ved3d.y + getStandingEyeHeight(), ved3d.z);
 
         }else if(seatTypeE == SeatEnum.PLANE){
             Vec3d ved3d = mother.getModelPointRoll(relativeX, relativeY, relativeZ);
             setRotation(mother.yaw, mother.pitch);
-            setPosition(ved3d.x, ved3d.y, ved3d.z);
+            setPosition(ved3d.x, ved3d.y + getStandingEyeHeight(), ved3d.z);
 
         }else if(seatTypeE == SeatEnum.TANK_TURRET){
             return;

@@ -6,8 +6,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.kozibrodka.sdk_api.particle.SdkParticleFactory;
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.entity.bullet.BombEnum;
+import net.kozibrodka.ww2.entity.bullet.EntityBomb;
 import net.kozibrodka.ww2.entity.bullet.RocketEnum;
-import net.kozibrodka.ww2.entity.bullet.ShellEnum;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.properties.PlaneTypeNew;
@@ -655,7 +655,7 @@ public class EntityPlaneNew extends EntityVehicle
 
     public void fireKey() {
 
-        if(shootDelay <= 0 && getStackIndexFromBulletSlots(ww2Parts.bullet.id) == 0){
+        if(shootDelay <= 0 && getStackIndexFromBulletSlots(ww2Parts.bulletAircraft.id) == 0){
             broadcastEventEmptyMGSound();
             shootDelay = planeType.planeShootDelay;
         }
@@ -663,7 +663,7 @@ public class EntityPlaneNew extends EntityVehicle
         {
             for(int a = 0; a < planeType.numBarrels; a++)
             {
-                int ammoStackIndex = getStackIndexFromBulletSlots(ww2Parts.bullet.id);
+                int ammoStackIndex = getStackIndexFromBulletSlots(ww2Parts.bulletAircraft.id);
                 if(ammoStackIndex != 0){
                     /// DOCELOWO ZREZYGNOWAĆ Z .onItemRightClickEntity - dać system jak w czołgu ale przekazuj EnumBulletType (AP,HE) i na tej podstawie konstruktor entity ustawia odpowiednie propsy.
                     Vec3d ved3d = getModelPointRoll(planeType.barrelX[a], planeType.barrelY[a], localGunZOffset[a]);
