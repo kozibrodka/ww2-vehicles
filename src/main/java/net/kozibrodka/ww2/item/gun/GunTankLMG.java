@@ -11,33 +11,24 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.util.Identifier;
 
-public class SdkItemGunMachineGun extends SdkItemGun {
+public class GunTankLMG extends SdkItemGun {
 
-    public SdkItemGunMachineGun(Identifier i) {
+    public GunTankLMG(Identifier i) {
         super(i);
         firingSound = "ww2:bullet";
-        requiredBullet = Item.MAP;
         numBullets = 1;
-        damage = 10;
+        damage = 8;
+        panzerDamage = 5;
         muzzleVelocity = 4F;
         spread = 2.0F;
         useDelay = 1;
         recoil = 1.0F;
         soundRangeFactor = 4F;
-        penetration = 2.0F;
-        doRenderHud = false; /// Brak Huda
+        penetration = 1.5F;
         bulletWidth = 0.35F;
         bulletHeight = 0.35F;
-        panzerDamage = 5;
-    }
-
-    @Override
-    public boolean useOryginal(ItemStack itemstack, World world, Entity entity, float f, float f1, float f2, float f3, float f4) {
-        if(entity instanceof PlayerEntity){ /// wyłączone strzelanie.
-            return false;
-        }else{
-            return this.fireBullet(world, entity, itemstack, false, f, f1, f2, f3, f4);
-        }
+        doRenderHud = false; /// Brak Huda
+        requiredBullet = Item.MAP;
     }
 
     @Override
@@ -50,4 +41,12 @@ public class SdkItemGunMachineGun extends SdkItemGun {
         return null;
     }
 
+    @Override
+    public boolean useOryginal(ItemStack itemstack, World world, Entity entity, float f, float f1, float f2, float f3, float f4) {
+        if(entity instanceof PlayerEntity){ /// wyłączone strzelanie poprzez itemRightClick!
+            return false;
+        }else{
+            return this.fireBullet(world, entity, itemstack, false, f, f1, f2, f3, f4);
+        }
+    }
 }

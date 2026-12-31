@@ -48,12 +48,12 @@ public class PropertiesClassic_DevFokker extends Plane_properties {
                 tab(-37, 28, 0)
         );
         setBombs( // (x, y, z)
-                tab(300, -110, 300)
+                tab(0, -100, 0)
         );
         alternatingFire = true; // Changing +- barrelZ every shot
         setBarrels( // (x, y, z)
-                tab(300, -56,200), /// niezależne od modelPivotY - bo to zwykły onUse SdkItem
-                tab(300, -56,-200)
+                tab(165, 105,200),
+                tab(165, 105,-200)
         );
         setPropellers( // (x, y, z)
                 tab(181, 63,0),

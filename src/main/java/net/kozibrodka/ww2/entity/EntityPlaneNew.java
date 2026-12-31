@@ -264,6 +264,7 @@ public class EntityPlaneNew extends EntityVehicle
 //        prevX = x; -> to jest już wywoływane w BaseTick? //fixme dla vehicle ogólnie.
 //        prevY = y;
 //        prevZ = z;
+        checkForDeadPassenger();
         if(passenger != null){
             double propD = propellerSpeed - (double) planeType.takeOffSpeed;
             if(propD < 0.0D)
@@ -432,10 +433,6 @@ public class EntityPlaneNew extends EntityVehicle
         }
         lastCollidedEntity = null;
         ///
-        if(passenger != null && passenger.dead)
-        {
-            passenger = null;
-        }
         if(passenger == null && propellerSpeed == 0 && planeType.sloped)
         {
             if(pitch > planeType.slopedPitch)
@@ -566,23 +563,36 @@ public class EntityPlaneNew extends EntityVehicle
     }
 
     @Override
-    public double getPassengerRidingHeight()
-    {
-        return 0.0D;
-        /// ewentualnie dla różnych Entity różne wartośći (np. psa podnieść, tygrysa upuścic)
-    }
-
-    @Override
     public void updatePassengerPosition()
     {
-        if(passenger == null) {return;}
-        Vec3d ved3d = getModelPointRoll(planeType.playerXOffset, planeType.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight(), planeType.playerZOffset);
-        passenger.setPosition(ved3d.x, ved3d.y, ved3d.z);
+        if(!mod_Vehicles.ww2Glass.dev_donfig.debugRealRotation){
+            /// Obracanie gdzie punkt gracza - przyjmujemy punkt KAMERY gracza - czemu? BO TO JEDYNY PUNKT ODNIESIENIA PRZY BRAKU RZECZYWISTEJ ROTACJI samego gracze i pozycji kamery. - jedyny sposób aby widok FPS był tam gdzie powinien.
+            if(passenger == null) {return;}
+            Vec3d ved3d1 = getModelPointRoll(
+                    planeType.playerXOffset,
+                    planeType.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
+                    planeType.playerZOffset
+            );
+            passenger.setPosition(
+                    ved3d1.x,
+                    ved3d1.y,
+                    ved3d1.z);
+        }else{
+            /// Matematycznie poprawne - stopy gracza (box.minY) zawsze w poprawnej pozycji... (GDYBY MODEL SIĘ OBRACAŁ!!!) : a się nie obraca - więc wygląda TRAGICZNIE
+            if(passenger == null) {return;}
+            Vec3d ved3d = getModelPointRoll(
+                    planeType.playerXOffset,
+                    planeType.playerYOffset,
+                    planeType.playerZOffset
+            );
+            passenger.setPosition(
+                    ved3d.x,
+                    ved3d.y + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
+                    ved3d.z);
+        }
     }
 
-    //    public boolean shouldRenderAtDistance(double d) {
-//        return true;
-//    }
+
 
     /// NBT DATA -------------------------------------------------------------------------------------------------------
 
@@ -624,7 +634,7 @@ public class EntityPlaneNew extends EntityVehicle
             if (entityplayer.getHand() != null && entityplayer.getHand().itemId == ww2Parts.planeBlowTorch.id) {
                 if (health > 0 && health < planeType.MAX_HEALTH) {
                     world.playSound(this, "ww2:blowtorch", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-                    health = Math.min(health + 10, planeType.MAX_HEALTH);
+                    health = Math.min(health + 30, planeType.MAX_HEALTH);
                     entityplayer.swingHand();
                     entityplayer.getHand().damage(1, entityplayer);
                     if (entityplayer.getHand().getDamage() <= 0) {
@@ -654,30 +664,32 @@ public class EntityPlaneNew extends EntityVehicle
     }
 
     public void fireKey() {
+        if(shootDelay > 0 || !planeType.hasGuns || !mod_Vehicles.ww2Glass.gameplay.bullets_enabled){return;}
 
-        if(shootDelay <= 0 && getStackIndexFromBulletSlots(ww2Parts.bulletAircraft.id) == 0){
+        int ammoStackIndex = getStackIndexFromBulletSlots(ww2Parts.bulletAircraft.id);
+
+        if(ammoStackIndex > 0){
+            for(int a = 0; a < planeType.numBarrels; a++)
+            {
+                if (a > 0) {
+                    ammoStackIndex = getStackIndexFromBulletSlots(ww2Parts.bulletAircraft.id);
+                    if (ammoStackIndex <= 0) break; /// BRAK DARMOWYCH KUL
+                }
+
+                Vec3d ved3d = getModelPointRoll(planeType.barrelX[a], planeType.barrelY[a], localGunZOffset[a]);
+                ((SdkItemGun)gunAircraft.getItem()).onItemRightClickEntity(gunAircraft, world, this, (float) ved3d.x, (float) ved3d.y,(float) ved3d.z, 90F, 0.0F, a);
+                removeStack(ammoStackIndex, 1);
+
+                if(planeType.alternatingFire){
+                    localGunZOffset[a] = -localGunZOffset[a];
+                }
+            }
+            shootDelay = planeType.planeShootDelay;
+        }else{
             broadcastEventEmptyMGSound();
             shootDelay = planeType.planeShootDelay;
         }
-        if(shootDelay <= 0 && planeType.hasGuns && mod_Vehicles.ww2Glass.gameplay.bullets_enabled)
-        {
-            for(int a = 0; a < planeType.numBarrels; a++)
-            {
-                int ammoStackIndex = getStackIndexFromBulletSlots(ww2Parts.bulletAircraft.id);
-                if(ammoStackIndex != 0){
-                    /// DOCELOWO ZREZYGNOWAĆ Z .onItemRightClickEntity - dać system jak w czołgu ale przekazuj EnumBulletType (AP,HE) i na tej podstawie konstruktor entity ustawia odpowiednie propsy.
-                    Vec3d ved3d = getModelPointRoll(planeType.barrelX[a], planeType.barrelY[a], localGunZOffset[a]);
-                    ((SdkItemGun)gunAircraft.getItem()).onItemRightClickEntity(gunAircraft, world, this, (float) ved3d.x, (float) ved3d.y,(float) ved3d.z, 90F, 0.0F, a);
-                    shootDelay = planeType.planeShootDelay;
-                    removeStack(ammoStackIndex, 1);
 
-                    if(planeType.alternatingFire){
-                        localGunZOffset[a] = -localGunZOffset[a];
-//                        planeType.barrelZ[a] = -planeType.barrelZ[a];
-                    }
-                }
-            }
-        }
     }
 
     /// SDK INTERFACE -----------------------------------------------------------------------------------------------------------------------------------------------
@@ -721,15 +733,15 @@ public class EntityPlaneNew extends EntityVehicle
                 }
             }
     }
-    /// todo wartosci
+
     @Override
     public int getPercentHealth() {return (int) (((double)health/(double)planeType.MAX_HEALTH)*100D);}
     @Override
-    public float getArmorFactor() {return 0;}
+    public float getArmorFactor() {return 2.0F;}
     @Override
-    public float getDmgReduce() {return 0;}
+    public float getDmgReduce() {return 0.1F;}
     @Override
-    public float getDmgBroken() {return 0;}
+    public float getDmgBroken() {return 0.2F;}
     @Override
     public String getAmmoName() {return currentRocketE.hudName;}
     @Override

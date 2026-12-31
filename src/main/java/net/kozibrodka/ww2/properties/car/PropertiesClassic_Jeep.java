@@ -35,15 +35,20 @@ public class PropertiesClassic_Jeep extends LandVehicle_properties {
             model_car = new ModelJeep_Classic();
         }
         setPassengerSeats(
-                new PassengerSeatData(0,25, 90, 50, SeatEnum.LAND_VEHICLE),
-                new PassengerSeatData(1,-69, 90, -50, SeatEnum.LAND_VEHICLE),
-                new PassengerSeatData(2, -69, 90, 50, SeatEnum.LAND_VEHICLE)
+                new PassengerSeatData(0,-10, 56, 50, SeatEnum.LAND_VEHICLE),
+                new PassengerSeatData(1,-102, 56, -50, SeatEnum.LAND_VEHICLE),
+                new PassengerSeatData(2, -102, 56, 50, SeatEnum.LAND_VEHICLE)
         );
         setTextures(
                 "Jeep"
         );
+        // STANDARDOWY SYSTEM :
+//        setPlayerPos( // (x, y, z)
+//                tab(-10, -30, -50)
+//        );
+        // SZTUCZNE TYŁUMIENIE
         setPlayerPos( // (x, y, z)
-                tab(25, 0, -50)
+                tab(30, -83, -50)
         );
         setRenderOffsets( // (x, y, z) - float
                 tab(0F, 0F, 0F, 0F)
@@ -62,27 +67,28 @@ public class PropertiesClassic_Jeep extends LandVehicle_properties {
         /// Combat
 
         /// Physics
-        MAX_SPEED = 0.5D;
-        ACCEL_FORWARD_STOPPED = 0.01D;
-        ACCEL_FORWARD_FULL = 0.003D;
-        ACCEL_BACKWARD_STOPPED = 0.002D;
-        ACCEL_BACKWARD_FULL = 0.0005D;
-        ACCEL_BRAKE = 0.04D;
-        TURN_SPEED_STOPPED = 12D;
-        TURN_SPEED_FULL = 4D;
-        FALL_SPEED = 0.06D; /// 0.08 - w Vanilla jest żekomo
+        MAX_SPEED = 0.5D; // maksymalna prędkość (+ engineType * 0.03D)
+        ACCEL_FORWARD_STOPPED = 0.01D; // przyspieszenie dodawane przy ruszaniu z miejsca (+ engineType * 0.001D)
+        ACCEL_FORWARD_FULL = 0.003D; // przyspieszenie do przodu przy osiąganiu MAX_SPEED (+ engineType * 0.001D)
+        ACCEL_BACKWARD_STOPPED = 0.002D; // przyspieszenie dodawane przy ruszaniu z miejsca (wsteczny) (+ engineType * 0.0025D)
+        ACCEL_BACKWARD_FULL = 0.0005D; // prędkość do tyłu, nie ma Max_speed_back (+ engineType * 0.001D)
+        ACCEL_BRAKE = 0.04D; // siła hamowania aplikowana co tick
+        TURN_SPEED_STOPPED = 12D; // prędkość obrotu (stopień/tick) w miejscu
+        TURN_SPEED_FULL = 4D; // prędkość obrotu (stopień/tick) w jeździe
+        FALL_SPEED = 0.08D; // prędkość przyspieszania spadku (grawitacja)
+        SPEED_MULT_WATER = 0.85D; // mnożnik prędkośći w wodzie
+        SPEED_MULT_UNMOUNTED = 0.95D; // mnożnik prędkośći bez pasażera
+        SPEED_MULT_DECEL = 0.95D; // mnożnik tarcia/oporu
+        SPEED_MULT_UPHILL = 0.9D; // mnożnik prędkości spowolnienia pod górke
+        STOP_SPEED = 0.01D; // Gdy spadnie poniżej tego, pojazd się zatrzymuje
+
         ROTATION_PITCH_DELTA_MAX = 10D;
-        SPEED_MULT_WATER = 0.85D;
-        SPEED_MULT_UNMOUNTED = 0.95D; //0.95
-        SPEED_MULT_DECEL = 0.95D;
-        SPEED_MULT_UPHILL = 0.9D;
-        STOP_SPEED = 0.01D;
         TURN_SPEED_RENDER_MULT = 2D;
         COLLISION_SPEED_MIN = 0.2D;
         COLLISION_DAMAGE_ENTITY = 10;
         COLLISION_DAMAGE_SELF = 10;
         COLLISION_DAMAGE = true;
-        COLLISION_FLIGHT_PLAYER = true;
+        COLLISION_FLIGHT_PASSENGER = false;
         COLLISION_FLIGHT_ENTITY = true;
 
         /// Crafting

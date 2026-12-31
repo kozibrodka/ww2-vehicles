@@ -24,7 +24,7 @@ public class Properties_Fokker extends Plane_properties {
         /// Size and Health
         planeWidth = 3F;
         planeHeight = 1.8F;
-        MAX_HEALTH = 600;
+        MAX_HEALTH = 200; /// 600
         planeFuelAdd = 1000;
 
         /// Points and Visuals
@@ -53,14 +53,14 @@ public class Properties_Fokker extends Plane_properties {
                 "fokker/Fokker_white"
         );
         setPlayerPos( // (x, y, z)
-                tab(0, 100, 0)
+                tab(-20, -20, 0)
         );
         setBombs( // (x, y, z)
-                tab(0, 190, 0)
+                tab(0, -100, 0)
         );
         alternatingFire = true; // Changing +- barrelZ every shot
         setBarrels( // (x, y, z)
-                tab(-300, -56,19) /// niezależne od box.minY aktualnie (bo zwykły strzał ala useItem)
+                tab(165, 105,19)
         );
         setPropellers( //     (x, y, z)
                 new int[]{ 181, 63,  0 } /// old value 0

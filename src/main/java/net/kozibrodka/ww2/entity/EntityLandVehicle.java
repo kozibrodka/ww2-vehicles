@@ -108,7 +108,9 @@ public abstract class EntityLandVehicle extends EntityVehicle{
             if (shellDelay > 0) {
                 shellDelay--;
             }
-            fireMachineGun(); ///M-G FIRE
+            if(clientFIRE){
+                fireMachineGun(); ///M-G FIRE
+            }
         }
         tickFuel();
         ///
@@ -306,7 +308,7 @@ public abstract class EntityLandVehicle extends EntityVehicle{
             {
                 damage(lastCollidedEntity, (int) (automobile.COLLISION_DAMAGE_SELF * (getPrevSpeedXZ() * 2.0D)));
             }
-            if(isCar && automobile.COLLISION_FLIGHT_PLAYER && lastCollidedEntity == null) /// Wypadnięcie jedynie na "drzewie", nigdy na Entity.
+            if(isCar && automobile.COLLISION_FLIGHT_PASSENGER && lastCollidedEntity == null) /// Wypadnięcie jedynie na "drzewie", nigdy na Entity.
             {
                 PlayerEntity playerPass = (PlayerEntity)passenger;
                 passenger.addVelocity(prevMotionX, prevMotionY + 1.0D, prevMotionZ);
@@ -316,14 +318,6 @@ public abstract class EntityLandVehicle extends EntityVehicle{
             }
         }
         lastCollidedEntity = null;
-    }
-
-    public void checkForDeadPassenger(){
-        if(passenger != null && (passenger.dead || !passenger.isAlive()))
-        {
-            passenger = null;
-            broadcastEventExit();
-        }
     }
 
     public void tickFuel(){

@@ -2,6 +2,7 @@ package net.kozibrodka.ww2.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.loader.api.FabricLoader;
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.entity.bullet.ShellEnum;
 import net.kozibrodka.ww2.entity.bullet.ShellFactory;
@@ -156,14 +157,6 @@ public class EntityCannon extends EntityVehicle {
         gunPitch = Math.max(-cannonType.topViewLimit, Math.min(-cannonType.bottomViewLimit, gunPitch)); // Ograniczenie wychylenia lufy góra/dół
     }
 
-    public void checkForDeadPassenger(){
-        if(passenger != null && (passenger.dead || !passenger.isAlive()))
-        {
-            passenger = null;
-            broadcastEventExit();
-        }
-    }
-
     public void devDebugTick(){
         if(clientDOWN){
             this.pitch = 45F;
@@ -185,20 +178,32 @@ public class EntityCannon extends EntityVehicle {
     }
 
     @Override
-    public double getPassengerRidingHeight()
-    {
-        return 0.0D;
-    }
-
-    @Override
     public void updatePassengerPosition(){
-
-        Vec3d vec3d = getModelPointTurret(
-                cannonType.playerXOffset,
-                cannonType.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
-                cannonType.playerZOffset
-        );
-        passenger.setPosition(vec3d.x, vec3d.y, vec3d.z);
+        if(!mod_Vehicles.ww2Glass.dev_donfig.debugRealRotation){
+            /// Rotacja CameraPoint
+            Vec3d vec3d = getModelPointTurret(
+                    cannonType.playerXOffset,
+                    cannonType.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
+                    cannonType.playerZOffset
+            );
+            passenger.setPosition(
+                    vec3d.x,
+                    vec3d.y,
+                    vec3d.z
+            );
+        }else{
+            /// Matematycznie rzeczywista rotacja. player.box.minY - zawsze w dobrym miejscu (ale brak rotacji modelu to psuje kompletnie)
+            Vec3d vec3d = getModelPointTurret(
+                    cannonType.playerXOffset,
+                    cannonType.playerYOffset,
+                    cannonType.playerZOffset
+            );
+            passenger.setPosition(
+                    vec3d.x,
+                    vec3d.y + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
+                    vec3d.z
+            );
+        }
 
     }
 
@@ -304,6 +309,21 @@ public class EntityCannon extends EntityVehicle {
     @Override
     public int getPercentHealth() {
         return (int) (((double)health/(double)cannonType.MAX_HEALTH)*100D);
+    }
+
+    @Override
+    public float getArmorFactor() {
+        return 3.0F;
+    }
+
+    @Override
+    public float getDmgReduce() {
+        return 0.4F;
+    }
+
+    @Override
+    public float getDmgBroken() {
+        return 0.8F;
     }
 
     @Override
@@ -420,5 +440,28 @@ public class EntityCannon extends EntityVehicle {
     @Override
     public Identifier getHandlerIdentifier() {
         return Identifier.of(mod_Vehicles.MOD_ID, "Cannon");
+    }
+
+    @Override
+    public boolean interact(PlayerEntity entityplayer){
+        /// BlowTorch w interaction do wyjanbania do klasy Itema
+        if(FabricLoader.getInstance().isDevelopmentEnvironment()) {
+            if(entityplayer.getHand() != null && entityplayer.getHand().itemId == ww2Parts.vehicleBlowTorch.id)
+            {
+                if(health > 0 && health < cannonType.MAX_HEALTH)
+                {
+                    world.playSound(this, "ww2:wrench", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+                    health = Math.min(health + 20, cannonType.MAX_HEALTH);
+                    entityplayer.swingHand();
+                    entityplayer.getHand().damage(1, entityplayer);
+                    if(entityplayer.getHand().getDamage() <= 0)
+                    {
+                        entityplayer.inventory.main[entityplayer.inventory.selectedSlot] = null;
+                    }
+                }
+                return true;
+            }
+        }
+        return super.interact(entityplayer);
     }
 }

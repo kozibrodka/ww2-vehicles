@@ -80,13 +80,25 @@ public abstract class SdkVehicleCannonShell extends SdkEntityShell {
         float bulletYaw   = (float) Math.toDegrees(Math.atan2(dir.z, dir.x)) - 90.0F;
         float bulletPitch = (float) -Math.toDegrees(Math.atan2(dir.y, horizontalDistance));
 
-        setPositionAndAnglesKeepPrevAngles(
-                tipOffset.x,
-                tipOffset.y,
-                tipOffset.z,
-                bulletYaw,
-                bulletPitch
-        );
+        if(!mod_Vehicles.ww2Glass.dev_donfig.debugShellPivot){
+            /// Koniec Lufy - standard
+            setPositionAndAnglesKeepPrevAngles(
+                    tipOffset.x,
+                    tipOffset.y,
+                    tipOffset.z,
+                    bulletYaw,
+                    bulletPitch
+            );
+        }else{
+            /// Dev Debug PIVOT point SPAWN
+            setPositionAndAnglesKeepPrevAngles(
+                    tank.x + pivotX,
+                    tank.boundingBox.minY + pivotY,
+                    tank.z + pivotZ,
+                    bulletYaw,
+                    bulletPitch
+            );
+        }
 
         ///
         float f7 = spread;
@@ -122,7 +134,7 @@ public abstract class SdkVehicleCannonShell extends SdkEntityShell {
             exploPower = 16.0F;
         }else if(shellEnum == ShellEnum.AA){
             clientExploSound = "ww2:flak";
-//            maxTimeAir = remoteTankType.cannonRange;
+            maxTimeAir = cannonType.cannonRange; ///tylko dla Cannon aktualnie.
         }
         /// packet data
         mappedVehicleTypeName = cannonType.name;
@@ -154,13 +166,26 @@ public abstract class SdkVehicleCannonShell extends SdkEntityShell {
         float bulletYaw   = (float) Math.toDegrees(Math.atan2(dir.z, dir.x)) - 90.0F;
         float bulletPitch = (float) -Math.toDegrees(Math.atan2(dir.y, horizontalDistance));
 
-        setPositionAndAnglesKeepPrevAngles(
-                tipOffset.x,
-                tipOffset.y,
-                tipOffset.z,
-                bulletYaw,
-                bulletPitch
-        );
+        if(!mod_Vehicles.ww2Glass.dev_donfig.debugShellPivot){
+            /// Koniec Lufy - standard
+            setPositionAndAnglesKeepPrevAngles(
+                    tipOffset.x,
+                    tipOffset.y,
+                    tipOffset.z,
+                    bulletYaw,
+                    bulletPitch
+            );
+        }else{
+            /// Dev Debug PIVOT point SPAWN
+            setPositionAndAnglesKeepPrevAngles(
+                    cannon.x + pivotX,
+                    cannon.boundingBox.minY + pivotY,
+                    cannon.z + pivotZ,
+                    bulletYaw,
+                    bulletPitch
+            );
+        }
+
         ///
         float f7 = spread;
         if (!cannon.onGround) {

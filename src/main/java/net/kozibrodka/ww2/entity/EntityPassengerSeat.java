@@ -42,7 +42,7 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
     {
         super(world);
         blocksSameBlockSpawning = true;
-        setBoundingBoxSpacing(0.7F, 0.5F); ///zawsze pół wysokość
+        setBoundingBoxSpacing(0.7F, 0.5F);
         standingEyeHeight = height/2.0F;
     }
 
@@ -128,27 +128,55 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         return !dead;
     }
 
-    @Override
-    public double getPassengerRidingHeight()
-    {
-        return 0.0D;
+//    @Override
+//    public double getPassengerRidingHeight()
+//    {
+//        return 0.0D;
 //        if(passenger instanceof PlayerEntity){ /// Analiza tego, to chyba dopiero może być problem jak wprowadzony zostały by rotacje bodyPitch/ROll
 //            return 0.025D;
 //        }else{
 //            return 0.3D;
 //        }
-    }
-
-    @Override
-    public void updatePassengerPosition() { /// Nadpisuje aby miec kontrole.
-        this.passenger.setPosition(this.x, this.y + this.getPassengerRidingHeight() + this.passenger.getStandingEyeHeight(), this.z);
-    }
+//    }
 
     @Override
     public float getEyeHeight() {
 
         return 0.0F; ///ustawianie na inaczej niż zero pierdoli debug na podglądzie F3.
 //        return this.standingEyeHeight; /// ??? - //todo może w przyszłości PAssSeat będzie miał różne wielkości w zależności od Gunsa podpiętego???
+    }
+
+
+    /**
+     * : {@link EntityVehicle#notatka()} ///Logika pozycji pasażerów.
+     */
+
+
+    public double getUniquePassenerHeight(SeatEnum seatE, Entity passEntity){
+        return 0D;
+    }
+
+    public double getUniquePassenerHeight(SeatEnum seatE, PlayerEntity passPlayer){
+        if(seatE == SeatEnum.LAND_VEHICLE){ /// To może być potem w passData na razie jest jeden wariant Car i Plane...
+            return -0.86D;
+        }else if(seatE == SeatEnum.PLANE){
+            return 0D;
+        }
+        return 0D;
+    }
+
+    @Override
+    public double getPassengerRidingHeight() {
+        if(passenger instanceof PlayerEntity player){
+            return 0.5D + getUniquePassenerHeight(seatTypeE, player); /// bo chuj głupi nadpisuje getStandingEyeHeight()
+        }else{
+            return 0.0D + getUniquePassenerHeight(seatTypeE, passenger);
+        }
+    }
+
+    @Override
+    public void updatePassengerPosition() { /// Nadpisuje aby miec kontrole.
+        this.passenger.setPosition(x, boundingBox.minY + passenger.getStandingEyeHeight() + getPassengerRidingHeight(), z);
     }
 
     public void updateFromVehiclePosition(){
@@ -261,11 +289,18 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
     @Override
     public boolean interact(PlayerEntity entityplayer)
     {
-        if(passenger != null && (passenger instanceof PlayerEntity) && passenger != entityplayer)
-        {
-            return true; ///zostawiam to jedynie dla ewentualnje logiki dontUseThatTick sdk
+        if(world.isRemote){
+            if(!(passenger != null && passenger != entityplayer))
+            {
+                SdkItemCustomUseDelay.doNotUseThisTick = world.getTime();
+            }
+            return true;
         }
-        if(!world.isRemote && passenger == null)
+        if(passenger != null && passenger != entityplayer)
+        {
+            return true;
+        }
+        if(passenger == null)
         {
             SdkItemCustomUseDelay.doNotUseThisTick = world.getTime();
             entityplayer.setVehicle(this);
@@ -277,44 +312,45 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         return true;
     }
 
+
     @Override
     public void exitKey(PlayerEntity playerEntity) {
-        alternateExit(playerEntity);
-        if(mother instanceof EntityTruck truck){
-            truck.exitWithPupils(playerEntity);
+        if(playerEntity == passenger){
+            passenger.setVehicle(this);
         }
         broadcastEventExit();
+        mother.exitWithPupils(playerEntity);
     }
 
-    public void alternateExit(PlayerEntity playerEntity){
-        playerEntity.vehiclePitchDelta = 0.0F;
-        playerEntity.vehicleYawDelta = 0.0F;
-        if (playerEntity.vehicle != null) {
-            double extraY = 0.15D;
-            playerEntity.setPositionAndAnglesKeepPrevAngles(playerEntity.x, playerEntity.vehicle.boundingBox.minY + (double)playerEntity.vehicle.height + extraY, playerEntity.z, playerEntity.yaw, playerEntity.pitch);
-            playerEntity.vehicle.passenger = null;
-        }
-        playerEntity.vehicle = null;
-    }
+//    public void alternateExit(PlayerEntity playerEntity){
+//        playerEntity.vehiclePitchDelta = 0.0F;
+//        playerEntity.vehicleYawDelta = 0.0F;
+//        if (playerEntity.vehicle != null) {
+//            double extraY = 0.15D;
+//            playerEntity.setPositionAndAnglesKeepPrevAngles(playerEntity.x, playerEntity.vehicle.boundingBox.minY + (double)playerEntity.vehicle.height + extraY, playerEntity.z, playerEntity.yaw, playerEntity.pitch);
+//            playerEntity.vehicle.passenger = null;
+//        }
+//        playerEntity.vehicle = null;
+//    }
 
     @Override
     public int getPercentHealth() {
-        return ((SdkVehicle)mother).getPercentHealth();
+        return mother.getPercentHealth();
     }
 
     @Override
     public float getArmorFactor() {
-        return ((SdkVehicle)mother).getArmorFactor();
+        return mother.getArmorFactor();
     }
 
     @Override
     public float getDmgReduce() {
-        return 0;
+        return mother.getDmgReduce();
     }
 
     @Override
     public float getDmgBroken() {
-        return 0;
+        return mother.getDmgBroken();
     }
 
     @Override

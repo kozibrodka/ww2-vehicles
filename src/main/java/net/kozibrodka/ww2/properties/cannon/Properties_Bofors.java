@@ -22,8 +22,8 @@ public class Properties_Bofors extends Cannon_properties {
 
         /// Size and Health
         artWidth = 2.0F;
-        artHeight = 2.0F;
-        MAX_HEALTH = 100;
+        artHeight = 1.10F;
+        MAX_HEALTH = 150;
 
         /// Points and Visuals
         if(SdkEnvTool.isEnvClient()) {
@@ -33,13 +33,13 @@ public class Properties_Bofors extends Cannon_properties {
                 "AAAllies"
         );
         setPlayerPos( // (x, y, z)
-                tab(0, -1, -50)
+                tab(-20, -10, -50)
         );
         setCannonPos( // (x, y, z, lenght)
-                tab(-38, 67, 25, 294)
+                tab(-38, 67, 25, 300)
         );
         setShellOffsets( // (y, z)
-                tab(-13, 0)
+                tab(-17, 0)
         );
         setRenderOffsets( // (x, y, z) - float
                 tab(0F, 0F, 0F, 0F)
@@ -62,7 +62,7 @@ public class Properties_Bofors extends Cannon_properties {
         shootDelay = 20;
         recoil = 5;
         cannonDamage = 25;
-        cannonVehicleDamage = 25;
+        cannonVehicleDamage = 20;
         cannonPenetration = 2.5F;
         cannonBulletDrop = 0.005F;
         cannonMuzzleVelocity = 3.0F;

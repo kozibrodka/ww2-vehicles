@@ -69,28 +69,29 @@ public class LandVehicle_properties {
     public int vehicleShellDelay;
     public int gunFlakRange;
 
-    public double ACCEL_FORWARD_STOPPED;/// ruszenie do przodu
-    public double ACCEL_FORWARD_FULL; /// jazda do przodu
-    public double ACCEL_BACKWARD_STOPPED; /// ruszenie do tylu
-    public double ACCEL_BACKWARD_FULL; ///j azda do tylu
-    public double ACCEL_BRAKE; /// hamulec
-    public double TURN_SPEED_STOPPED; /// obrót w miejscu
-    public double TURN_SPEED_FULL; /// obrót w jezdzie
-    public double MAX_SPEED; /// MAX
-    public double FALL_SPEED; /// prędkość przyspieszania spadku
-    public double ROTATION_PITCH_DELTA_MAX;
-    public double SPEED_MULT_WATER; /// woda
-    public double SPEED_MULT_UNMOUNTED; /// pchnięcie
-    public double SPEED_MULT_DECEL;
-    public double STOP_SPEED;
-    public double TURN_SPEED_RENDER_MULT;
-    public double COLLISION_SPEED_MIN;
-    public int COLLISION_DAMAGE_ENTITY;
-    public int COLLISION_DAMAGE_SELF;
+    public double MAX_SPEED; /// maksymalna prędkość (+ engineType * 0.03D)
+    public double ACCEL_FORWARD_STOPPED;/// przyspieszenie dodawane przy ruszaniu z miejsca (+ engineType * 0.001D)
+    public double ACCEL_FORWARD_FULL; /// przyspieszenie do przodu przy osiąganiu MAX_SPEED (+ engineType * 0.001D)
+    public double ACCEL_BACKWARD_STOPPED; /// przyspieszenie dodawane przy ruszaniu z miejsca (wsteczny) (+ engineType * 0.0025D)
+    public double ACCEL_BACKWARD_FULL; /// prędkość do tyłu, nie ma Max_speed_back (+ engineType * 0.001D)
+    public double ACCEL_BRAKE; /// siła hamowania aplikowana co tick
+    public double TURN_SPEED_STOPPED; /// prędkość obrotu (stopień/tick) w miejscu
+    public double TURN_SPEED_FULL; /// prędkość obrotu (stopień/tick) w jeździe
+    public double FALL_SPEED; /// prędkość przyspieszania spadku (grawitacja)
+    public double SPEED_MULT_DECEL; /// mnożnik tarcia/oporu
+    public double SPEED_MULT_WATER; /// mnożnik prędkośći w wodzie
+    public double SPEED_MULT_UNMOUNTED; /// mnożnik prędkośći bez pasażera
+    public double SPEED_MULT_UPHILL; /// mnożnik prędkości spowolnienia pod górke //todo tak samo jak auto na razie ,//todo dodać propsy jednorazowego spowolnienia też
+    public double STOP_SPEED; /// Gdy spadnie poniżej tego, pojazd się zatrzymuje
+
+    public double TURN_SPEED_RENDER_MULT; // bez funkcji
+    public double ROTATION_PITCH_DELTA_MAX; /// do wygładzania Pitch, max zmiana na tick
+    public double COLLISION_SPEED_MIN; /// mimimalna prędkość powodująca "kolizje"
+    public int COLLISION_DAMAGE_ENTITY; /// obrażanie dla Entity przy kolizji
+    public int COLLISION_DAMAGE_SELF; /// obrażanie dla Samego Siebie przy kolizji
     public boolean COLLISION_DAMAGE;
-    public boolean COLLISION_FLIGHT_PLAYER;
+    public boolean COLLISION_FLIGHT_PASSENGER;
     public boolean COLLISION_FLIGHT_ENTITY;
-    public double SPEED_MULT_UPHILL; /// spowolnienie pod górke
 
     public ItemStack[] recipeItem = new ItemStack[8];
     public String[] recipelist = new String[4];

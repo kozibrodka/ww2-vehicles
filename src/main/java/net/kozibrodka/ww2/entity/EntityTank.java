@@ -100,8 +100,8 @@ public class EntityTank extends EntityLandVehicle {
             {
                 if(health > 0 && health < automobile.MAX_HEALTH)
                 {
-                    world.playSound(this, "ww2::blowtorch", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-                    health = Math.min(health + 10, automobile.MAX_HEALTH);
+                    world.playSound(this, "ww2:blowtorch", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+                    health = Math.min(health + 50, automobile.MAX_HEALTH);
                     entityplayer.swingHand();
                     entityplayer.getHand().damage(1, entityplayer);
                     if(entityplayer.getHand().getDamage() <= 0)
@@ -176,20 +176,34 @@ public class EntityTank extends EntityLandVehicle {
     }
 
     @Override
-    public double getPassengerRidingHeight()
-    {
-        return 0.0D;
-    }
+    public void updatePassengerPosition() {
 
-    @Override
-    public void updatePassengerPosition() { /// optymalization - claudeAI
+        if(!mod_Vehicles.ww2Glass.dev_donfig.debugRealRotation){
+            /// Rotacja CameraPoint
+            Vec3d vec3d = getModelPointTurret(
+                    automobile.playerXOffset,
+                    automobile.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
+                    automobile.playerZOffset
+            );
+            passenger.setPosition(
+                    vec3d.x,
+                    vec3d.y,
+                    vec3d.z
+            );
+        }else{
+            /// Matematycznie rzeczywista rotacja. player.box.minY - zawsze w dobrym miejscu (ale brak rotacji modelu to psuje kompletnie)
+            Vec3d vec3d = getModelPointTurret(
+                    automobile.playerXOffset,
+                    automobile.playerYOffset,
+                    automobile.playerZOffset
+            );
+            passenger.setPosition(
+                    vec3d.x,
+                    vec3d.y + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
+                    vec3d.z
+            );
+        }
 
-        Vec3d vec3d = getModelPointTurret(
-                automobile.playerXOffset,
-                automobile.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
-                automobile.playerZOffset
-        );
-        passenger.setPosition(vec3d.x, vec3d.y, vec3d.z);
 
 //        double dX = automobile.playerXOffset;
 //        double dY = automobile.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight();
@@ -306,19 +320,20 @@ public class EntityTank extends EntityLandVehicle {
 
     @Override
     public void fireMachineGun(){
-        if(clientFIRE){
-            if(world.isRemote || shootDelay > 0 || !automobile.hasGuns) {return;}
-            int ammoStackIndex = getStackIndexFromBulletSlots(ww2Parts.tankBullet.id);
+        if(shootDelay > 0 || !automobile.hasGuns || !mod_Vehicles.ww2Glass.gameplay.bullets_enabled){return;}
 
-            if(ammoStackIndex > 0){
-                ((SdkItemGun)gunMachineGun.getItem()).onItemRightClickEntity(gunMachineGun, world, this, (float)(automobile.mgBarrelX), (float)(automobile.mgBarrelY), (float)(automobile.mgBarrelZ), 90F, 0.0F, 0); //machine gun
-                removeStack(ammoStackIndex, 1);
-                shootDelay = automobile.vehicleShootDelay;
-            }else{
-                broadcastEventEmptyMGSound();
-                shootDelay = automobile.vehicleShootDelay;
-            }
+        int ammoStackIndex = getStackIndexFromBulletSlots(ww2Parts.tankBullet.id);
+
+        if(ammoStackIndex > 0){
+            Vec3d ved3d = getModelPoint(automobile.mgBarrelX, automobile.mgBarrelY, automobile.mgBarrelZ);
+            ((SdkItemGun)gunMachineGun.getItem()).onItemRightClickEntity(gunMachineGun, world, this, (float) ved3d.x, (float) ved3d.y,(float) ved3d.z, 90F, 0.0F, 0);
+            removeStack(ammoStackIndex, 1);
+            shootDelay = automobile.vehicleShootDelay;
+        }else{
+            broadcastEventEmptyMGSound();
+            shootDelay = automobile.vehicleShootDelay;
         }
+
     }
 
     @Override
@@ -349,11 +364,6 @@ public class EntityTank extends EntityLandVehicle {
     @Override
     public String getBombName() {
         return "";
-    }
-
-    @Override
-    public boolean canPassengerUseGun() {
-        return false;
     }
 
     @Override
@@ -388,6 +398,7 @@ public class EntityTank extends EntityLandVehicle {
 
     @Override
     public void broadcastEventAmmoChange(Enum<?> type, int ammoOrdinal) {
+        world.playSound(this, "ww2:tankreload", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         world.broadcastEntityEvent(this, (byte)(ammoOrdinal + 10));
     }
 

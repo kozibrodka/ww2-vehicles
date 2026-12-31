@@ -4,7 +4,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.glasslauncher.mods.gcapi3.api.ConfigRoot;
 import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.block.BlockPlaneWorkbench;
-import net.kozibrodka.ww2.events.glasscfg.VehiclesCFG;
+import net.kozibrodka.ww2.events.glasscfg.WW2CFG;
 import net.kozibrodka.ww2.events.json.ItemModelRegistry;
 import net.kozibrodka.ww2.item.*;
 import net.kozibrodka.ww2.item.camo.CamoBoxFokkerColors;
@@ -41,7 +41,7 @@ import java.util.Map;
 public class mod_Vehicles {
 
     @ConfigRoot(value = "VehiclesCFG", visibleName = "WW2 Config")
-    public static final VehiclesCFG ww2Glass = new VehiclesCFG();
+    public static final WW2CFG ww2Glass = new WW2CFG();
 
     @Entrypoint.Namespace
     public static  Namespace MOD_ID = Null.get();

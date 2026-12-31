@@ -4,7 +4,7 @@ package net.kozibrodka.ww2.events.glasscfg;
 import net.glasslauncher.mods.gcapi3.api.ConfigCategory;
 import net.glasslauncher.mods.gcapi3.api.ConfigEntry;
 
-public class VehiclesCFG {
+public class WW2CFG {
 
 
 

@@ -175,7 +175,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
         if (currentStack.count <= amount) {
             cargoItems[slot] = null;
-            System.out.println("usuwam Stack");
+//            System.out.println("usuwam Stack");
             checkAmmoPresence();
             return currentStack;
         }
@@ -431,7 +431,11 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     @Override
     public void rocketKey() {}
     @Override
-    public void emergencyKey(PlayerEntity playerEntity) {}
+    public void emergencyKey(PlayerEntity playerEntity) {
+        if(mod_Vehicles.DEV_ENV){
+            System.out.println("emergency");
+        }
+    }
     @Override
     public int getPercentHealth() {return 0;}
     @Override
@@ -496,6 +500,10 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
     /// INTERACT ,  HEAL  ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+    //    public boolean shouldRenderAtDistance(double d) {
+//        return true;
+//    } //todo?
+
     public abstract void dropVehicleItemAndDissapear();
 
     public void checkAmmoBeforeBeingMounted() { /// for Ammo checks
@@ -532,6 +540,15 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     {
 //        return this.renderPivotY; /// środek ciężkości modelu   PIERDOLI MI DEBUG...
         return 0.0F;
+    }
+
+    public void checkForDeadPassenger(){
+        if(passenger != null && (passenger.dead || !passenger.isAlive()))
+        {
+            clientFIRE = false;
+            passenger = null;
+            broadcastEventExit();
+        }
     }
 
     /// DAMAGE, EXPLOSION  ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -708,7 +725,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         return type;
     }
 
-    /// TRIGONOMETRY -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+    /// TRIGONOMETRY , MODEL POINTS -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
     /// Pola pomocnicze do cache'owania trygonometrii
     private double cachedYaw, cachedPitch, cachedRoll, cachedGunYaw, cachedGunPitch;
@@ -843,6 +860,32 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
 
         return new Vec3d(worldX, worldY, worldZ);
     }
+
+    @Override
+    public double getPassengerRidingHeight() {
+        if(passenger instanceof PlayerEntity){
+            return 0.5D; /// bo chuj głupi nadpisuje getStandingEyeHeight()
+        }else{
+            return 0.0D;
+        }
+    }
+
+    public void notatka(){};
+    /**
+     * dzięki obecnej logice (DECELOWA pod ["§dDebug REAL PASSENGER POSITION (gdyby model się obracał)"]:
+     * Pasażer Vehicle przy playerYoffSet == 0 : Zawsze pass.box.minY == vehicle.box.minY
+     * relativeY = 0: zarówno passSear i entityOnPassSear : box.minY == vehicle.box.minY
+     * Pasażer PassSeat jeżeli nie zastosowane zostanie dodatkowe (getPassengerRidingHeight albo inna zmienna) też zawsze: Zawsze passEntity.box.minY == passSeat.box.minY
+     * czyli passData.relativeY ustawia w [cm] odległość box.minY (pasażera i passSeatEntity) od mother.minY (czyli od "ziemi")
+     * mogę bezkarnie ustawić passSearData.width/height dla każdego osobnego siedziska
+     */
+
+    /**
+     * Obecna logika:
+     * Obracam punkt oczu gracza. - Same oczy są tam gdzie powinny, za to ciało przy akrobacjach wylatuje z kabiny kompletnie.
+     * Gdy pojazd stoi w miejscu na ziemi nadal:  passPlayer.box.minY == vehicle.box.minY, dla  playerYoffSet == 0
+     * Ogólnie dla stacjonarnego pojazdu plOffSetsXYZ : działają tak samo
+     */
 
     // OLD MODEL POINT METHODS (dla obliczania od this.Y - stary system
 

@@ -1,0 +1,37 @@
+• 0 Pixel == 0 cm
+• 1 Pixel == 6 cm
+• 2 Pixel == 13 cm
+• 3 Pixel == 19 cm
+• 4 Pixel == 25 cm
+• 5 Pixel == 31 cm
+• 6 Pixel == 38 cm
+• 7 Pixel == 44 cm
+• 8 Pixel == 50 cm
+• 9 Pixel == 56 cm
+• 10 Pixel == 63 cm
+• 11 Pixel == 69 cm
+• 12 Pixel == 75 cm
+• 13 Pixel == 81 cm
+• 14 Pixel == 88 cm
+• 15 Pixel == 94 cm
+• 16 Pixel == 100 cm
+
+----- FLOATS ------
+
+• 0 Pixel == 0.0F
+• 1 Pixel == 0.0625F
+• 2 Pixel == 0.125F
+• 3 Pixel == 0.1875F
+• 4 Pixel == 0.25F
+• 5 Pixel == 0.3125F
+• 6 Pixel == 0.375F
+• 7 Pixel == 0.4375F
+• 8 Pixel == 0.5F
+• 9 Pixel == 0.5625F
+• 10 Pixel == 0.625F
+• 11 Pixel == 0.6875F
+• 12 Pixel == 0.75F
+• 13 Pixel == 0.8125F
+• 14 Pixel == 0.875F
+• 15 Pixel == 0.9375F
+• 16 Pixel == 1.0F

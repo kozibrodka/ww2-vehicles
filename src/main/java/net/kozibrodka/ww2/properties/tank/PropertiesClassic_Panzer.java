@@ -16,7 +16,7 @@ public class PropertiesClassic_Panzer extends LandVehicle_properties {
     public PropertiesClassic_Panzer() {
         /// Main
         name = "classic_Panzer";
-        longName = "Panzer";
+        longName = "Panzerkampfwagen IV Ausf. H";
         przedmiot = mod_Vehicles.tankClassic_Panzer;
         vehEnum = VehEnum.TANK;
         contentE = ContentEnum.CLASSIC;
@@ -24,8 +24,8 @@ public class PropertiesClassic_Panzer extends LandVehicle_properties {
 
         /// Size and Health
         autoWidth = 2.5F;
-        autoHeight = 3.0F;
-        MAX_HEALTH = 500;
+        autoHeight = 2.75F;
+        MAX_HEALTH = 700;
         vehicleFuelAdd = 1000;
 
         /// Points and Visuals
@@ -36,13 +36,13 @@ public class PropertiesClassic_Panzer extends LandVehicle_properties {
                 "Panzer"
         );
         setPlayerPos( // (x, y, z)
-                tab(50, 213, 38)
+                tab(0, 135, 0)
         );
         setCannonPos( // (x, y, z, lenght)
-                tab(94, 255, 0, 469)
+                tab(94, 230, 0, 375)
         );
-        setMGBarrelPos( // (x, y, z)
-                tab(175, 31, 63) /// niezależne od box.minY aktualnie (bo zwykły strzał ala useItem)
+        setMGBarrelPos( // (x, y, z) ///31X
+                tab(230, 150, 100)
         );
         setRenderOffsets( // (x, y, z) - float
                 tab(0F, 0F, 0F, 0F)
@@ -64,48 +64,49 @@ public class PropertiesClassic_Panzer extends LandVehicle_properties {
         /// Combat
         hasGuns = true;
         gunMachineGun = new ItemStack(ww2Parts.itemGunMachineGun);
-        vehicleShootDelay = 2;
-        vehicleShellDelay = 110; //85 (sherman)
-        cannonDamage = 12; //toodo wszystko
-        cannonVehicleDamage = 100;
+        vehicleShootDelay = 3;
+        vehicleShellDelay = 110;
+        cannonDamage = 35;
+        cannonVehicleDamage = 150;
         cannonPenetration = 3.5F;
         cannonBulletDrop = 0.005F;
         cannonMuzzleVelocity = 3.0F;
         cannonSpread = 1.0F;
-        cannonExploPower = 3.0F;
+        cannonExploPower = 3.5F;
 
         /// Turret Physics
         hasTurret = true;
-        topViewLimit = 45; // elewacja działa
-        bottomViewLimit = -2; // depresja działa
-        gunYawMin = -180;
-        gunYawMax = 180;
-        turretPitchSpeed = 0.5F; //TODO
-        turretYawSpeed = 1.5F; //TODO (1.0F)
+        topViewLimit = 20.0F; // elewacja działa
+        bottomViewLimit = -8.0F; // depresja działa
+        gunYawMin = -180.0F;
+        gunYawMax = 180.0F;
+        turretPitchSpeed = 0.2F;
+        turretYawSpeed = 0.8F;
 
         /// Movement Physics
-        MAX_SPEED = 0.15D; // maksymalna prędkość //TODO
-        ACCEL_FORWARD_STOPPED = 0.005D; // prędkość ruszania //todo
-        ACCEL_FORWARD_FULL = 0.001D; // prędkość //TODO
-        ACCEL_BACKWARD_STOPPED = 0.002D; // prędkość ruszania (wsteczny)
-        ACCEL_BACKWARD_FULL = 0.0005D; // prędkość (wsteczny)
-        ACCEL_BRAKE = 0.04D; // hamulec
-        TURN_SPEED_STOPPED = 1.5D; // prędkość obrotu w miejscu  //todo//        TURN_SPEED_STOPPED = 3.5D;
-        TURN_SPEED_FULL = 2D; // prędkość obrotu w jeździe
-        FALL_SPEED = 0.06D; // prędkość przyspieszania spadku (vanilla 0.08 ziemskie?)
+        MAX_SPEED = 0.1185D; // maksymalna prędkość (+ engineType * 0.03D)
+        ACCEL_FORWARD_STOPPED = 0.0020D; // przyspieszenie dodawane przy ruszaniu z miejsca (+ engineType * 0.001D)
+        ACCEL_FORWARD_FULL = 0.0003D; // przyspieszenie do przodu przy osiąganiu MAX_SPEED (+ engineType * 0.001D)
+        ACCEL_BACKWARD_STOPPED = 0.0010D; // przyspieszenie dodawane przy ruszaniu z miejsca (wsteczny) (+ engineType * 0.0025D)
+        ACCEL_BACKWARD_FULL = 0.0008D; // prędkość do tyłu, nie ma Max_speed_back (+ engineType * 0.001D)
+        ACCEL_BRAKE = 0.022D; // siła hamowania aplikowana co tick
+        TURN_SPEED_STOPPED = 1.8D; // prędkość obrotu (stopień/tick) w miejscu
+        TURN_SPEED_FULL = 1.25D; // prędkość obrotu (stopień/tick) w jeździe
         ROTATION_PITCH_DELTA_MAX = 10D;
-        SPEED_MULT_WATER = 0.85D; // prędkość w wodzie
-        SPEED_MULT_UNMOUNTED = 0.13D; //0.95
-        SPEED_MULT_DECEL = 0.95D;
-        SPEED_MULT_UPHILL = 0.9D; //todo tak samo jak auto na razie ,//todo dodać propsy jednorazowego spowolnienia też
-        STOP_SPEED = 0.01D;
+        FALL_SPEED = 0.08D; // prędkość przyspieszania spadku (grawitacja)
+        SPEED_MULT_DECEL = 0.89D; // mnożnik tarcia/oporu (brak wciśniętego gazu jedynie)
+        SPEED_MULT_WATER = 0.75D; // mnożnik prędkośći w wodzie
+        SPEED_MULT_UNMOUNTED = 0.80D; // mnożnik prędkośći bez pasażera
+        SPEED_MULT_UPHILL = 0.81D; // mnożnik prędkości spowolnienia pod górke
+        STOP_SPEED = 0.01D; // Gdy spadnie poniżej tego, pojazd się zatrzymuje
+
         TURN_SPEED_RENDER_MULT = 2D;
         COLLISION_SPEED_MIN = 0.1D;
         COLLISION_DAMAGE_ENTITY = 30;
         COLLISION_DAMAGE_SELF = 10;
         COLLISION_DAMAGE = true;
         COLLISION_FLIGHT_ENTITY = true;
-        COLLISION_FLIGHT_PLAYER = false;
+        COLLISION_FLIGHT_PASSENGER = false;
 
         /// Crafting
         recipelist[0] = "QW ";

@@ -1,9 +1,9 @@
 package net.kozibrodka.ww2.events;
 
-import net.kozibrodka.ww2.item.gun.SdkItemGunAircraft;
-import net.kozibrodka.ww2.item.gun.SdkItemGunAircraftRocket;
-import net.kozibrodka.ww2.item.gun.SdkItemGunAircraftRocketPanzer;
-import net.kozibrodka.ww2.item.gun.SdkItemGunMachineGun;
+import net.kozibrodka.ww2.item.gun.GunAircraft;
+import net.kozibrodka.ww2.item.gun.GunAircraftRocket;
+import net.kozibrodka.ww2.item.gun.GunAircraftRocketPanzer;
+import net.kozibrodka.ww2.item.gun.GunTankLMG;
 import net.kozibrodka.ww2.utils.WW2Utils;
 import net.mine_diver.unsafeevents.listener.EventListener;
 import net.minecraft.item.Item;
@@ -113,10 +113,10 @@ public class ww2Parts {
 
 
         /// Vehicle Guns
-        itemGunMachineGun = new SdkItemGunMachineGun(Identifier.of(MOD_ID, "itemGunMachineGun")).setTranslationKey(MOD_ID, "itemGunMachineGun");
-        itemGunAircraft = new SdkItemGunAircraft(Identifier.of(MOD_ID, "itemGunAircraft")).setTranslationKey(MOD_ID, "itemGunAircraft");
-        itemGunAircraftRocket = new SdkItemGunAircraftRocket(Identifier.of(MOD_ID, "itemGunAircraftRocket")).setTranslationKey(MOD_ID, "itemGunAircraftRocket");
-        itemGunAircraftRocketPanzer = new SdkItemGunAircraftRocketPanzer(Identifier.of(MOD_ID, "itemGunAircraftRocketPanzer")).setTranslationKey(MOD_ID, "itemGunAircraftRocketPanzer");
+        itemGunMachineGun = new GunTankLMG(Identifier.of(MOD_ID, "itemGunMachineGun")).setTranslationKey(MOD_ID, "itemGunMachineGun");
+        itemGunAircraft = new GunAircraft(Identifier.of(MOD_ID, "itemGunAircraft")).setTranslationKey(MOD_ID, "itemGunAircraft");
+        itemGunAircraftRocket = new GunAircraftRocket(Identifier.of(MOD_ID, "itemGunAircraftRocket")).setTranslationKey(MOD_ID, "itemGunAircraftRocket");
+        itemGunAircraftRocketPanzer = new GunAircraftRocketPanzer(Identifier.of(MOD_ID, "itemGunAircraftRocketPanzer")).setTranslationKey(MOD_ID, "itemGunAircraftRocketPanzer");
 
 //            symbolGerman =  new TemplateItem(Identifier.of(MOD_ID, "symbolGerman")).setTranslationKey(MOD_ID, "symbolGerman");
 //            symbolAmerican =  new TemplateItem(Identifier.of(MOD_ID, "symbolAmerican")).setTranslationKey(MOD_ID, "symbolAmerican");

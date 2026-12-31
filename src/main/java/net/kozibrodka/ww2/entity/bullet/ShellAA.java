@@ -5,8 +5,10 @@ import net.fabricmc.api.Environment;
 import net.kozibrodka.sdk_api.particle.custom.WW2EntitySmokeFX;
 import net.kozibrodka.sdk_api.utils.SdkEnvTool;
 import net.kozibrodka.sdk_api.utils.SdkToolsRender;
+import net.kozibrodka.sdk_api.utils.VehEnum;
 import net.kozibrodka.ww2.entity.EntityCannon;
 import net.kozibrodka.ww2.entity.EntityTank;
+import net.kozibrodka.ww2.entity.EntityVehicle;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.properties.CannonType;
 import net.kozibrodka.ww2.properties.LandVehicleType;
@@ -42,17 +44,34 @@ public class ShellAA extends SdkVehicleCannonShell implements EntitySpawnDataPro
     @Override
     public void tick(){
         super.tick();
+        if (timeInAir == 0 && mod_Vehicles.ww2Glass.dev_donfig.debugShellFreeze) { /// DEBUG for setting ShellPosParameters for Tanks. ^
+            velocityX = 0;
+            velocityY = 0;
+            velocityZ = 0;
+            return;
+        }
         /// Anti-Aircraft Behaviour
-        List list1 = world.collectEntitiesByClass(PlaneTypeNew.class, Box.createCached(x - 4D, y - 4D, z - 4D, x + 4D, y + 4D, z + 4D));
+        double searchSize = 2.0D; /// OG = 4.0D : co tworzy bryłe 8x8x8 bloków, za dużo IMO
+        List list1 = world.collectEntitiesByClass(EntityVehicle.class, Box.createCached(x - searchSize, y - searchSize, z - searchSize, x + searchSize, y + searchSize, z + searchSize));
         if(!list1.isEmpty()) //20
         {
             if(!world.isRemote){
                 for (Object o : list1) {
-                    Entity entityplane = (Entity) o;
-                    entityplane.damage(this, vehicleDamage);  //50
+                    EntityVehicle entityVehicle = (EntityVehicle) o;
+
+                    if(owner != null && (entityVehicle == owner.vehicle || entityVehicle == owner)){continue;}
+
+                    if(entityVehicle.getTypeE() == VehEnum.PLANE){
+                        entityVehicle.damage(this, vehicleDamage);
+                    }else if(entityVehicle.getTypeE() == VehEnum.TRUCK){
+                        entityVehicle.damage(this, vehicleDamage/2);
+                    }else if(entityVehicle.getTypeE() != VehEnum.PASS_SEAT){
+                        entityVehicle.damage(this, vehicleDamage/4);
+                    }
+
+                    explode();
                 }
             }
-            explode();
         }
         ///
     }

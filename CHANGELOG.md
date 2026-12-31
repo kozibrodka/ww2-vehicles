@@ -9,7 +9,7 @@ Planes:
 - Passanger Seats are working
 Car/Tank:
 - Vehicle Crafting Table
-- Completely Overhauled Physics
+- Completely Overhauled Physics (not Final, "beta" version)
 - Health particles and critical health self-damage.
 - Passanger Seats are working
 - HUD support (health, current shell for tank)

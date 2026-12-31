@@ -16,11 +16,9 @@ public class RenderBulletAircraft extends EntityRenderer {
     public void doRenderBullerAircraft(BulletAircraft sdkentitybullet, double d, double d1, double d2,
                                        float f, float f1)
     {
-
-        /// ////////////////////////////////////
         bindTexture("/assets/ww2/stationapi/textures/mob/bullet/bullet.png");
         GL11.glPushMatrix();
-        GL11.glTranslatef((float)d, (float)d1, (float)d2);
+        GL11.glTranslatef((float)d, (float)d1 + 0.06F, (float)d2); /// korekta wysokości: środek hitBoxa
         GL11.glRotatef((sdkentitybullet.prevYaw + (sdkentitybullet.yaw - sdkentitybullet.prevYaw) * f1) - 90F, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(sdkentitybullet.prevPitch + (sdkentitybullet.pitch - sdkentitybullet.prevPitch) * f1, 0.0F, 0.0F, 1.0F);
         Tessellator tessellator = Tessellator.INSTANCE;
@@ -34,16 +32,10 @@ public class RenderBulletAircraft extends EntityRenderer {
         float f8 = (float)(5 + i * 10) / 32F;
         float f9 = (float)(10 + i * 10) / 32F;
         float f10 = 0.05625F;
-//        float f11 = (float)sdkentitybullet.arrowShake - f1;
-//        if(f11 > 0.0F)
-//        {
-//            float f12 = -MathHelper.sin(f11 * 3F) * f11;
-//            GL11.glRotatef(f12, 0.0F, 0.0F, 1.0F);
-//        }
         GL11.glRotatef(45F, 1.0F, 0.0F, 0.0F);
         GL11.glEnable(GL12.GL_RESCALE_NORMAL);
         GL11.glScalef(f10, f10, f10);
-        GL11.glTranslatef(-4F, 0.0F, 0.0F);
+        GL11.glTranslatef(1.0F, 0.0F, 0.0F); /// -4 old_artefakty_render
         GL11.glNormal3f(f10, 0.0F, 0.0F);
         tessellator.startQuads();
         tessellator.vertex(-2D, -1D, -1D, f6, f8);

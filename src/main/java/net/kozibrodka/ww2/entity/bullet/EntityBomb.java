@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
@@ -17,38 +18,25 @@ public class EntityBomb extends Entity implements EntitySpawnDataProvider
     public EntityBomb(World world)
     {
         super(world);
+        setBoundingBoxSpacing(0.4F, 0.7F);
         fallTime = 0;
     }
 
-    public EntityBomb(World world, double d, double d1, double d2,
-                      int i)
-    {
-        super(world);
-        fallTime = 0;
-        bombType = i;
-        blocksSameBlockSpawning = true;
-        setBoundingBoxSpacing(0.98F, 0.98F);
-        standingEyeHeight = height / 2.0F;
-        setPosition(d, d1, d2);
-        velocityX = 0.0D;
-        velocityY = 0.0D;
-        velocityZ = 0.0D;
-        prevX = d;
-        prevY = d1;
-        prevZ = d2;
+    @Override
+    protected void initDataTracker() {
+
     }
+
 
     public EntityBomb(World world, double d, double d1, double d2)
     {
         super(world);
         fallTime = 0;
         blocksSameBlockSpawning = true;
-        setBoundingBoxSpacing(0.98F, 0.98F);
         standingEyeHeight = height / 2.0F;
-        setPosition(d, d1, d2);
-        velocityX = 0.0D;
-        velocityY = 0.0D;
-        velocityZ = 0.0D;
+        setBoundingBoxSpacing(0.98F, 0.98F);
+        setPosition(d, d1 + (double) standingEyeHeight, d2);
+//        setPosition(d, d1, d2);
         prevX = d;
         prevY = d1;
         prevZ = d2;
@@ -61,9 +49,10 @@ public class EntityBomb extends Entity implements EntitySpawnDataProvider
         fallTime = 0;
         bombType = type;
         blocksSameBlockSpawning = true;
-        setBoundingBoxSpacing(0.98F, 0.98F);
+        setBoundingBoxSpacing(0.4F, 0.7F);
         standingEyeHeight = height / 2.0F;
-        setPosition(spawnX, spawnY, spawnZ);
+        setPosition(spawnX, spawnY + (double) standingEyeHeight, spawnZ);
+//        setPosition(spawnX, spawnY, spawnZ);
         velocityX = velX;
         velocityY = velY;
         velocityZ = velZ;
@@ -73,16 +62,16 @@ public class EntityBomb extends Entity implements EntitySpawnDataProvider
         bombEnum = bombE;
     }
 
-    @Override
-    protected void initDataTracker()
-    {
-    }
 
     @Override
     public boolean isCollidable()
     {
         return !dead;
     }
+
+
+    @Override
+    public Box getBoundingBox() {return boundingBox;}
 
     @Override
     public void tick()

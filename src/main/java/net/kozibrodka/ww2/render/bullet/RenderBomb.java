@@ -21,7 +21,7 @@ public class RenderBomb extends EntityRenderer
                              float f, float f1)
     {
         GL11.glPushMatrix();
-        GL11.glTranslatef((float)d, (float)d1, (float)d2);
+        GL11.glTranslatef((float)d, (float)d1 + 0.3F, (float)d2);  /// korekta wysokości: środek hitBoxa
         GL11.glRotatef(180F - f, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(-entitybomb.pitch, 0.0F, 0.0F, 1.0F);
 //        bindTexture("/terrain.png");

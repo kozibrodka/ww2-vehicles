@@ -114,14 +114,14 @@ public class EntityTruck extends EntityLandVehicle {
 
     @Override
     public boolean interact(PlayerEntity entityplayer){
-        /// BlowTorch w interaction do wyjanbania do klasy Itema //todo
+        /// BlowTorch w interaction do wyjanbania do klasy Itema
         if(FabricLoader.getInstance().isDevelopmentEnvironment()) {
             if(entityplayer.getHand() != null && entityplayer.getHand().itemId == ww2Parts.vehicleBlowTorch.id)
             {
                 if(health > 0 && health < automobile.MAX_HEALTH)
                 {
                     world.playSound(this, "ww2:wrench", 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
-                    health = Math.min(health + 10, automobile.MAX_HEALTH);
+                    health = Math.min(health + 20, automobile.MAX_HEALTH);
                     entityplayer.swingHand();
                     entityplayer.getHand().damage(1, entityplayer);
                     if(entityplayer.getHand().getDamage() <= 0)
@@ -155,50 +155,52 @@ public class EntityTruck extends EntityLandVehicle {
     }
 
     @Override
-    public double getPassengerRidingHeight() { //todo przenieść chyba można do EntityVehicle
-        if(passenger instanceof PlayerEntity){
-            return 0.5D; /// bo chuj głupi nadpisuje getStandingEyeHeight()
-        }else{
-            return 0.0D;
-        }
-    }
-
-    @Override
     public void updatePassengerPosition() {  /// optymalization - claudeAI
+//        /// Standardowe Systemy
+//        if(!mod_Vehicles.ww2Glass.dev_donfig.debugRealRotation) {
+//            /// Rotacja CameraPoint
+//            Vec3d seatPos = getModelPoint(
+//                    automobile.playerXOffset,
+//                    automobile.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
+//                    automobile.playerZOffset
+//            );
+//
+//            passenger.setPosition(
+//                    seatPos.x,
+//                    seatPos.y,
+//                    seatPos.z
+//            );
+//        }else{
+//            /// Matematycznie rzeczywista rotacja. player.box.minY - zawsze w dobrym miejscu (ale brak rotacji modelu to psuje kompletnie)
+//            Vec3d seatPos = getModelPoint(
+//                    automobile.playerXOffset,
+//                    automobile.playerYOffset,
+//                    automobile.playerZOffset
+//            );
+//
+//            passenger.setPosition(
+//                    seatPos.x,
+//                    seatPos.y + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
+//                    seatPos.z
+//            );
+//        }
 
-//        Vec3d vec3d = getModelPoint(automobile.playerXOffset / 16.0, automobile.playerYOffset / 16.0, automobile.playerZOffset / 16.0);
-//        /// standardowe przesunięcie z API. - rzuca jak skurwysyn - dlatego sztucznie tłumnie (ale w teorii kamera gracza w lepszym miejscu?)
-//        passenger.setPosition(vec3d.x, vec3d.y, vec3d.z);
-        //-----------------
+        /// stary-nowy System : sztuczne TŁUMNIENIE
+        double dX = automobile.playerXOffset;
+        double dY = automobile.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight();
+        double dZ = automobile.playerZOffset;
 
-        Vec3d seatPos = getModelPoint(
-                automobile.playerXOffset,
-                automobile.playerYOffset,
-                automobile.playerZOffset
-        );
+        double silentSinP = 0.5D;
+        double sinPC = sinP * silentSinP; /// sztuczne wytłumienie przesunięcia przód-tył i góra/dół, ponieważ PlayerEntity nie ma rotacji, przez co przy prawidłowym goemetrycznym ustawieniu, wygląda jakby był przesunięty za mocno
+
+        double silentCosP = 0.4D;
+        double localX = dX * cosP - dY * sinPC + silentCosP * cosP; /// CopP mnożony *0.4 dopiero w localX aby nie wplywał na wysokość, sprawia że na GÓRKACH spada moc przesunięcia przód-tył.
 
         passenger.setPosition(
-                seatPos.x,
-                seatPos.y + passenger.getStandingEyeHeight() + getPassengerRidingHeight(),
-                seatPos.z
+                x + localX * cosY + dZ * sinY,
+                y + dX * sinPC + dY * cosP,
+                z - localX * sinY + dZ * cosY
         );
-
-        /// stary-nowy system
-//        double dX = automobile.playerXOffset;
-//        double dY = automobile.playerYOffset + passenger.getStandingEyeHeight() + getPassengerRidingHeight();
-//        double dZ = automobile.playerZOffset;
-//
-//        double silentSinP = 0.5D;
-//        double sinPC = sinP * silentSinP; /// sztuczne wytłumienie przesunięcia przód-tył i góra/dół, ponieważ PlayerEntity nie ma rotacji, przez co przy prawidłowym goemetrycznym ustawieniu, wygląda jakby był przesunięty za mocno
-//
-//        double silentCosP = 0.4D;
-//        double localX = dX * cosP - dY * sinPC + silentCosP * cosP; /// CopP mnożony *0.4 dopiero w localX aby nie wplywał na wysokość, sprawia że na GÓRKACH spada moc przesunięcia przód-tył.
-//
-//        passenger.setPosition(
-//                x + localX * cosY + dZ * sinY,
-//                y + dX * sinPC + dY * cosP,
-//                z - localX * sinY + dZ * cosY
-//        );
 
     }
 
@@ -295,7 +297,7 @@ public class EntityTruck extends EntityLandVehicle {
 
     @Override
     public float getDmgBroken() {
-        return 1.0F;
+        return 0.9F;
     }
 
     @Override

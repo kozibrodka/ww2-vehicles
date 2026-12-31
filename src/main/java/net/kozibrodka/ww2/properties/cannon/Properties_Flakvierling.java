@@ -22,8 +22,8 @@ public class Properties_Flakvierling extends Cannon_properties {
 
         /// Size and Health
         artWidth = 2.0F;
-        artHeight = 1.0F;
-        MAX_HEALTH = 100;
+        artHeight = 1.05F;
+        MAX_HEALTH = 200;
 
         /// Points and Visuals
         if(SdkEnvTool.isEnvClient()) {
@@ -33,7 +33,7 @@ public class Properties_Flakvierling extends Cannon_properties {
                 "AAAxis"
         );
         setPlayerPos( // (x, y, z)
-                tab(-13, 6, -50) // przed przeskalowaniem, chyba zniwelowalem buga
+                tab(-40, 0, -50) // przed przeskalowaniem, chyba zniwelowalem buga
         );
         setCannonPos( // (x, y, z, lenght)
                 tab(0, 88, 0, 188)
@@ -41,7 +41,7 @@ public class Properties_Flakvierling extends Cannon_properties {
         setShellOffsets( // (y, z)
                 tab(-13, 25),
                 tab(-63, 25),
-                tab(-81,-25),
+                tab(-13,-25),
                 tab(-63,-25)
         );
         setRenderOffsets( // (x, y, z) - float
@@ -65,7 +65,7 @@ public class Properties_Flakvierling extends Cannon_properties {
         shootDelay = 10;
         recoil = 5;
         cannonDamage = 25;
-        cannonVehicleDamage = 25;
+        cannonVehicleDamage = 10;
         cannonPenetration = 2.5F;
         cannonBulletDrop = 0.005F;
         cannonMuzzleVelocity = 3.0F;
