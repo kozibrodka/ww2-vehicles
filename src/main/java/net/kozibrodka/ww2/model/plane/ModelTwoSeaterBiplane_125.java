@@ -1,15 +1,15 @@
 package net.kozibrodka.ww2.model.plane;
 
 import net.kozibrodka.tmt.TURBO_MODEL_125.ModelRendererTurbo;
-import net.kozibrodka.ww2.model.ModelPlaneNew;
+import net.kozibrodka.ww2.model.ModelPlane;
 
-public class ModelTwoSeaterBiplane_125 extends ModelPlaneNew
+public class ModelTwoSeaterBiplane_125 extends ModelPlane
 {
 
     public ModelTwoSeaterBiplane_125()
     {
-        char c = '\200';
-        byte byte0 = 64;
+        int c = 128;
+        int byte0 = 64;
         propellerModels = new ModelRendererTurbo[1][3];
         propellerModels[0][0] = new ModelRendererTurbo(this, 56, 8, c, byte0);
         propellerModels[0][1] = new ModelRendererTurbo(this, 56, 8, c, byte0);

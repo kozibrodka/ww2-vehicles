@@ -41,6 +41,6 @@ public class ShellOBS extends SdkVehicleCannonShell implements EntitySpawnDataPr
 
     @Override
     public Identifier getHandlerIdentifier() {
-        return Identifier.of(mod_Vehicles.MOD_ID, "TankShellOBS");
+        return Identifier.of(mod_Vehicles.MOD_ID, "ShellOBS");
     }
 }

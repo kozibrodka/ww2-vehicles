@@ -130,7 +130,7 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         numberOfCamos = cannonType.numCamos;
     }
 
-    public void setDataFromPlane(PlaneTypeNew planeType){
+    public void setDataFromPlane(PlaneType planeType){
         guiData = new VehicleData(planeType.longName, Math.max(planeType.numCargoSlots, planeType.numRocketSlots), planeType.numBulletSlots, planeType.numBombSlots, planeType.planeFuelAdd, VehEnum.PLANE, planeType.numRocketSlots > 0);
         slots_FirstBullet = guiData.numCargoSlots + 1;
         slots_FirstShell = guiData.numCargoSlots + guiData.numBulletSlots + 1;
@@ -507,7 +507,6 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
     public abstract void dropVehicleItemAndDissapear();
 
     public void checkAmmoBeforeBeingMounted() { /// for Ammo checks
-        //TODO imo wysyła jedynie przy świeżej ARMACIE, jak zapamiętała swój nabój to nie wyśle!
     }
 
     @Override
@@ -546,6 +545,8 @@ public abstract class EntityVehicle extends Entity implements Inventory, SdkVehi
         if(passenger != null && (passenger.dead || !passenger.isAlive()))
         {
             clientFIRE = false;
+            clientFORWARD = false;
+            clientBACK = false;
             passenger = null;
             broadcastEventExit();
         }

@@ -29,7 +29,7 @@ public class ShellHE extends SdkVehicleCannonShell implements EntitySpawnDataPro
 
     @Override
     public Identifier getHandlerIdentifier() {
-        return Identifier.of(mod_Vehicles.MOD_ID, "TankShellHE");
+        return Identifier.of(mod_Vehicles.MOD_ID, "ShellHE");
     }
 
 }

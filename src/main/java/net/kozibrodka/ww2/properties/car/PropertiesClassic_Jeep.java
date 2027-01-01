@@ -28,7 +28,7 @@ public class PropertiesClassic_Jeep extends LandVehicle_properties {
         autoWidth = 1.8F;
         autoHeight = 1.05F;
         MAX_HEALTH = 200;
-        vehicleFuelAdd = 1000;
+        vehicleFuelAdd = 3000;
 
         /// Points and Visuals
         if(SdkEnvTool.isEnvClient()) {
@@ -67,14 +67,14 @@ public class PropertiesClassic_Jeep extends LandVehicle_properties {
         /// Combat
 
         /// Physics
-        MAX_SPEED = 0.5D; // maksymalna prędkość (+ engineType * 0.03D)
+        MAX_SPEED = 0.40D; // maksymalna prędkość (+ engineType * 0.03D)
         ACCEL_FORWARD_STOPPED = 0.01D; // przyspieszenie dodawane przy ruszaniu z miejsca (+ engineType * 0.001D)
         ACCEL_FORWARD_FULL = 0.003D; // przyspieszenie do przodu przy osiąganiu MAX_SPEED (+ engineType * 0.001D)
-        ACCEL_BACKWARD_STOPPED = 0.002D; // przyspieszenie dodawane przy ruszaniu z miejsca (wsteczny) (+ engineType * 0.0025D)
-        ACCEL_BACKWARD_FULL = 0.0005D; // prędkość do tyłu, nie ma Max_speed_back (+ engineType * 0.001D)
+        ACCEL_BACKWARD_STOPPED = 0.0010D; // przyspieszenie dodawane przy ruszaniu z miejsca (wsteczny) (+ engineType * 0.0025D)
+        ACCEL_BACKWARD_FULL = 0.00030D; // prędkość do tyłu, nie ma Max_speed_back (+ engineType * 0.001D)
         ACCEL_BRAKE = 0.04D; // siła hamowania aplikowana co tick
         TURN_SPEED_STOPPED = 12D; // prędkość obrotu (stopień/tick) w miejscu
-        TURN_SPEED_FULL = 4D; // prędkość obrotu (stopień/tick) w jeździe
+        TURN_SPEED_FULL = 2.4D; // prędkość obrotu (stopień/tick) w jeździe
         FALL_SPEED = 0.08D; // prędkość przyspieszania spadku (grawitacja)
         SPEED_MULT_WATER = 0.85D; // mnożnik prędkośći w wodzie
         SPEED_MULT_UNMOUNTED = 0.95D; // mnożnik prędkośći bez pasażera

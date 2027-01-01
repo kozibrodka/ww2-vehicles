@@ -153,6 +153,9 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
 
 
     public double getUniquePassenerHeight(SeatEnum seatE, Entity passEntity){
+        if(seatE == SeatEnum.PLANE){
+            return 0.5D;
+        }
         return 0D;
     }
 
@@ -160,7 +163,7 @@ public class EntityPassengerSeat extends Entity implements SdkVehicle, EntitySpa
         if(seatE == SeatEnum.LAND_VEHICLE){ /// To może być potem w passData na razie jest jeden wariant Car i Plane...
             return -0.86D;
         }else if(seatE == SeatEnum.PLANE){
-            return 0D;
+            return -0.25D;
         }
         return 0D;
     }

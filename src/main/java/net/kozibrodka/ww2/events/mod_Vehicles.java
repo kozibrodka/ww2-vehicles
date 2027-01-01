@@ -14,8 +14,7 @@ import net.kozibrodka.ww2.properties.cannon.Properties_Bofors;
 import net.kozibrodka.ww2.properties.cannon.Properties_Flakvierling;
 import net.kozibrodka.ww2.properties.car.PropertiesClassic_Jeep;
 import net.kozibrodka.ww2.properties.car.PropertiesClassic_Kubelwagen;
-import net.kozibrodka.ww2.properties.plane.PropertiesClassic_DevFokker;
-import net.kozibrodka.ww2.properties.plane.Properties_Fokker;
+import net.kozibrodka.ww2.properties.plane.*;
 import net.kozibrodka.ww2.properties.tank.PropertiesClassic_Panzer;
 import net.kozibrodka.ww2.properties.tank.PropertiesClassic_Sherman;
 import net.kozibrodka.ww2.block.BlockVehicleWorkbench;
@@ -40,7 +39,7 @@ import java.util.Map;
 
 public class mod_Vehicles {
 
-    @ConfigRoot(value = "VehiclesCFG", visibleName = "WW2 Config")
+    @ConfigRoot(value = "WW2CFG", visibleName = "WW2 Config")
     public static final WW2CFG ww2Glass = new WW2CFG();
 
     @Entrypoint.Namespace
@@ -52,6 +51,10 @@ public class mod_Vehicles {
     public void registerItems(ItemRegistryEvent event) {
 
         DEV_ENV = FabricLoader.getInstance().isDevelopmentEnvironment();
+        boolean PLANES = mod_Vehicles.ww2Glass.register_PLANE;
+        boolean TANKS = mod_Vehicles.ww2Glass.register_TANK;
+        boolean CARS = mod_Vehicles.ww2Glass.register_TRUCK;
+        boolean CANNONS = mod_Vehicles.ww2Glass.register_CANNON;
 
         if(DEV_ENV){
             Thread timerFix = new Thread(() -> {
@@ -75,8 +78,15 @@ public class mod_Vehicles {
         new CannonType(new Properties_Bofors());
         new CannonType(new Properties_Flakvierling());
         //plane
-        new PlaneTypeNew(new Properties_Fokker());
-        new PlaneTypeNew(new PropertiesClassic_DevFokker());
+
+        new PlaneType(new Properties_Biplane());
+        new PlaneType(new Properties_TwoSeaterBiplane());
+        new PlaneType(new Properties_Camel());
+        new PlaneType(new Properties_Fokker());
+        new PlaneType(new Properties_Mustang());
+        new PlaneType(new Properties_Spitfire());
+        new PlaneType(new Properties_BF109());
+        new PlaneType(new PropertiesClassic_DevFokker());
 
         /// OLD
 //        if(true) {
@@ -102,7 +112,9 @@ public class mod_Vehicles {
         /// Register Tanks
         for (int i = 0; i < LandVehicleType.types_tank.size(); i++) {
             LandVehicleType tankType = (LandVehicleType) LandVehicleType.types_tank.get(i);
-            System.out.println("mod_WW2 added tank: " + tankType.longName);
+            if(TANKS){
+                System.out.println("mod_WW2 added tank: " + tankType.longName);
+            }
 
             tankMapping.put(tankType.name, tankType);
             if(tankType.nationE != NationEnum.DEV || DEV_ENV) {
@@ -114,7 +126,9 @@ public class mod_Vehicles {
         /// Register Trucks
         for (int i = 0; i < LandVehicleType.types_car.size(); i++) {
             LandVehicleType truckType = (LandVehicleType) LandVehicleType.types_car.get(i);
-            System.out.println("mod_WW2 added truck: " + truckType.longName);
+            if(CARS){
+                System.out.println("mod_WW2 added truck: " + truckType.longName);
+            }
 
             truckMapping.put(truckType.name, truckType);
             if(truckType.nationE != NationEnum.DEV || DEV_ENV) {
@@ -126,7 +140,9 @@ public class mod_Vehicles {
         /// Register Cannons
         for (int i = 0; i < CannonType.types_cannon.size(); i++) {
             CannonType cannonType = (CannonType) CannonType.types_cannon.get(i);
-            System.out.println("mod_WW2 added cannon: " + cannonType.longName);
+            if(CANNONS){
+                System.out.println("mod_WW2 added cannon: " + cannonType.longName);
+            }
 
             cannonMapping.put(cannonType.name, cannonType);
             if(cannonType.nationE != NationEnum.DEV || DEV_ENV) {
@@ -136,9 +152,11 @@ public class mod_Vehicles {
         }
 
         /// Register Planes
-        for (int i = 0; i < PlaneTypeNew.types_plane.size(); i++) {
-            PlaneTypeNew planetypenew = (PlaneTypeNew) PlaneTypeNew.types_plane.get(i);
-            System.out.println("mod_WW2 added plane : " + planetypenew.longName);
+        for (int i = 0; i < PlaneType.types_plane.size(); i++) {
+            PlaneType planetypenew = (PlaneType) PlaneType.types_plane.get(i);
+            if(PLANES){
+                System.out.println("mod_WW2 added plane : " + planetypenew.longName);
+            }
 
             planeMappingNew.put(planetypenew.name, planetypenew);
             if(planetypenew.nationE != NationEnum.DEV || DEV_ENV) {
@@ -190,12 +208,12 @@ public class mod_Vehicles {
         return (LandVehicleType) truckMapping.get(s);
     }
     public static CannonType getCannonType(String s) {return (CannonType) cannonMapping.get(s);}
-    public static PlaneTypeNew getPlaneTypeNew(String s) {return (PlaneTypeNew) planeMappingNew.get(s);} //todo Rename all "new" later also "machineproperties to plane"
+    public static PlaneType getPlaneTypeNew(String s) {return (PlaneType) planeMappingNew.get(s);} //todo Rename all "new" later also "machineproperties to plane"
 
     private static final Map<String, LandVehicleType> tankMapping = new HashMap<>();
     private static final Map<String, LandVehicleType> truckMapping = new HashMap<>();
     private static final Map<String, CannonType> cannonMapping = new HashMap<>();
-    private static final Map<String, PlaneTypeNew> planeMappingNew = new HashMap<>();
+    private static final Map<String, PlaneType> planeMappingNew = new HashMap<>();
 
     public static Achievement craftPlane;
     public static Achievement startPlane;
@@ -226,12 +244,21 @@ public class mod_Vehicles {
     public static Item tankClassic_Panzer;
     public static Item tankClassic_WillysJeep;
     public static Item tankClassic_Kubelwagen;
+
     public static Item cannonClassic_Bofors;
     public static Item cannonClassic_Flakvierling;
-
     public static Item cannonClassic_Pak40; // UNUSED
 
     public static Item planeClassic_Fokker;
+    public static Item planeClassic_BF109;
+    public static Item planeClassic_Mustang;
+    public static Item planeClassic_Camel;
+    public static Item planeClassic_Spitfire;
+    public static Item planeClassic_Biplane;
+    public static Item planeClassic_TwoSeaterBiplane;
+
+
+
     public static Item planeClassic_DevFokker;
 
     /// śmieci

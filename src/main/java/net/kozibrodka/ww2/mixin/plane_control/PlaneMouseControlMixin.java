@@ -6,7 +6,7 @@ import net.kozibrodka.sdk_api.ingame.mod_SdkGuns;
 import net.kozibrodka.sdk_api.utils.PlaneControlGui;
 import net.kozibrodka.sdk_api.utils.SdkVehicle;
 import net.kozibrodka.sdk_api.utils.VehEnum;
-import net.kozibrodka.ww2.entity.EntityPlaneNew;
+import net.kozibrodka.ww2.entity.EntityPlane;
 import net.kozibrodka.ww2.gui.GuiPlaneController;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
@@ -39,7 +39,7 @@ public class PlaneMouseControlMixin {
         /// przenieś? - no jak skoro gui, nie
         if(mod_SdkGuns.usePlaneMouseControl && player.vehicle instanceof SdkVehicle vehicle && vehicle.getTypeE() == VehEnum.PLANE){
             if(currentScreen == null){
-                INSTANCE.setScreen(new GuiPlaneController((EntityPlaneNew) vehicle, player));
+                INSTANCE.setScreen(new GuiPlaneController((EntityPlane) vehicle, player));
             }
         }else if(currentScreen instanceof PlaneControlGui){
             INSTANCE.setScreen(null);

@@ -5,8 +5,8 @@ import net.kozibrodka.ww2.model.ModelTruck;
 public class ModelJeep_Classic extends ModelTruck {
 
     public ModelJeep_Classic(){
-        char c = '\200';
-        char c1 = '\200';
+        int c = 128;
+        int c1 = 128;
         bodyModel = new ModelRendererTurbo[12];
 //        bodyModel = new ModelRendererTurbo[10];
         bodyModel[0] = new ModelRendererTurbo(this, 0, 0, c, c1);

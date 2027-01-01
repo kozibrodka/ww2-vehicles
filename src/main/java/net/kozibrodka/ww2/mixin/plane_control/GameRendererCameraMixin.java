@@ -1,6 +1,6 @@
 package net.kozibrodka.ww2.mixin.plane_control;
 
-import net.kozibrodka.ww2.entity.EntityPlaneNew;
+import net.kozibrodka.ww2.entity.EntityPlane;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
 import org.lwjgl.opengl.GL11;
@@ -33,7 +33,7 @@ public class GameRendererCameraMixin {
             )
     )
     private void addRotateCameraRoll(float tickDelta, CallbackInfo ci) {
-        if (client.player != null && client.player.vehicle instanceof EntityPlaneNew plane) {
+        if (client.player != null && client.player.vehicle instanceof EntityPlane plane) {
 //            GL11.glRotatef(plane.rotationRoll, 0.0F, 0.0F, 1.0F);
             GL11.glRotatef(plane.prevRotationRoll + (plane.rotationRoll - plane.prevRotationRoll) * tickDelta, 0.0F, 0.0F, 1.0F);
         }

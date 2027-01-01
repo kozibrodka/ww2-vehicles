@@ -1,9 +1,9 @@
 package net.kozibrodka.ww2.model.plane;
 
 import net.kozibrodka.tmt.TURBO_MODEL_125.ModelRendererTurbo;
-import net.kozibrodka.ww2.model.ModelPlaneNew;
+import net.kozibrodka.ww2.model.ModelPlane;
 
-public class ModelFokker_125 extends ModelPlaneNew
+public class ModelFokker_125 extends ModelPlane
 {
 
 //    private ModelRendererTurbo[] makeProp1(int i, int j, int k) {

@@ -52,7 +52,7 @@ public class Properties_WillyJeep extends Truck_properties {
         COLLISION_FLIGHT_ENTITY = false;
 
 //        item_body =  new ItemStack(ww2Parts.smallCarChassis.id, 1, 0);
-//        item_wheel =  new ItemStack(ww2Parts.largeWheel.id, 1, 0); //TODO
+//        item_wheel =  new ItemStack(ww2Parts.largeWheel.id, 1, 0);
 //        dyeColor = new ItemStack(Item.DYE.id, 1, 0);
 //        itemlist1 = "   ";
 //        itemlist2 = "ASD";

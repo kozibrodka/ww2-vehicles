@@ -26,7 +26,7 @@ public class BulletTankLMG extends SdkVehicleHullBullet {
 
     @Override
     public Identifier getHandlerIdentifier() {
-        return Identifier.of(mod_Vehicles.MOD_ID, "TankBulletMachineGun");
+        return Identifier.of(mod_Vehicles.MOD_ID, "BulletTankLMG");
     }
 
 

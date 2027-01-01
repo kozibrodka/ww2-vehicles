@@ -139,9 +139,23 @@ dependencies {
 	modImplementation ("maven.modrinth:turbo-model-thingy-babric:${project.turbo_model_thingy_version}") {
 		transitive = false
 	}
+	modRuntimeOnly("maven.modrinth:inventorytweaks:${project.inventorytweaks_version}-b1.7.3") {
+		transitive = false
+	}
+	modRuntimeOnly("maven.modrinth:bh-creative:${project.bhcreative_version}-b1.7.3") {
+		transitive = false
+	}
+	modRuntimeOnly("maven.modrinth:freecam-stationapi:${project.freecam_stationapi}-b1.7.3") {
+		transitive = false
+	}
+	modImplementation("maven.modrinth:better-world-options:${project.better_world_options_stationapi}-b1.7.3") {
+		transitive = false
+	}
+
 	modImplementation("maven.modrinth:retrocommands:${project.retrocommands_version}") {
 		transitive = false
 	}
+
 //	modImplementation("net.glasslauncher.mods:GlassBrigadier:1.1.0"){
 //		transitive = false
 //	}
@@ -155,8 +169,9 @@ dependencies {
 
 //	compileOnlyApi(files("libs/sdk-api-0.8.4.jar"))
 	modImplementation(files("libs/sdk-api-0.9.7.jar"))
+//	modImplementation(files("libs/betaedit-1.5.0.jar"))
 //	modImplementation(files("libs/turbo-model-thingy-1.9.jar"))
-	modImplementation(files("libs/InventoryTweaks-2.6.1.jar"))
+//	modImplementation(files("libs/InventoryTweaks-2.6.1.jar"))
 	modImplementation(files("libs/keyf3-1.0.1.jar"))
 }
 
@@ -270,7 +285,7 @@ modrinth {
 	versionType = "release"
 	uploadFile = remapJar
 	gameVersions = ["b1.7.3"]
-	loaders = ["fabric", "babric"]
+	loaders = ["babric"]
 	dependencies {
 		required.project "stationapi"
 		required.project "glass-config-api"

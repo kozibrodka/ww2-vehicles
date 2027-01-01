@@ -17,6 +17,8 @@ import java.io.IOException;
 
 public class ExitAntiStuckPacket extends Packet implements ManagedPacket<ExitAntiStuckPacket> {
 
+    /// Do wyjebania Klasa na 99,9%
+
     public static final PacketType<ExitAntiStuckPacket> TYPE = PacketType.builder(true, true, ExitAntiStuckPacket::new).build();
 
     private int action;

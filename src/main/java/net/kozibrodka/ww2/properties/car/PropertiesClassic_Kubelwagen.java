@@ -27,17 +27,17 @@ public class PropertiesClassic_Kubelwagen extends LandVehicle_properties {
         /// Size and Health
         autoWidth = 1.8F;
         autoHeight = 1.05F;
-        MAX_HEALTH = 250;
-        vehicleFuelAdd = 1000;
+        MAX_HEALTH = 220;
+        vehicleFuelAdd = 3600;
 
         /// Points and Visuals
         if(SdkEnvTool.isEnvClient()) {
             model_car = new ModelKubel_Classic();
         }
         setPassengerSeats(
-                new PassengerSeatData(0,25, 90, 50, SeatEnum.LAND_VEHICLE),
-                new PassengerSeatData(1,-69, 90, -50, SeatEnum.LAND_VEHICLE),
-                new PassengerSeatData(2, -69, 90, 50, SeatEnum.LAND_VEHICLE)
+                new PassengerSeatData(0,-10, 56, 50, SeatEnum.LAND_VEHICLE),
+                new PassengerSeatData(1,-102, 56, -50, SeatEnum.LAND_VEHICLE),
+                new PassengerSeatData(2, -102, 56, 50, SeatEnum.LAND_VEHICLE)
         );
         setTextures(
                 "kubelwagen"
@@ -67,19 +67,19 @@ public class PropertiesClassic_Kubelwagen extends LandVehicle_properties {
         /// Combat
 
         /// Physics
-        MAX_SPEED = 0.5D; // maksymalna prędkość (+ engineType * 0.03D)
-        ACCEL_FORWARD_STOPPED = 0.01D; // przyspieszenie dodawane przy ruszaniu z miejsca (+ engineType * 0.001D)
-        ACCEL_FORWARD_FULL = 0.003D; // przyspieszenie do przodu przy osiąganiu MAX_SPEED (+ engineType * 0.001D)
+        MAX_SPEED = 0.365D; // maksymalna prędkość (+ engineType * 0.03D)
+        ACCEL_FORWARD_STOPPED = 0.0085D; // przyspieszenie dodawane przy ruszaniu z miejsca (+ engineType * 0.001D)
+        ACCEL_FORWARD_FULL = 0.0020D; // przyspieszenie do przodu przy osiąganiu MAX_SPEED (+ engineType * 0.001D)
         ACCEL_BACKWARD_STOPPED = 0.002D; // przyspieszenie dodawane przy ruszaniu z miejsca (wsteczny) (+ engineType * 0.0025D)
-        ACCEL_BACKWARD_FULL = 0.0005D; // prędkość do tyłu, nie ma Max_speed_back (+ engineType * 0.001D)
-        ACCEL_BRAKE = 0.04D; // siła hamowania aplikowana co tick
-        TURN_SPEED_STOPPED = 12D; // prędkość obrotu (stopień/tick) w miejscu
-        TURN_SPEED_FULL = 4D; // prędkość obrotu (stopień/tick) w jeździe
+        ACCEL_BACKWARD_FULL = 0.00028D; // prędkość do tyłu, nie ma Max_speed_back (+ engineType * 0.001D)
+        ACCEL_BRAKE = 0.042D; // siła hamowania aplikowana co tick
+        TURN_SPEED_STOPPED = 14D; // prędkość obrotu (stopień/tick) w miejscu
+        TURN_SPEED_FULL = 2.65D; // prędkość obrotu (stopień/tick) w jeździe
         FALL_SPEED = 0.08D; // prędkość przyspieszania spadku (grawitacja)
         SPEED_MULT_DECEL = 0.95D; // mnożnik tarcia/oporu
-        SPEED_MULT_WATER = 0.85D; // mnożnik prędkośći w wodzie
+        SPEED_MULT_WATER = 0.80D; // mnożnik prędkośći w wodzie
         SPEED_MULT_UNMOUNTED = 0.95D; // mnożnik prędkośći bez pasażera
-        SPEED_MULT_UPHILL = 0.9D; // mnożnik prędkości spowolnienia pod górke
+        SPEED_MULT_UPHILL = 0.85D; // mnożnik prędkości spowolnienia pod górke
         STOP_SPEED = 0.01D; // Gdy spadnie poniżej tego, pojazd się zatrzymuje
 
         ROTATION_PITCH_DELTA_MAX = 10D;

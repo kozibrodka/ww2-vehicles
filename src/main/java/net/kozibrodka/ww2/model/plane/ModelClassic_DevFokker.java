@@ -1,9 +1,9 @@
 package net.kozibrodka.ww2.model.plane;
 
 import net.kozibrodka.tmt.TURBO_MODEL_125.ModelRendererTurbo;
-import net.kozibrodka.ww2.model.ModelPlaneNew;
+import net.kozibrodka.ww2.model.ModelPlane;
 
-public class ModelClassic_DevFokker extends ModelPlaneNew
+public class ModelClassic_DevFokker extends ModelPlane
 {
 
 //    private ModelRendererTurbo[] makeProp1(int i, int j, int k) {
@@ -19,8 +19,8 @@ public class ModelClassic_DevFokker extends ModelPlaneNew
 
     public ModelClassic_DevFokker()
     {
-        char c = '\200'; //todo decompiled mess?
-        char c1 = '\200';
+        int c = 128;
+        int c1 = 128;
 
         ///
 //        propellerModels = new ModelRendererTurbo[1][3]; ///

@@ -1,9 +1,9 @@
 package net.kozibrodka.ww2.model.plane;
 
 import net.kozibrodka.tmt.TURBO_MODEL_125.ModelRendererTurbo;
-import net.kozibrodka.ww2.model.ModelPlaneNew;
+import net.kozibrodka.ww2.model.ModelPlane;
 
-public class ModelBF109_125 extends ModelPlaneNew
+public class ModelBF109_125 extends ModelPlane
 {
     /// REMAP
     /// pitch = rotateAngleX
@@ -12,8 +12,8 @@ public class ModelBF109_125 extends ModelPlaneNew
 
     public ModelBF109_125()
     {
-        char c = '\u0100';
-        char c1 = '\200';
+        int c = 256;
+        int c1 = 128;
         bodyModel = new ModelRendererTurbo[15];
         bodyModel[0] = new ModelRendererTurbo(this, 0, 38, c, c1);
         bodyModel[1] = new ModelRendererTurbo(this, 0, 104, c, c1);

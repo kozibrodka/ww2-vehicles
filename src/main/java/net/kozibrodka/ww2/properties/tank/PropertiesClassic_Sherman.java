@@ -26,7 +26,7 @@ public class PropertiesClassic_Sherman extends LandVehicle_properties {
         autoWidth = 2.5F;
         autoHeight = 3.0F;
         MAX_HEALTH = 800;
-        vehicleFuelAdd = 1000;
+        vehicleFuelAdd = 850;
 
         /// Points and Visuals
         if(SdkEnvTool.isEnvClient()) {
@@ -57,9 +57,9 @@ public class PropertiesClassic_Sherman extends LandVehicle_properties {
         cannonShootSound = "ww2:tankshell";
 
         /// Inventory
-        numCargoSlots = 5;
+        numCargoSlots = 2;
         numBulletSlots = 5;
-        numShellSlots = 5;
+        numShellSlots = 4;
 
         /// Combat
         hasGuns = true;
@@ -70,8 +70,8 @@ public class PropertiesClassic_Sherman extends LandVehicle_properties {
         cannonVehicleDamage = 100;
         cannonPenetration = 3.5F;
         cannonBulletDrop = 0.005F;
-        cannonMuzzleVelocity = 3.0F;
-        cannonSpread = 1.0F;
+        cannonMuzzleVelocity = 2.8F;
+        cannonSpread = 1.15F;
         cannonExploPower = 2.5F;
 
         /// Turret Physics
@@ -95,7 +95,7 @@ public class PropertiesClassic_Sherman extends LandVehicle_properties {
         FALL_SPEED = 0.08D; // prędkość przyspieszania spadku (vanilla 0.08 ziemskie?)
         SPEED_MULT_DECEL = 0.86D; // mnożnik tarcia/oporu (brak wciśniętego gazu jedynie)
         SPEED_MULT_WATER = 0.80D; // mnożnik prędkośći w wodzie
-        SPEED_MULT_UNMOUNTED = 0.80D; // mnożnik prędkośći bez pasażera   //todo0.95
+        SPEED_MULT_UNMOUNTED = 0.90D; // mnożnik prędkośći bez pasażera   //todo0.95
         SPEED_MULT_UPHILL = 0.86D; // mnożnik spowolnienia pod górke  //todo tak samo jak auto na razie ,//todo dodać propsy jednorazowego spowolnienia też
         STOP_SPEED = 0.01D; // Gdy spadnie poniżej, pojazd się zatrzymuje
 

@@ -1,5 +1,6 @@
 package net.kozibrodka.ww2.mixin;
 
+import net.kozibrodka.sdk_api.utils.SdkEntityBullet;
 import net.kozibrodka.ww2.entity.EntityPassengerSeat;
 import net.kozibrodka.ww2.entity.EntityTruck;
 import net.kozibrodka.ww2.entity.EntityTank;
@@ -78,6 +79,7 @@ public class WorldMixin{
             if(objectEntity instanceof ItemEntity){return false;} /// Itemy
             if(objectEntity == sdkVehicle.passenger){return false;} /// Własny Pasażer
             if(objectEntity instanceof EntityPassengerSeat seat && seat.mother == sdkVehicle){return false;} /// Własny PassSeat
+            if(objectEntity instanceof SdkEntityBullet){return false;} /// Sdk Bullets
             if(objectEntity.vehicle instanceof EntityPassengerSeat seat && seat.mother == sdkVehicle){return false;} /// Pasażer Własnego PassSeata
 //            if(objectEntity == sdkVehicle.passenger.passenger){return false;} /// Pasażer Własnego Pasażera - to daje nulla
             /// nie biorę pod uwagę np. Ptaka siedzącego na głowie Entity który siedzi na passSeat...

@@ -2,12 +2,12 @@ package net.kozibrodka.ww2.model;
 
 import net.kozibrodka.tmt.TURBO_MODEL_125.ModelBase;
 import net.kozibrodka.tmt.TURBO_MODEL_125.ModelRendererTurbo;
-import net.kozibrodka.ww2.entity.EntityPlaneNew;
+import net.kozibrodka.ww2.entity.EntityPlane;
 import net.kozibrodka.ww2.properties.ContentEnum;
 
 import java.util.HashMap;
 
-public class ModelPlaneNew extends ModelBase {
+public class ModelPlane extends ModelBase {
     public ModelRendererTurbo[] noseModel = new ModelRendererTurbo[0];
     public ModelRendererTurbo[] leftWingModel = new ModelRendererTurbo[0];
     public ModelRendererTurbo[] rightWingModel = new ModelRendererTurbo[0];
@@ -36,7 +36,7 @@ public class ModelPlaneNew extends ModelBase {
 
     public HashMap<String, ModelRendererTurbo[][]> gunModels = new HashMap(); /// mess, poukrywany kod związany z tym
 
-    public void render(float f, float f1, float f2, float f3, float f4, float f5, EntityPlaneNew plane) { //float f5, EntityPlaneNew plane, float f
+    public void render(float f, float f1, float f2, float f3, float f4, float f5, EntityPlane plane) { //float f5, EntityPlaneNew plane, float f
         float angle = plane.angle;
         boolean oldClassic = plane.planeType.contentE == ContentEnum.CLASSIC;
 

@@ -5,8 +5,8 @@ import net.kozibrodka.ww2.model.ModelTank;
 
 public class ModelSherman_Classic extends ModelTank {
     public ModelSherman_Classic(){
-        short c = 256;
-        short c1 = 256;
+        int c = 256;
+        int c1 = 256;
 
         bodyModel = new ModelRendererTurbo[2];
         bodyModel[0] = new ModelRendererTurbo(this,0, 0, c, c1);

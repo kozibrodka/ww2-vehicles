@@ -23,24 +23,22 @@ public class EntityListener {
         event.register(Identifier.of(MOD_ID, "Truck"), EntityTruck.class);
         event.register(Identifier.of(MOD_ID, "Cannon"), EntityCannon.class);
         event.register(Identifier.of(MOD_ID, "PassSeatVehicle"), EntityPassengerSeat.class);
-        event.register(Identifier.of(MOD_ID, "Plane"), EntityPlaneNew.class);
-
-        event.register(Identifier.of(MOD_ID, "TankBulletMachineGun"), BulletTankLMG.class); //todo cleaunUP nazwy
-        event.register(Identifier.of(MOD_ID, "TankShellAP"), ShellAP.class);
-        event.register(Identifier.of(MOD_ID, "TankShellHE"), ShellHE.class);
-        event.register(Identifier.of(MOD_ID, "TankShellOBS"), ShellOBS.class);
-        event.register(Identifier.of(MOD_ID, "ShellAA"), SdkEntityAAShell.class);
-        event.register(Identifier.of(MOD_ID, "ShellAA_NEW"), ShellAA.class);
-
-        /// propably need new class-rework
+        event.register(Identifier.of(MOD_ID, "Plane"), EntityPlane.class);
         event.register(Identifier.of(MOD_ID, "Bomb"), EntityBomb.class);
-        event.register(Identifier.of(MOD_ID, "SdkEntityBulletAircraft"), BulletAircraft.class);
-        event.register(Identifier.of(MOD_ID, "SdkEntityBulletAircraftRocket"), BulletAircraftRocket.class);
+
+        event.register(Identifier.of(MOD_ID, "BulletTankLMG"), BulletTankLMG.class);
+        event.register(Identifier.of(MOD_ID, "ShellAP"), ShellAP.class);
+        event.register(Identifier.of(MOD_ID, "ShellHE"), ShellHE.class);
+        event.register(Identifier.of(MOD_ID, "ShellOBS"), ShellOBS.class);
+        event.register(Identifier.of(MOD_ID, "ShellAA"), ShellAA.class);
+        event.register(Identifier.of(MOD_ID, "BulletAircraft"), BulletAircraft.class);
+        event.register(Identifier.of(MOD_ID, "BulletAircraftRocket"), BulletAircraftRocket.class);
 
         /// old outdated
-        event.register(Identifier.of(MOD_ID, "Shell_OLD"), EntityShell_OLD.class);
+//        event.register(Identifier.of(MOD_ID, "ShellAA"), SdkEntityAAShell.class);
+//        event.register(Identifier.of(MOD_ID, "Shell_OLD"), EntityShell_OLD.class);
 //        event.register(Identifier.of(MOD_ID, "Shell"), SdkEntityTankShell.class);
-        event.register(Identifier.of(MOD_ID, "AAShellTank"), EntityAAShell_OLD.class);
+//        event.register(Identifier.of(MOD_ID, "AAShellTank"), EntityAAShell_OLD.class);
 
     }
 
@@ -50,21 +48,21 @@ public class EntityListener {
         Registry.register(event.registry, MOD_ID.id("Truck"), EntityTruck::new);
         Registry.register(event.registry, MOD_ID.id("Cannon"), EntityCannon::new);
         Registry.register(event.registry, MOD_ID.id("PassSeatVehicle"), EntityPassengerSeat::new);
-        Registry.register(event.registry, MOD_ID.id("Plane"), EntityPlaneNew::new);
-
-        Registry.register(event.registry, MOD_ID.id("TankBulletMachineGun"), BulletTankLMG::new);
-        Registry.register(event.registry, MOD_ID.id("TankShellAP"), ShellAP::new);
-        Registry.register(event.registry, MOD_ID.id("TankShellHE"), ShellHE::new);
-        Registry.register(event.registry, MOD_ID.id("TankShellOBS"), ShellOBS::new);
-        Registry.register(event.registry, MOD_ID.id("ShellAA"), SdkEntityAAShell::new);
-        Registry.register(event.registry, MOD_ID.id("ShellAA_NEW"), ShellAA::new);
-
+        Registry.register(event.registry, MOD_ID.id("Plane"), EntityPlane::new);
         Registry.register(event.registry, MOD_ID.id("Bomb"), EntityBomb::new);
-        Registry.register(event.registry, MOD_ID.id("SdkEntityBulletAircraft"), BulletAircraft::new);
-        Registry.register(event.registry, MOD_ID.id("SdkEntityBulletAircraftRocket"), BulletAircraftRocket::new);
 
-        Registry.register(event.registry, MOD_ID.id("Shell_OLD"), EntityShell_OLD::new);
+        Registry.register(event.registry, MOD_ID.id("BulletTankLMG"), BulletTankLMG::new);
+        Registry.register(event.registry, MOD_ID.id("ShellAP"), ShellAP::new);
+        Registry.register(event.registry, MOD_ID.id("ShellHE"), ShellHE::new);
+        Registry.register(event.registry, MOD_ID.id("ShellOBS"), ShellOBS::new);
+        Registry.register(event.registry, MOD_ID.id("ShellAA"), ShellAA::new);
+        Registry.register(event.registry, MOD_ID.id("BulletAircraft"), BulletAircraft::new);
+        Registry.register(event.registry, MOD_ID.id("BulletAircraftRocket"), BulletAircraftRocket::new);
+
+//        Registry.register(event.registry, MOD_ID.id("Shell_OLD"), EntityShell_OLD::new);
 //        Registry.register(event.registry, MOD_ID.id("Shell"), SdkEntityTankShell::new);
-        Registry.register(event.registry, MOD_ID.id("AAShellTank"), EntityAAShell_OLD::new);
+//        Registry.register(event.registry, MOD_ID.id("AAShellTank"), EntityAAShell_OLD::new);
+//        Registry.register(event.registry, MOD_ID.id("ShellAA"), SdkEntityAAShell::new);
+
     }
 }

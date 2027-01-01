@@ -4,7 +4,7 @@ package net.kozibrodka.ww2.recipe;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
 import net.kozibrodka.ww2.properties.NationEnum;
-import net.kozibrodka.ww2.properties.PlaneTypeNew;
+import net.kozibrodka.ww2.properties.PlaneType;
 import net.minecraft.block.Block;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
@@ -20,8 +20,8 @@ public class PlaneRecipeRegistry {
     {
 
         if (mod_Vehicles.ww2Glass.register_PLANE) {
-            for (int i = 0; i < PlaneTypeNew.types_plane.size(); i++) {
-                PlaneTypeNew planetype = PlaneTypeNew.types_plane.get(i);
+            for (int i = 0; i < PlaneType.types_plane.size(); i++) {
+                PlaneType planetype = PlaneType.types_plane.get(i);
 
                 if(planetype.przedmiot == null || !LoadLogic.check_plane(planetype.contentE, planetype.nationE) || (planetype.nationE == NationEnum.DEV && !mod_Vehicles.DEV_ENV)){continue;}
 

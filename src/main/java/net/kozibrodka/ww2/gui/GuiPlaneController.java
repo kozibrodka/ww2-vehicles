@@ -1,29 +1,24 @@
 
 package net.kozibrodka.ww2.gui;
 
-import net.kozibrodka.sdk_api.events.KeyBindingListener;
 import net.kozibrodka.sdk_api.network.MouseDXYPakcet;
 import net.kozibrodka.sdk_api.utils.PlaneControlGui;
-import net.kozibrodka.ww2.entity.EntityPlaneNew;
+import net.kozibrodka.ww2.entity.EntityPlane;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.entity.player.PlayerEntity;
 import net.modificationstation.stationapi.api.network.packet.PacketHelper;
-import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import net.kozibrodka.sdk_api.ingame.mod_SdkGuns;
-
 
 
 public class GuiPlaneController extends Screen implements PlaneControlGui
 {
 
-    private final EntityPlaneNew plane;
+    private final EntityPlane plane;
     private final PlayerEntity playerPass;
 
-    public GuiPlaneController(EntityPlaneNew entityplane, PlayerEntity playerPassanger)
+    public GuiPlaneController(EntityPlane entityplane, PlayerEntity playerPassanger)
     {
         plane = entityplane;
         playerPass = playerPassanger;

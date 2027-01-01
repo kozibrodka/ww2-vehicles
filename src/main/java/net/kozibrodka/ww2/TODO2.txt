@@ -20,23 +20,21 @@ plik todo stworzony przed integracją PLANES. do wypełniania na bieżąco.
 - Vehicles - "SPEED_MULT_DECEL" mnożnik tarcia/oporu, ZMIENNY DLA PODŁOŻA ???? czy niezbyt? no bo przecież trawa jest wszędzie.... -> małostkowo: jedynie sand/gravel...
 - Vehicles - Elementy Fizyki ze ORYGINALNEGO vehicles, SZCZEGÓLNIE dla czołgu.  + max BACK_SPEED - bo nie ma
 - dźwięk przeładowań (czołgu np.)
+- Properties - AA - przeładowanie PO wystrzeleniu PEŁNEGO MAGAZYNKA !!!!!
+- WYTracanie prędkości w zakęcie :
+if (isCar) {
+    double rotSpeedM = Math.min(getSpeedXZ() * 2D, 1.0D);
+    double carWheelsDelta = turnDelta * rotSpeedM;
+    yaw += (float) carWheelsDelta;
+    projectMotion(carWheelsDelta);
+
+    // Wytracanie prędkości na zakręcie (np. ~1.5% - 2% na tick przy pełnym skręcie)
+    multiplySpeed(1.0D - Math.abs(carWheelsDelta) * 0.005D);
+}
+- Bomb Entity - rework v1 - bo w sumie nie ruszone nawet
+- Hud reload timer
 
 //TODO czwarte:
-sdk/battle tower loot/recipes zrobione, kwestia aktualizacji tamtych modów do nowego Stapi + sdk_api.
-
-* propsy wpierw -> TURRET PHYSICS -> CANNON NIE ZROBIŁEM
-* propsy PALIWO - pali za mocno.
-* propsy zapomniałem o CELNOŚCI DZIAŁA i velo itd. -> pozatym Tank skończone propsy.
-
-propsy: https://www.google.com/search?q=intelij+idea+java%2C+czy+jestem+w+stanie+w+kodzie+stworzy%C4%87+punkt+na+kt%C3%B3ry+klikni%C4%99cie+przeniesie+do+innego+miejsca+w+kodzie+gdzie+ejst+jaka%C5%9B+wa%C5%BCna+notatka%3F%0A%0A%C5%BCeby+tej+samej+notatki+%2F%2F%2F+nie+przekleja%C4%87+w+r%C3%B3%C5%BCne+miejsca%3F&hl=pl&sxsrf=APpeQnsi9P4quRRrY_LznFhdglMLosKtTQ%3A1783353749355&aep=22&cs=1&oq=&mtid=Cn41a8e4O_TLwPAP1YPI2Q4&mstk=AUtExfDiFIrRkDpsFDNfbyh6anIHGp6r1F9RhUmPVGgZcclGD4atR7ZliWUXMU8C-jBIcnUCufFq7ZnSZlOaLXUWl31aD6p9WwnPWfEYtQGRJX4GExpTh2kLJxo6l73FGER4vSumweP-DRGe7lhnxxU6XCPSSle9_c18K9l8O8ZnEsjggzTnjz-ZoH6Ku-d7gILl4QTqaFUYh4dS4MbXJDG8JqGZF8iYYNZvWRTOvgNj4S2bZG1iHecuaoC8NpBXx-yn39VglREQnX4YtqKY9kOvkd7X_jPzPHZui04VApX1itgmbGVqE4jZ4nio-EhXGbMQvuvperIZQMk1NbBh4klOX_0U6MgVEoWCHQ&csuir=1&lns_mode=cvst&elids=CISvmbDWv-2rigEQARgBIhBsjhAbWk3QiWOpFVZ0wuIBMoIBIgJyZCglQnQKLmxmZS1kdW1teTpkMGQ3YzVkNS0zMjRmLTQyYzctOTMzNi0yYzcyOGIyOTc0NzASQgpAL2Jucy9yZC9ib3JnL3JkL2Jucy9sZW5zLWZyb250ZW5kLWFwaS9wcm9kLmxlbnMtZnJvbnRlbmQtYXBpLzExNVoECgJyZDjQ7LjJr_yYA1AAaglpbWFnZS9wbmc&udm=50
-
- *** pass seat dostosuj wysokość
- *** test outside of Dev_enviroment: AMI, configdev, whatsThis, loading content i devPlane
-*** propsy pojazdów _properties + SDK INTERFACE !!! getDMG...
-
-
-- Kolizja samolotu z KULAMI. investigate, przecież collBoxy są null nie pushable o co chodzi...?
-** KOLIZJE SAMOLOTU - ja trafi go rakieta z określoną prędkośćią to wybucha... ! (SAMOLOT W WODZIE LATA)
 
 
 

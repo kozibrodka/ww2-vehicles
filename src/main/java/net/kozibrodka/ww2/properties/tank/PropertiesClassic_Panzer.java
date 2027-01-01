@@ -16,7 +16,7 @@ public class PropertiesClassic_Panzer extends LandVehicle_properties {
     public PropertiesClassic_Panzer() {
         /// Main
         name = "classic_Panzer";
-        longName = "Panzerkampfwagen IV Ausf. H";
+        longName = "Panzer IV Ausf. H"; //kampfwagen
         przedmiot = mod_Vehicles.tankClassic_Panzer;
         vehEnum = VehEnum.TANK;
         contentE = ContentEnum.CLASSIC;
@@ -26,7 +26,7 @@ public class PropertiesClassic_Panzer extends LandVehicle_properties {
         autoWidth = 2.5F;
         autoHeight = 2.75F;
         MAX_HEALTH = 700;
-        vehicleFuelAdd = 1000;
+        vehicleFuelAdd = 1050;
 
         /// Points and Visuals
         if(SdkEnvTool.isEnvClient()) {
@@ -57,8 +57,8 @@ public class PropertiesClassic_Panzer extends LandVehicle_properties {
         cannonShootSound = "ww2:tankshell";
 
         /// Inventory
-        numCargoSlots = 5;
-        numBulletSlots = 5;
+        numCargoSlots = 0;
+        numBulletSlots = 4;
         numShellSlots = 5;
 
         /// Combat
@@ -70,8 +70,8 @@ public class PropertiesClassic_Panzer extends LandVehicle_properties {
         cannonVehicleDamage = 150;
         cannonPenetration = 3.5F;
         cannonBulletDrop = 0.005F;
-        cannonMuzzleVelocity = 3.0F;
-        cannonSpread = 1.0F;
+        cannonMuzzleVelocity = 3.4F;
+        cannonSpread = 0.85F;
         cannonExploPower = 3.5F;
 
         /// Turret Physics
@@ -96,7 +96,7 @@ public class PropertiesClassic_Panzer extends LandVehicle_properties {
         FALL_SPEED = 0.08D; // prędkość przyspieszania spadku (grawitacja)
         SPEED_MULT_DECEL = 0.89D; // mnożnik tarcia/oporu (brak wciśniętego gazu jedynie)
         SPEED_MULT_WATER = 0.75D; // mnożnik prędkośći w wodzie
-        SPEED_MULT_UNMOUNTED = 0.80D; // mnożnik prędkośći bez pasażera
+        SPEED_MULT_UNMOUNTED = 0.90D; // mnożnik prędkośći bez pasażera
         SPEED_MULT_UPHILL = 0.81D; // mnożnik prędkości spowolnienia pod górke
         STOP_SPEED = 0.01D; // Gdy spadnie poniżej tego, pojazd się zatrzymuje
 

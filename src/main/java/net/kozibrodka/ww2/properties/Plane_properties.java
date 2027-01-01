@@ -1,6 +1,6 @@
 package net.kozibrodka.ww2.properties;
 
-import net.kozibrodka.ww2.model.ModelPlaneNew;
+import net.kozibrodka.ww2.model.ModelPlane;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
@@ -59,7 +59,7 @@ public class Plane_properties {
     public NationEnum nationE;
 
 
-    public ModelPlaneNew modelNew;
+    public ModelPlane modelNew;
     public Item przedmiot;
 
     public float renderXoffset;
@@ -72,6 +72,15 @@ public class Plane_properties {
 
     public ItemStack[] recipeItem = new ItemStack[8];
     public String[] recipelist = new String[3];
+
+//    recipeItem[0] = new ItemStack(Item.DYE, X, X); /// "S" | symbol-dye
+//    recipeItem[1] = new ItemStack(ww2Parts.XXX); /// "W" | wing
+//    recipeItem[2] = new ItemStack(ww2Parts.XXX); /// "M" | machine-gun
+//    recipeItem[3] = new ItemStack(ww2Parts.XXX); /// "T" | tail
+//    recipeItem[4] = new ItemStack(ww2Parts.XXX); /// "B" | bomb-bay
+//    recipeItem[5] = new ItemStack(ww2Parts.XXX); /// "C" | cockpit
+//    recipeItem[6] = //puste                    ; /// "E" | engine
+//    recipeItem[7] = new ItemStack(ww2Parts.XXX); /// "P" | propeller
 
     protected void setPassengerSeats(PassengerSeatData... seatData){
         numPassengers = seatData.length;

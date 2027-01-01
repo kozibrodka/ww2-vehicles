@@ -62,26 +62,26 @@ public class Properties_Flakvierling extends Cannon_properties {
 
         /// Combat
         isAntiAircraft = true;
-        shootDelay = 10;
+        shootDelay = 4;
         recoil = 5;
         cannonDamage = 25;
         cannonVehicleDamage = 10;
         cannonPenetration = 2.5F;
         cannonBulletDrop = 0.005F;
-        cannonMuzzleVelocity = 3.0F;
-        cannonSpread = 0.0F;
+        cannonMuzzleVelocity = 3.2F;
+        cannonSpread = 1.3F;
         cannonExploPower = 4.0F;
         cannonRange = 20;
 
         /// Turret Physics
         topViewLimit = 90.0F; // elewacja działa
-        bottomViewLimit = 0; // depresja działa
+        bottomViewLimit = -10.F; // depresja działa
         maxCannonDeviation = 180.0F;
-        cannonPitchSpeed = 3.0F;
-        cannonYawSpeed = 3.0F;
+        cannonPitchSpeed = 2.0F;
+        cannonYawSpeed = 2.4F;
 
         /// Movement Physics
-        bodyTurnSpeed = 3.0F;
+        bodyTurnSpeed = 0.0F;
 
         /// Crafting
         recipelist[0] = "QWQ";

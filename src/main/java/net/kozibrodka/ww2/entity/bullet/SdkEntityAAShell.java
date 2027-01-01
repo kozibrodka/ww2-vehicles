@@ -1,8 +1,5 @@
 package net.kozibrodka.ww2.entity.bullet;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.kozibrodka.sdk_api.events.SdkGlass;
 import net.kozibrodka.sdk_api.utils.*;
 import net.kozibrodka.ww2.entity.EntityCannon;
 import net.kozibrodka.ww2.entity.EntityTank;
@@ -10,16 +7,10 @@ import net.kozibrodka.ww2.entity.WW2EntitySmokeFX;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.properties.CannonType;
 import net.kozibrodka.ww2.properties.LandVehicleType;
-import net.kozibrodka.ww2.properties.PlaneTypeNew;
-import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
+import net.kozibrodka.ww2.properties.PlaneType;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.modificationstation.stationapi.api.util.Identifier;
 
@@ -187,7 +178,7 @@ public class SdkEntityAAShell extends SdkEntityShell { //todo rename bez sdk
         }
         super.tick();
         /// Anti-Aircraft Behaviour
-        List list1 = world.collectEntitiesByClass(PlaneTypeNew.class, Box.createCached(x - 4D, y - 4D, z - 4D, x + 4D, y + 4D, z + 4D));
+        List list1 = world.collectEntitiesByClass(PlaneType.class, Box.createCached(x - 4D, y - 4D, z - 4D, x + 4D, y + 4D, z + 4D));
         if(!list1.isEmpty()) //20
         {
             for (Object o : list1) {

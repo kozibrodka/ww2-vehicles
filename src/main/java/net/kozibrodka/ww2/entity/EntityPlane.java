@@ -10,7 +10,7 @@ import net.kozibrodka.ww2.entity.bullet.EntityBomb;
 import net.kozibrodka.ww2.entity.bullet.RocketEnum;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
-import net.kozibrodka.ww2.properties.PlaneTypeNew;
+import net.kozibrodka.ww2.properties.PlaneType;
 import net.kozibrodka.ww2.utils.WW2Utils;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
@@ -28,12 +28,12 @@ import net.modificationstation.stationapi.api.util.TriState;
 import net.modificationstation.stationapi.api.util.math.Vec3d;
 
 @HasTrackingParameters(trackingDistance = 160, updatePeriod = 2, sendVelocity = TriState.TRUE)
-public class EntityPlaneNew extends EntityVehicle
+public class EntityPlane extends EntityVehicle
 
 {
     //TODO Klasa nie została jeszcze WYCZYSZCZONA , maxMaxy.... toRadians... ETC.
 
-    public EntityPlaneNew(World world)
+    public EntityPlane(World world)
     {
         super(world);
         gunAircraft = new ItemStack(ww2Parts.itemGunAircraft);
@@ -41,13 +41,13 @@ public class EntityPlaneNew extends EntityVehicle
         gunRocketAircraftPanzer = new ItemStack(ww2Parts.itemGunAircraftRocketPanzer);
     }
 
-    public EntityPlaneNew(World world, double d, double d1, double d2)
+    public EntityPlane(World world, double d, double d1, double d2)
     {
         super(world, d, d1, d2);
     }
 
-    public EntityPlaneNew(World world, double d, double d1, double d2,
-                          PlayerEntity entityplayer, int engineTier, PlaneTypeNew planetype)
+    public EntityPlane(World world, double d, double d1, double d2,
+                       PlayerEntity entityplayer, int engineTier, PlaneType planetype)
     {
         this(world);
         planeType = planetype;
@@ -830,7 +830,7 @@ public class EntityPlaneNew extends EntityVehicle
     public float velocityYaw;
     public float velocityPitch;
     public float velocityRoll;
-    public PlaneTypeNew planeType;
+    public PlaneType planeType;
     protected double[] localGunZOffset;
     protected double[] localRocketZOffset;
 

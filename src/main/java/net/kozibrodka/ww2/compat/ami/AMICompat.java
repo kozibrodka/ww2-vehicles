@@ -4,6 +4,10 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.glasslauncher.mods.alwaysmoreitems.api.*;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
+import net.kozibrodka.ww2.properties.CannonType;
+import net.kozibrodka.ww2.properties.LandVehicleType;
+import net.kozibrodka.ww2.properties.NationEnum;
+import net.kozibrodka.ww2.properties.PlaneType;
 import net.kozibrodka.ww2.recipe.PlaneRecipeRegistry;
 import net.kozibrodka.ww2.recipe.VehicleRecipeRegistry;
 import net.minecraft.item.ItemStack;
@@ -73,6 +77,10 @@ public class AMICompat implements ModPluginProvider {
         amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(ww2Parts.itemGunAircraftRocketPanzer));
 
         if (!DEV_ENV) {
+            /// camos
+            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.camo_Fokker_colors));
+            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.skinBox_FokkerColors));
+
             /// niezaimplementowane czesci
             amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(ww2Parts.planeBlowTorch));
             amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(ww2Parts.vehicleBlowTorch));
@@ -86,16 +94,18 @@ public class AMICompat implements ModPluginProvider {
             amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(ww2Parts.metalNose));
             amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(ww2Parts.advancedMetalCockpit));
 
-            /// dev stuff
-            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.camo_Fokker_colors));
-            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.skinBox_FokkerColors));
-            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.devGunDebug));
-            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.wrenchGoldDebug));
+            /// dev stuff - wypierdoli crasha poza dev_env
+//            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.camo_Fokker_colors));
+//            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.skinBox_FokkerColors));
+//            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.devGunDebug));
+//            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.wrenchGoldDebug));
         }
 
         if (!TANKS) {
-            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.tankClassic_Sherman));
-            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.tankClassic_Panzer));
+            for (int i = 0; i < LandVehicleType.types_tank.size(); i++) {
+                LandVehicleType tankType = (LandVehicleType) LandVehicleType.types_tank.get(i);
+                amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(tankType.przedmiot));
+            }
 
             /// Tank parts
             amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(ww2Parts.trackPiece));
@@ -117,8 +127,10 @@ public class AMICompat implements ModPluginProvider {
         }
 
         if (!CARS) {
-            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.tankClassic_WillysJeep));
-            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.tankClassic_Kubelwagen));
+            for (int i = 0; i < LandVehicleType.types_car.size(); i++) {
+                LandVehicleType truckType = (LandVehicleType) LandVehicleType.types_car.get(i);
+                amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(truckType.przedmiot));
+            }
 
             /// Car parts
             amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(ww2Parts.smallCarChassis));
@@ -126,8 +138,10 @@ public class AMICompat implements ModPluginProvider {
         }
 
         if (!CANNONS) {
-            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.cannonClassic_Bofors));
-            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.cannonClassic_Flakvierling));
+            for (int i = 0; i < CannonType.types_cannon.size(); i++) {
+                CannonType cannonType = (CannonType) CannonType.types_cannon.get(i);
+                amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(cannonType.przedmiot));
+            }
 
             /// Artillery parts & ammo
             amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(ww2Parts.aaBarrel));
@@ -136,8 +150,12 @@ public class AMICompat implements ModPluginProvider {
         }
 
         if (!PLANES) {
-            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.planeWorkbench));
-            amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(mod_Vehicles.planeClassic_Fokker));
+            for (int i = 0; i < PlaneType.types_plane.size(); i++) {
+                PlaneType planetypenew = (PlaneType) PlaneType.types_plane.get(i);
+                if(planetypenew.nationE != NationEnum.DEV){
+                    amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(planetypenew.przedmiot));
+                }
+            }
 
             /// Plane fuel & tools
             amiHelpers.getItemBlacklist().addItemToBlacklist(new ItemStack(ww2Parts.planeFuel));

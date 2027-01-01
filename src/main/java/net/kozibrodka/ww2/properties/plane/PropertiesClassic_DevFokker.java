@@ -31,7 +31,7 @@ public class PropertiesClassic_DevFokker extends Plane_properties {
         planeWidth = 3F;
         planeHeight = 1.8F;
         MAX_HEALTH = 600;
-        planeFuelAdd = 1000;
+        planeFuelAdd = 2000;
 
         /// Points and Visuals
         if(SdkEnvTool.isEnvClient()) {
@@ -48,7 +48,7 @@ public class PropertiesClassic_DevFokker extends Plane_properties {
                 tab(-37, 28, 0)
         );
         setBombs( // (x, y, z)
-                tab(0, -100, 0)
+                tab(0, -200, 0)
         );
         alternatingFire = true; // Changing +- barrelZ every shot
         setBarrels( // (x, y, z)
@@ -84,10 +84,10 @@ public class PropertiesClassic_DevFokker extends Plane_properties {
         /// Combat
         planeShootDelay = 4;
         planeRocketDelay = 8;
-        planeBombDelay = 60;
+        planeBombDelay = 10;
 
         /// Physics
-        maxPropSpeed = 2.0F; ///todo opisać przed planesami (bo aż 6x)
+        maxPropSpeed = 2.0F;
         takeOffSpeed = 2.0F;
         turnLeftModifier = 4.0D;
         turnRightModifier = 4.0D;

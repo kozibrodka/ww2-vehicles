@@ -1,19 +1,19 @@
 package net.kozibrodka.ww2.render;
 
-import net.kozibrodka.ww2.entity.EntityPlaneNew;
-import net.kozibrodka.ww2.model.ModelPlaneNew;
+import net.kozibrodka.ww2.entity.EntityPlane;
+import net.kozibrodka.ww2.model.ModelPlane;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
-public class RenderPlaneNew extends EntityRenderer {
-    public RenderPlaneNew() {
+public class RenderPlane extends EntityRenderer {
+    public RenderPlane() {
         this.shadowRadius = 0.5F;
     }
 
-    public void doRenderPlane(EntityPlaneNew plane, double d, double d1, double d2, float f, float f1) {
+    public void doRenderPlane(EntityPlane plane, double d, double d1, double d2, float f, float f1) {
         if(plane.planeType == null){return;}
         GL11.glPushMatrix();
         float deltaPitch = plane.prevPitch + (plane.pitch - plane.prevPitch) * f1;
@@ -46,7 +46,7 @@ public class RenderPlaneNew extends EntityRenderer {
 //        }else{
 //            GL11.glScalef(-1F, 1F, -1F);
 //        }
-        ModelPlaneNew modelplanenew = plane.planeType.modelNew;
+        ModelPlane modelplanenew = plane.planeType.modelNew;
         modelplanenew.render(0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F, plane);
 
 
@@ -57,6 +57,6 @@ public class RenderPlaneNew extends EntityRenderer {
 
     @Override
     public void render(Entity entity, double d, double d1, double d2, float f, float f1) {
-        this.doRenderPlane((EntityPlaneNew)entity, d, d1, d2, f, f1);
+        this.doRenderPlane((EntityPlane)entity, d, d1, d2, f, f1);
     }
 }

@@ -53,39 +53,39 @@ public class Properties_Bofors extends Cannon_properties {
         overheatSound = "planes:barreload";
 
         /// Inventory
-        numCargoSlots = 5;
-        numBulletSlots = 5;
+        numCargoSlots = 0;
+        numBulletSlots = 0;
         numShellSlots = 5;
 
         /// Combat
         isAntiAircraft = true;
-        shootDelay = 20;
+        shootDelay = 12;
         recoil = 5;
         cannonDamage = 25;
         cannonVehicleDamage = 20;
         cannonPenetration = 2.5F;
         cannonBulletDrop = 0.005F;
         cannonMuzzleVelocity = 3.0F;
-        cannonSpread = 1.0F;
+        cannonSpread = 0.8F;
         cannonExploPower = 4.0F;
         cannonRange = 20;
 
         /// Turret Physics
         topViewLimit = 90.0F; // elewacja działa
-        bottomViewLimit = 0; // depresja działa
+        bottomViewLimit = -5.0F; // depresja działa
         maxCannonDeviation = 180F;
-        cannonPitchSpeed = 2F;
-        cannonYawSpeed = 2F;
+        cannonPitchSpeed = 2.5F;
+        cannonYawSpeed = 3.0F;
 
         /// Movement Physics
-        bodyTurnSpeed = 1F;
+        bodyTurnSpeed = 0.0F;
 
         /// Crafting
         recipelist[0] = "QW ";
         recipelist[1] = "ASD";
         recipelist[2] = "X X";
         recipelist[3] = "X X";
-        recipeItem[0] = new ItemStack(ww2Parts.aaBarrel); /// "Q" | body-gun //TODO itemsy z Planes...
+        recipeItem[0] = new ItemStack(ww2Parts.aaBarrel); /// "Q" | body-gun //
         recipeItem[1] = new ItemStack(Item.IRON_INGOT); /// "W" | turret
         recipeItem[3] = new ItemStack(Item.IRON_INGOT); /// "A" | engine
         recipeItem[4] = new ItemStack(ww2Parts.gunShield); /// "S" | body

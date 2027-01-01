@@ -30,7 +30,7 @@ public class RenderTank extends EntityRenderer {
         GL11.glScalef(tank.automobile.renderXScale, tank.automobile.renderYScale, tank.automobile.renderZScale); /// SKALA (default=1.0F)
         
         ModelTank modVehicle = tank.automobile.model_tank;
-        modVehicle.render(0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F, tank); //TODO co to jest to .0625 skala?
+        modVehicle.render(0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F, tank);
 
         /// MARTWY KOD DLA machine-gun obsługiwanego przez pasażera... START
 //        float gunYaw = 90.0F;

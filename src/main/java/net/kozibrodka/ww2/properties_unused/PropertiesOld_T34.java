@@ -56,7 +56,7 @@ public class PropertiesOld_T34 extends Tank_properties {
         cannonBulletDrop = 0.000F;
         cannonExploPower = 0.0F;
 
-        MAX_SPEED = 0.22D; //TODO: 0.9 do testów kolizji
+        MAX_SPEED = 0.22D; /// 0.9 do testów kolizji
         TURN_SPEED_STOPPED = 6D;
         TURN_SPEED_FULL = 2.5D;
         ACCEL_FORWARD_STOPPED = 0.006D;

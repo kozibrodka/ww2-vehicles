@@ -27,6 +27,6 @@ public class BulletAircraft extends SdkVehicleHullBullet {
 
     @Override
     public Identifier getHandlerIdentifier() {
-        return Identifier.of(mod_Vehicles.MOD_ID, "SdkEntityBulletAircraft");
+        return Identifier.of(mod_Vehicles.MOD_ID, "BulletAircraft");
     }
 }

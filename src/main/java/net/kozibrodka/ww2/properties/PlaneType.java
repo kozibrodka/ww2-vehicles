@@ -1,15 +1,15 @@
 package net.kozibrodka.ww2.properties;
 
-import net.kozibrodka.ww2.model.ModelPlaneNew;
+import net.kozibrodka.ww2.model.ModelPlane;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class PlaneTypeNew {
+public class PlaneType {
 
-    public PlaneTypeNew(Plane_properties klasa) {
+    public PlaneType(Plane_properties klasa) {
 
         longName = klasa.longName;
         name = klasa.name;
@@ -149,8 +149,8 @@ public class PlaneTypeNew {
     public boolean sloped;
     public int slopedPitch;
 
-    public ModelPlaneNew modelNew;
-    public static List<PlaneTypeNew> types_plane = new ArrayList<>();
+    public ModelPlane modelNew;
+    public static List<PlaneType> types_plane = new ArrayList<>();
     public Item przedmiot;
     public int planeFuelAdd;
     public float planeWidth;

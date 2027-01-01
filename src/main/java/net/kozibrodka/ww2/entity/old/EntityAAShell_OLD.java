@@ -3,7 +3,7 @@ package net.kozibrodka.ww2.entity.old;
 import net.kozibrodka.sdk_api.events.SdkGlass;
 import net.kozibrodka.sdk_api.utils.SdkToolsRender;
 import net.kozibrodka.ww2.entity.WW2EntitySmokeFX;
-import net.kozibrodka.ww2.properties.PlaneTypeNew;
+import net.kozibrodka.ww2.properties.PlaneType;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -217,7 +217,7 @@ public class EntityAAShell_OLD extends Entity
 //                }
             }
         }
-        List list1 = world.collectEntitiesByClass(PlaneTypeNew.class, Box.createCached(x - 4D, y - 4D, z - 4D, x + 4D, y + 4D, z + 4D));
+        List list1 = world.collectEntitiesByClass(PlaneType.class, Box.createCached(x - 4D, y - 4D, z - 4D, x + 4D, y + 4D, z + 4D));
         if(!list1.isEmpty() || flyTime >= aaRange) //20
         {
             for(int j = 0; j < 1000; j++)

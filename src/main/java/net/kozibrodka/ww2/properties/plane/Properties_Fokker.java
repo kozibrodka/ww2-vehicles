@@ -24,8 +24,8 @@ public class Properties_Fokker extends Plane_properties {
         /// Size and Health
         planeWidth = 3F;
         planeHeight = 1.8F;
-        MAX_HEALTH = 200; /// 600
-        planeFuelAdd = 1000;
+        MAX_HEALTH = 200;
+        planeFuelAdd = 2000;
 
         /// Points and Visuals
         if(SdkEnvTool.isEnvClient()) {
@@ -63,7 +63,7 @@ public class Properties_Fokker extends Plane_properties {
                 tab(165, 105,19)
         );
         setPropellers( //     (x, y, z)
-                new int[]{ 181, 63,  0 } /// old value 0
+                tab(181, 63, 0)
         );
         setRenderOffsets(
                 tab(0F, 0.625F, 0F, 0.9F)
@@ -88,18 +88,18 @@ public class Properties_Fokker extends Plane_properties {
 
         /// Combat
         planeShootDelay = 4;
-        planeBombDelay = 999; //999 ? po co?
+        planeBombDelay = 999;
         planeRocketDelay = 10;
 
         /// Physics
-        maxPropSpeed = 2.0F; ///todo opisać przed planesami (bo aż 6x)
-        takeOffSpeed = 2.0F;
-        turnLeftModifier = 4.0D;
-        turnRightModifier = 4.0D;
-        lookUpModifier = 1.0D;
-        lookDownModifier = 1.0D;
-        acceleration = 3.0D;
-        decceleration = 2.0D;
+        maxPropSpeed = 2.0F; // Maksymalny ciąg/prędkość śmigła  (+ engineType * 1.0D)
+        takeOffSpeed = 2.0F; // miminalna prędkość gdzie (lookUp/Down) jest odblokowane : można oderwać się od ziemi
+        turnLeftModifier = 4.0D; // mnożnik siły skrętu w lewo (oraz przechylenia roll) : (im wolniej lecę powyżej takeOffSpeed, tym mocniej działa)
+        turnRightModifier = 4.0D; // mnożnik siły skrętu w prawo (oraz przechylenia roll) : (im wolniej lecę powyżej takeOffSpeed, tym mocniej działa)
+        lookUpModifier = 1.0D; // mnożnik siły PODNOSZENIA dziobu. Rośnie liniowo wraz z prędkością powyżej "takeOffSpeed"
+        lookDownModifier = 1.0D; // mnożnik siły OPUSZCZANIA dziobu. Rośnie liniowo wraz z prędkością powyżej "takeOffSpeed"
+        acceleration = 3.0D; // Szybkość rozpędzania śmigła przy trzymaniu gazu
+        decceleration = 2.0D; // Szybkość hamowania śmigła przy trzymaniu wstecznego, oraz bezwładnego zwalniania
         sloped = false;
         slopedPitch = 0;
         maxHeight = 115; // Max wysokość LOTU (sufit)

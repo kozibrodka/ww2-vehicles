@@ -3,8 +3,6 @@ package net.kozibrodka.ww2.events;
 import net.fabricmc.loader.api.FabricLoader;
 import net.kozibrodka.ww2.entity.*;
 import net.kozibrodka.ww2.entity.bullet.*;
-import net.kozibrodka.ww2.entity.old.EntityAAShell_OLD;
-import net.kozibrodka.ww2.entity.old.EntityShell_OLD;
 import net.kozibrodka.ww2.render.*;
 import net.kozibrodka.ww2.render.bullet.*;
 import net.mine_diver.unsafeevents.listener.EventListener;
@@ -148,7 +146,7 @@ public class TextureListener {
         event.renderers.put(EntityTank.class, new RenderTank());
         event.renderers.put(EntityTruck.class, new RenderTruck());
         event.renderers.put(EntityCannon.class, new RenderCannon());
-        event.renderers.put(EntityPlaneNew.class, new RenderPlaneNew());
+        event.renderers.put(EntityPlane.class, new RenderPlane());
 
 
         /// HIDE TO SHOW PASSSEAT DEBUG MODEL

@@ -1,10 +1,10 @@
 package net.kozibrodka.ww2.item;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.kozibrodka.ww2.entity.EntityPlaneNew;
+import net.kozibrodka.ww2.entity.EntityPlane;
 import net.kozibrodka.ww2.events.mod_Vehicles;
 import net.kozibrodka.ww2.events.ww2Parts;
-import net.kozibrodka.ww2.properties.PlaneTypeNew;
+import net.kozibrodka.ww2.properties.PlaneType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.hit.HitResult;
@@ -49,10 +49,10 @@ public class ItemPlaneNew extends TemplateItem
             return itemstack;
         }
 
-        PlaneTypeNew planeTypeData = mod_Vehicles.getPlaneTypeNew(planeType);
+        PlaneType planeTypeData = mod_Vehicles.getPlaneTypeNew(planeType);
         if (!world.isRemote) {
             int engineTier = itemstack.getDamage();
-            EntityPlaneNew plane = new EntityPlaneNew(
+            EntityPlane plane = new EntityPlane(
                     world,
                     hit.blockX + 0.5D,
                     hit.blockY + 1.5D,
@@ -69,9 +69,11 @@ public class ItemPlaneNew extends TemplateItem
                     plane.cargoItems[plane.slots_FirstBullet + i] = new ItemStack(ww2Parts.bulletAircraft, 64, 0);
                 }
                 for (int a = 0; a < plane.guiData.numCargoSlots; a++) {
+                    if(plane.guiData.hasRockets){
                     switch (a){
                         case 0,2,4: plane.cargoItems[plane.slots_FirstCargo+ a] = new ItemStack(ww2Parts.rocketAircraft, 64, 0); break;
                         case 1,3: plane.cargoItems[plane.slots_FirstCargo+ a] = new ItemStack(ww2Parts.rocketAircraftPanzer, 64, 0); break;
+                        }
                     }
                 }
                 for (int b = 0; b < plane.guiData.numShellSlots; b++) {

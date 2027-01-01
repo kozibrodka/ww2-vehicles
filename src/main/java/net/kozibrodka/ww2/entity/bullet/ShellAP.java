@@ -30,7 +30,7 @@ public class ShellAP extends SdkVehicleCannonShell {
 
     @Override
     public Identifier getHandlerIdentifier() {
-        return Identifier.of(mod_Vehicles.MOD_ID, "TankShellAP");
+        return Identifier.of(mod_Vehicles.MOD_ID, "ShellAP");
     }
 
 }
